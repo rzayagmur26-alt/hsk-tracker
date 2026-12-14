@@ -185,7 +185,8 @@ textarea{width:100%;min-height:120px;font-size:13px;font-family:ui-monospace,mon
         <select id="fl" aria-label="Filter by level"></select>
       </div>
     </div>
-    <table class="stack"><thead><tr><th>Word</th><th>Pinyin</th><th>Level</th><th>Meaning</th><th>Learned</th><th></th></tr></thead><tbody id="tb"></tbody></table>
+    <div id="selBar" style="display:none;position:sticky;top:0;z-index:3;gap:8px;align-items:center;flex-wrap:wrap;padding:10px 12px;margin-bottom:8px;border-radius:12px;background:var(--ink);color:var(--bg)"><b id="selN"></b><button type="button" id="selList" style="min-height:38px;color:var(--ink);background:var(--card)">Put in a list</button><button type="button" id="selDel" style="min-height:38px;color:#fff;background:#c8402a;border-color:#c8402a">Remove</button><button type="button" id="selNone" class="link" style="color:var(--bg)">Clear</button></div>
+    <table class="stack"><thead><tr><th style="width:34px"><input type="checkbox" id="selAll" aria-label="Select all shown" style="width:20px;height:20px;min-height:0"></th><th>Word</th><th>Pinyin</th><th>Level</th><th>Meaning</th><th>Learned</th><th></th></tr></thead><tbody id="tb"></tbody></table>
     <div id="more" style="margin-top:10px"></div>
     <details style="margin-top:14px" open>
       <summary>Backup and restore</summary>
@@ -11649,19 +11650,28 @@ $('#size').addEventListener('click',e=>{const b=e.target.closest('button');if(!b
 $('#order').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;order=b.dataset.o;$('#order').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));drawGrid()});
 
 // ---------- list ----------
-let shown=100;
+let shown=100;const sel=new Set();let lastRows=[];
+function selUI(){for(const k of [...sel])if(!learned.has(k))sel.delete(k);$('#selBar').style.display=sel.size?'flex':'none';$('#selN').textContent=`${sel.size} selected`;const vis=lastRows.slice(0,shown);$('#selAll').checked=vis.length>0&&vis.every(([k])=>sel.has(k))}
 function renderList(){
   const q=$('#q').value.trim().toLowerCase();const f=$('#fl').value;
   let rows=[...learned.entries()].sort((a,b)=>b[1].t-a[1].t);
   rows=rows.filter(([k,v])=>{const L=v.i>=0?W[v.i][2]:-1;if(f!==''&&+f!==L)return false;if(!q)return true;const x=v.i>=0?W[v.i]:null;return (v.w+' '+(x?x[1]+' '+x[3]:(v.py||'')+' '+(v.m||''))).toLowerCase().includes(q)});
   $('#listCount').textContent=`(${learned.size.toLocaleString()})`;
-  $('#tb').innerHTML=rows.slice(0,shown).map(([k,v])=>{const x=v.i>=0?W[v.i]:null;return `<tr><td class="zh">${esc(v.w)}</td><td>${esc(x?x[1]:v.py||'')}</td><td>${lvChip(x?x[2]:-1)}</td><td>${esc(x?x[3]:v.m||'')}${noteFor('w:'+k)?`<div class="small" style="margin-top:4px;color:var(--acc)">✎ ${esc(noteFor('w:'+k).text.slice(0,140))}</div>`:''}</td><td class="d">${v.d?esc(parseD(v.d).toLocaleDateString(undefined,{month:'short',day:'numeric',year:'numeric'})):'before tracking'}</td><td style="white-space:nowrap"><button class="link" data-edit="${esc(k)}">Edit</button><button class="link" data-tolist="${esc(k)}">List</button><button class="link" data-ex="${esc(k)}">Examples</button><button class="link" data-del="${esc(k)}" aria-label="Remove ${esc(v.w)}">Remove</button></td></tr>`}).join('')||`<tr><td colspan="6" class="mute">${learned.size?'No words match.':'No words yet — add your first ones above.'}</td></tr>`;
+  lastRows=rows;
+  $('#tb').innerHTML=rows.slice(0,shown).map(([k,v])=>{const x=v.i>=0?W[v.i]:null;return `<tr><td><input type="checkbox" data-sel="${esc(k)}" ${sel.has(k)?'checked':''} aria-label="Select ${esc(v.w)}" style="width:20px;height:20px;min-height:0"></td><td class="zh">${esc(v.w)}</td><td>${esc(x?x[1]:v.py||'')}</td><td>${lvChip(x?x[2]:-1)}</td><td>${x?esc(x[3]):v.m?esc(v.m):`<button type="button" class="link" data-edit="${esc(k)}" style="padding:0">+ Add pinyin &amp; meaning</button>`}${noteFor('w:'+k)?`<div class="small" style="margin-top:4px;color:var(--acc)">✎ ${esc(noteFor('w:'+k).text.slice(0,140))}</div>`:''}</td><td class="d">${v.d?esc(parseD(v.d).toLocaleDateString(undefined,{month:'short',day:'numeric',year:'numeric'})):'before tracking'}</td><td style="white-space:nowrap"><button class="link" data-edit="${esc(k)}">Edit</button><button class="link" data-tolist="${esc(k)}">List</button><button class="link" data-ex="${esc(k)}">Examples</button><button class="link" data-del="${esc(k)}" aria-label="Remove ${esc(v.w)}">Remove</button></td></tr>`}).join('')||`<tr><td colspan="7" class="mute">${learned.size?'No words match.':'No words yet — add your first ones above.'}</td></tr>`;
   $('#more').innerHTML=rows.length>shown?`<button type="button" id="moreBtn">Show more (${(rows.length-shown).toLocaleString()} left)</button>`:'';
-  const mb=$('#moreBtn');if(mb)mb.onclick=()=>{shown+=200;renderList()};
+  const mb=$('#moreBtn');if(mb)mb.onclick=()=>{shown+=200;renderList()};selUI();
 }
 $('#fl').innerHTML='<option value="">All levels</option>'+LV.map((n,L)=>`<option value="${L}">${n}</option>`).join('')+'<option value="-1">Own words (not in HSK)</option>';
 $('#q').addEventListener('input',()=>{shown=100;renderList()});$('#fl').addEventListener('change',()=>{shown=100;renderList()});
 document.addEventListener('click',e=>{const ed=e.target.closest('[data-edit]');if(ed){openEdit(ed.dataset.edit)}});
+$('#tb').addEventListener('change',e=>{const c=e.target.closest('[data-sel]');if(!c)return;if(c.checked)sel.add(c.dataset.sel);else sel.delete(c.dataset.sel);selUI()});
+$('#selAll').addEventListener('change',e=>{for(const [k] of lastRows.slice(0,shown)){if(e.target.checked)sel.add(k);else sel.delete(k)}renderList()});
+$('#selNone').addEventListener('click',()=>{sel.clear();renderList()});
+$('#selList').addEventListener('click',()=>{if(sel.size)openToList([...sel])});
+$('#selDel').addEventListener('click',e=>{const b=e.currentTarget;if(!sel.size)return;if(!b.dataset.sure){b.dataset.sure='1';b.textContent=`Tap again to remove ${sel.size}`;setTimeout(()=>{delete b.dataset.sure;b.textContent='Remove'},4000);return}delete b.dataset.sure;b.textContent='Remove';
+  const keys=[...sel];const copies=keys.map(k=>[k,{...learned.get(k)}]);removeKeys(keys);sel.clear();renderList();
+  $('#toastMsg').textContent=`Removed ${keys.length} word${keys.length>1?'s':''}`;const u=$('#toastUndo');u.style.display='';u.onclick=()=>{const ds=[];for(const [k,v] of copies){put(k,v);ds.push(dateKey(v.d))}saveDates(ds);renderAll();$('#toast').style.display='none'};$('#toast').style.display='flex';clearTimeout(toastT);toastT=setTimeout(()=>$('#toast').style.display='none',8000)});
 $('#tb').addEventListener('click',e=>{if(e.target.closest('[data-edit]'))return;const tl=e.target.closest('[data-tolist]');if(tl){openToList([tl.dataset.tolist]);return}const ex=e.target.closest('[data-ex]');if(ex){openExamples(ex.dataset.ex);return}const b=e.target.closest('[data-del]');if(!b)return;const k=b.dataset.del;const v=learned.get(k);if(!v)return;const copy={...v};removeKeys([k]);
   $('#toastMsg').textContent='Removed '+v.w;const u=$('#toastUndo');u.style.display='';u.onclick=()=>{put(k,copy);saveDates([dateKey(copy.d)]);renderAll();$('#toast').style.display='none'};$('#toast').style.display='flex';clearTimeout(toastT);toastT=setTimeout(()=>$('#toast').style.display='none',6000)});
 $('#copyBk').addEventListener('click',async()=>{const txt=JSON.stringify(snapshot());$('#bk').value=txt;try{await navigator.clipboard.writeText(txt);toast('Backup copied')}catch(e){$('#bk').select();toast('Select the text below and copy it')}});
@@ -11851,14 +11861,17 @@ function openNoteFor(ref,title){const n=noteFor(ref);const d=$('#edDlg');
   $('#edSave').onclick=()=>{const v=$('#edNote').value.trim();if(n){if(v)n.text=v;else notes=notes.filter(x=>x!==n)}else if(v)notes.unshift({id:newId(),text:v,ref,d:today(),t:Date.now()});lsSave();d.style.display='none';renderGrammar();renderAll();renderNotes()}}
 function openEdit(k){const v=learned.get(k);if(!v)return;const own=v.i<0;const x=own?null:W[v.i];const n=noteFor('w:'+k);const d=$('#edDlg');
   d.innerHTML=`<h2><span class="zh" style="font-size:30px">${esc(v.w)}</span> ${lvChip(own?-1:x[2])}</h2>
-  ${own?`<label class="small" style="font-weight:700">Pinyin</label><input id="edPy" value="${esc(v.py||'')}" style="width:100%;margin:4px 0 10px"><label class="small" style="font-weight:700">Meaning</label><input id="edM" value="${esc(v.m||'')}" style="width:100%;margin:4px 0 10px">`:`<p style="margin-top:0">${esc(x[1])} — ${esc(x[3])}</p>`}
+  ${own?`<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:10px"><button type="button" id="edAI">${copyMode()?'Ask ChatGPT (copy & paste)':aiOn()?'Fill pinyin &amp; meaning with AI':'Fill with AI (set up AI first)'}</button><span class="small mute" id="edAIMsg"></span></div><label class="small" style="font-weight:700">Pinyin</label><input id="edPy" value="${esc(v.py||'')}" style="width:100%;margin:4px 0 10px"><label class="small" style="font-weight:700">Meaning</label><input id="edM" value="${esc(v.m||'')}" style="width:100%;margin:4px 0 10px">`:`<p style="margin-top:0">${esc(x[1])} — ${esc(x[3])}</p>`}
   <label class="small" style="font-weight:700">Learned on</label><input id="edD" type="date" value="${esc(v.d||'')}" max="${today()}" style="display:block;margin:4px 0 4px"><div class="small mute" style="margin-bottom:10px">Leave empty for “before tracking”.</div>
   <label class="small" style="font-weight:700">Your note</label><textarea id="edNote" style="font-family:inherit;font-size:16px;min-height:90px;margin-top:4px">${esc(n?.text||'')}</textarea>
   <div style="display:flex;gap:8px;margin-top:10px"><button type="button" class="pri" id="edSave">Save</button><button type="button" id="edClose">Cancel</button></div>`;
   d.style.display='block';$('#edClose').onclick=()=>d.style.display='none';
+  const ab=$('#edAI');if(ab)ab.onclick=async()=>{if(!aiOn()){openAI();return}ab.disabled=true;$('#edAIMsg').textContent=copyMode()?'':'Asking the AI…';
+    try{const t=await aiAsk(`Give the pinyin (with tone marks) and a short English meaning (under 10 words) of the Chinese word "${v.w}". Reply with JSON only: {"pinyin":"...","meaning":"..."}`);const j=JSON.parse(t.slice(t.indexOf('{'),t.lastIndexOf('}')+1));if(j.pinyin)$('#edPy').value=String(j.pinyin).slice(0,60);if(j.meaning)$('#edM').value=String(j.meaning).slice(0,120);$('#edAIMsg').textContent='Filled in — check it and press Save.'}
+    catch(e){$('#edAIMsg').textContent=e.copy?'Paste it into ChatGPT, then type the answer here.':aiErr(e)}ab.disabled=false};
   $('#edSave').onclick=()=>{const oldD=dateKey(v.d);const nv={...v,d:$('#edD').value||''};if(own){nv.py=$('#edPy').value.trim();nv.m=$('#edM').value.trim();if(!nv.py)delete nv.py;if(!nv.m)delete nv.m}learned.set(k,nv);
     const t=$('#edNote').value.trim();if(n){if(t)n.text=t;else notes=notes.filter(x=>x!==n)}else if(t)notes.unshift({id:newId(),text:t,ref:'w:'+k,d:today(),t:Date.now()});
-    saveDates([oldD,dateKey(nv.d)]);lsSave();d.style.display='none';renderAll();renderNotes()}}
+    saveDates([oldD,dateKey(nv.d)]);lsSave();d.style.display='none';renderAll();renderNotes();if(!$('#viewL').hidden)renderLists()}}
 document.addEventListener('keydown',e=>{if(e.key==='Escape')$('#edDlg').style.display='none'});
 
 // ---------- own grammar ----------
@@ -11975,8 +11988,8 @@ function renderListDetail(){const l=lists.find(x=>x.id===lOpen);const box=$('#lB
    <div class="small mute">${l.words.length} word${l.words.length===1?'':'s'} · ${ln} learned${l.words.length>ln?' · dashed = not marked as learned yet':''}</div>
    <div style="display:flex;gap:8px;flex-wrap:wrap"><input id="lAdd" placeholder="Add words: 红色 蓝色 绿色…" lang="zh" style="flex:1 1 260px;font-size:18px" aria-label="Words to add"><button type="button" class="pri" id="lAddBtn">Add to list</button></div>
    <p class="small mute" style="margin:-6px 0 0" id="lAddMsg">Separate words with spaces or commas. Words that aren’t on the HSK list are saved as your own words.</p>
-   <div class="lwords">${l.words.map(k=>{const x=infoAny(k);if(!x)return '';return `<span class="lw ${learned.has(k)?'':'no'}" title="${esc(x.py+' — '+x.m)}"><span class="dot" style="background:var(--${x.L<7?'l'+x.L:'lx'})"></span><span class="zh">${esc(x.w)}</span><span class="small mute">${esc(x.py)}</span><button type="button" class="x" data-lrm="${esc(k)}" aria-label="Remove ${esc(x.w)}">×</button></span>`}).join('')||'<span class="mute">Empty — add some words above.</span>'}</div>
-   ${l.words.length?`<table class="stack"><thead><tr><th>Word</th><th>Pinyin</th><th>Level</th><th>Meaning</th><th></th></tr></thead><tbody>${l.words.map(k=>{const x=infoAny(k);if(!x)return '';return `<tr><td class="zh">${esc(x.w)}</td><td>${esc(x.py)}</td><td>${lvChip(x.L<7?x.L:-1)}${learned.has(k)?'':' <span class="small mute">not learned</span>'}</td><td>${esc(x.m)}</td><td><button type="button" class="link" data-ex="${esc(k)}">Examples</button></td></tr>`}).join('')}</tbody></table>`:''}
+   <div class="lwords">${l.words.map(k=>{const x=infoAny(k);if(!x)return '';return `<span class="lw ${learned.has(k)?'':'no'}" title="${esc(x.py+' — '+x.m)}"><span class="dot" style="background:var(--${x.L<7?'l'+x.L:'lx'})"></span><span class="zh" ${learned.has(k)?`data-edit="${esc(k)}" style="cursor:pointer"`:''}>${esc(x.w)}</span><span class="small mute">${esc(x.py)}</span><button type="button" class="x" data-lrm="${esc(k)}" aria-label="Remove ${esc(x.w)}">×</button></span>`}).join('')||'<span class="mute">Empty — add some words above.</span>'}</div>
+   ${l.words.length?`<table class="stack"><thead><tr><th>Word</th><th>Pinyin</th><th>Level</th><th>Meaning</th><th></th></tr></thead><tbody>${l.words.map(k=>{const x=infoAny(k);if(!x)return '';return `<tr><td class="zh">${esc(x.w)}</td><td>${esc(x.py)}</td><td>${lvChip(x.L<7?x.L:-1)}${learned.has(k)?'':' <span class="small mute">not learned</span>'}</td><td>${x.m?esc(x.m):(learned.has(k)?`<button type="button" class="link" data-edit="${esc(k)}" style="padding:0">+ Add pinyin &amp; meaning</button>`:'')}</td><td style="white-space:nowrap">${learned.has(k)?`<button type="button" class="link" data-edit="${esc(k)}">Edit</button>`:`<button type="button" class="link" data-lmark="${esc(k)}">Mark learned</button>`}<button type="button" class="link" data-ex="${esc(k)}">Examples</button><button type="button" class="link" data-lrm="${esc(k)}">Remove</button></td></tr>`}).join('')}</tbody></table>`:''}
   </div>`;
   $('#lAdd').focus()}
 $('#lBox').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
@@ -11989,7 +12002,8 @@ $('#lBox').addEventListener('click',e=>{const b=e.target.closest('button');if(!b
   const l=lists.find(x=>x.id===lOpen);if(!l)return;
   if(d.lcol){l.color=d.lcol;lsSave();renderLists();return}
   if(b.id==='lAddBtn'){addToOpen();return}
-  if(d.lrm){l.words=l.words.filter(k=>k!==d.lrm);lsSave();renderLists();return}
+  if(d.lmark){lastAdded=[];addHSK(+d.lmark.slice(1),today());const k2=lastAdded.slice();commit();renderLists();toast('Marked as learned today',k2);return}
+  if(d.lrm){const x=infoAny(d.lrm);l.words=l.words.filter(k=>k!==d.lrm);lsSave();renderLists();toast('Removed '+(x?.w||'')+' from this list (it stays in My words)');return}
   if(d.lswap){const nk=keyH(+d.li);l.words=l.words.map(k=>k===d.lswap?nk:k).filter((k,i,arr)=>arr.indexOf(k)===i);const usedElsewhere=lists.some(x=>x!==l&&x.words.includes(d.lswap));if(!usedElsewhere&&learned.has(d.lswap)&&!learned.get(d.lswap).m)removeKeys([d.lswap]);lsSave();renderLists();toast('Switched to '+W[+d.li][0]);return}
   if(d.llearn){lastAdded=[];for(const k of l.words)if(!learned.has(k)&&k.startsWith('h'))addHSK(+k.slice(1),today());const n=lastAdded.length;commit();renderLists();toast(`Marked ${n} word${n===1?'':'s'} as learned today`,lastAdded.slice());return}
   if(d.ldel){if(b.dataset.sure){const old={...l,words:l.words.slice()};lists=lists.filter(x=>x!==l);lsSave();lOpen=null;renderLists();$('#toastMsg').textContent='List deleted (words stay in My words)';const u=$('#toastUndo');u.style.display='';u.onclick=()=>{lists.push(old);lsSave();renderLists();$('#toast').style.display='none'};$('#toast').style.display='flex';clearTimeout(toastT);toastT=setTimeout(()=>$('#toast').style.display='none',6000)}else{b.dataset.sure='1';b.textContent='Tap again to delete';b.classList.add('pri')}return}
@@ -12000,14 +12014,15 @@ function addToOpen(){const l=lists.find(x=>x.id===lOpen);const txt=$('#lAdd').va
 $('#lBox').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='lAdd'){e.preventDefault();addToOpen()}if(e.key==='Enter'&&e.target.id==='lName'){e.preventDefault();$('#lCreate').click()}});
 $('#lBox').addEventListener('change',e=>{if(e.target.id==='lRename'){const l=lists.find(x=>x.id===lOpen);const v=e.target.value.trim();if(l&&v&&v!==l.name){l.name=v.slice(0,60);lsSave();fillAddList()}}});
 function openToList(keys){const d=$('#lsDlg');const x=infoAny(keys[0]);
-  d.innerHTML=`<h2>Put in lists</h2><p style="margin-top:0"><span class="zh" style="font-size:26px">${esc(x?.w||'')}</span> ${esc(x?.py||'')}</p>
-   <div style="display:grid;gap:6px;margin-bottom:12px">${lists.map(l=>`<label style="display:flex;gap:10px;align-items:center;min-height:40px;cursor:pointer"><input type="checkbox" data-lid="${esc(l.id)}" ${keys.every(k=>l.words.includes(k))?'checked':''} style="width:22px;height:22px;min-height:0"><span class="dot" style="background:${esc(l.color)}"></span>${esc(l.name)} <span class="small mute">${l.words.length}</span></label>`).join('')||'<span class="mute small">No lists yet.</span>'}</div>
+  d.innerHTML=`<h2>Put in lists</h2><p style="margin-top:0">${keys.length>1?`<b>${keys.length} words</b> <span class="zh mute">${esc(keys.slice(0,8).map(k=>infoAny(k)?.w).filter(Boolean).join(' '))}${keys.length>8?'…':''}</span>`:`<span class="zh" style="font-size:26px">${esc(x?.w||'')}</span> ${esc(x?.py||'')}`}</p>
+   <div style="display:grid;gap:6px;margin-bottom:12px">${lists.map(l=>`<label style="display:flex;gap:10px;align-items:center;min-height:40px;cursor:pointer"><input type="checkbox" data-lid="${esc(l.id)}" ${keys.every(k=>l.words.includes(k))?'checked':''} ${keys.length>1&&!keys.every(k=>l.words.includes(k))&&keys.some(k=>l.words.includes(k))?'data-mixed="1"':''} style="width:22px;height:22px;min-height:0"><span class="dot" style="background:${esc(l.color)}"></span>${esc(l.name)} <span class="small mute">${l.words.length}</span></label>`).join('')||'<span class="mute small">No lists yet.</span>'}</div>
    <div style="display:flex;gap:8px;margin-bottom:12px"><input id="lsNew" placeholder="New list name" style="flex:1"><button type="button" id="lsNewBtn">Create</button></div>
    <div style="display:flex;gap:8px"><button type="button" class="pri" id="lsSave">Save</button><button type="button" id="lsClose">Cancel</button></div>`;
   d.style.display='block';
+  d.querySelectorAll('[data-mixed]').forEach(cb=>{cb.indeterminate=true;cb.addEventListener('change',()=>cb.dataset.touched='1')});
   $('#lsClose').onclick=()=>d.style.display='none';
   $('#lsNewBtn').onclick=()=>{const n=$('#lsNew').value.trim();if(!n)return;lists.push({id:newId(),name:n.slice(0,60),color:LCOL[lists.length%LCOL.length],words:keys.slice(),t:Date.now()});lsSave();openToList(keys);toast('List “'+n+'” created')};
-  $('#lsSave').onclick=()=>{d.querySelectorAll('[data-lid]').forEach(cb=>{const l=lists.find(x=>x.id===cb.dataset.lid);if(!l)return;if(cb.checked){for(const k of keys)if(!l.words.includes(k))l.words.push(k)}else l.words=l.words.filter(k=>!keys.includes(k))});lsSave();d.style.display='none';toast('Lists updated');if(!$('#viewL').hidden)renderLists()}}
+  $('#lsSave').onclick=()=>{d.querySelectorAll('[data-lid]').forEach(cb=>{const l=lists.find(x=>x.id===cb.dataset.lid);if(!l)return;if(cb.checked){for(const k of keys)if(!l.words.includes(k))l.words.push(k)}else if(!cb.dataset.mixed||cb.dataset.touched)l.words=l.words.filter(k=>!keys.includes(k))});lsSave();d.style.display='none';toast('Lists updated');if(!$('#viewL').hidden)renderLists()}}
 document.addEventListener('keydown',e=>{if(e.key==='Escape')$('#lsDlg').style.display='none'});
 
 // ---------- self test ----------
