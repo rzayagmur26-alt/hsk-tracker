@@ -11710,7 +11710,7 @@ $('#restoreBk').addEventListener('click',()=>{try{const o=JSON.parse($('#bk').va
 
 new MutationObserver(()=>renderAll()).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
 try{matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>renderAll())}catch(e){}
-function renderAll(){if(!W.length)return;renderStats();drawGrid();renderList();bkAge();fillAddList();if($('#find')?.value.trim())runFind()}
+function renderAll(){if(!W.length)return;renderStats();drawGrid();renderList();bkAge();fillAddList();if($('#find')?.value.trim())runFind();if(typeof renderIdioms==='function'&&!$('#viewI').hidden&&document.activeElement?.id!=='iq')renderIdioms()}
 
 // ---------- ChatGPT ----------
 async function aiAsk(prompt){return aiChat([{role:'user',content:prompt}])}
