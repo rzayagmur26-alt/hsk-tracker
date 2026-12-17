@@ -11413,7 +11413,7 @@ textarea{width:100%;min-height:120px;font-size:13px;font-family:ui-monospace,mon
 </script>
 <script>
 {
-const APP_BUILD='13';
+const APP_BUILD='14';
 const LV=['HSK 1','HSK 2','HSK 3','HSK 4','HSK 5','HSK 6','HSK 7–9'];
 const SIZE=[300,200,500,1000,1600,1800,5600];
 const probe=document.createElement('i');probe.style.display='none';document.documentElement.appendChild(probe);
@@ -11561,8 +11561,8 @@ function showResults(res){
       const sug=[...r.others.map(j=>sugChip(j)),...r.rel.map(j=>sugChip(j))];
       return `<div class="item"><span class="w">${esc(x[0])}</span><span>${esc(x[1])}</span>${lvChip(x[2])}<span class="m">${esc(x[3])}${r.already?' · already in your list':''}</span><button type="button" class="chip" data-ex="${esc(keyH(r.i))}">Example sentences</button>${lists.length?`<button type="button" class="chip" data-tolist="${esc(keyH(r.i))}">+ List</button>`:''}${sug.length?`<div class="sug"><span class="mute">Related HSK words:</span>${sug.join('')}</div>`:''}</div>`}
     const v=learned.get(keyX(r.w));
-    return `<div class="item" data-x="${esc(r.w)}"><span class="w">${esc(r.w)}</span>${v?.py?`<span>${esc(v.py)}</span>`:''}${lvChip(-1)}<span class="m">${v?.m?esc(v.m):'Counted as your own learned word (it’s not on the HSK list). Add pinyin, meaning or a note with Edit in My words.'}${r.already?' · already in your list':''}</span>
-      <div class="sug">${r.sug.length?`<span class="mute">Did you mean:</span>${r.sug.map(s=>sugChip(s.i)).join('')}`:''}${aiOn()?`<button type="button" class="chip" data-ask="${esc(r.w)}">${copyMode()?'Ask AI (copy & paste)':'Ask AI what this matches'}</button>`:`<button type="button" class="chip" data-setup="1">Set up AI to check this word</button>`}</div><div class="sug ai"></div></div>`;
+    return `<div class="item" data-x="${esc(r.w)}"><span class="w">${esc(r.w)}</span>${v?.py?`<span>${esc(v.py)}</span>`:''}${lvChip(-1)}<span class="m">${v?.m?esc(v.m):'Saved as your own word (it’s not on the HSK list).'}${r.already?' · already in your list':''}</span>
+      <div class="sug"><button type="button" class="chip pri" data-edit="${esc(keyX(r.w))}" style="background:var(--acc);color:#fff;border-color:var(--acc)">✎ ${v?.m?'Edit pinyin &amp; meaning':'Add pinyin &amp; meaning'}</button>${r.sug.length?`<span class="mute">Did you mean:</span>${r.sug.map(s=>sugChip(s.i)).join('')}`:''}${aiOn()?`<button type="button" class="chip" data-ask="${esc(r.w)}">${copyMode()?'Ask AI (copy & paste)':'Ask AI what this matches'}</button>`:`<button type="button" class="chip" data-setup="1">Set up AI to check this word</button>`}</div><div class="sug ai"></div></div>`;
   }).join('');
 }
 $('#results').addEventListener('click',async e=>{
@@ -11900,7 +11900,7 @@ function openEdit(k){const v=learned.get(k);if(!v)return;const own=v.i<0;const x
     catch(e){$('#edAIMsg').textContent=e.copy?'Paste it into ChatGPT, then type the answer here.':aiErr(e)}ab.disabled=false};
   $('#edSave').onclick=()=>{const oldD=dateKey(v.d);const nv={...v,d:$('#edD').value||''};if(own){nv.py=$('#edPy').value.trim();nv.m=$('#edM').value.trim();if(!nv.py)delete nv.py;if(!nv.m)delete nv.m}learned.set(k,nv);
     const t=$('#edNote').value.trim();if(n){if(t)n.text=t;else notes=notes.filter(x=>x!==n)}else if(t)notes.unshift({id:newId(),text:t,ref:'w:'+k,d:today(),t:Date.now()});
-    saveDates([oldD,dateKey(nv.d)]);lsSave();d.style.display='none';renderAll();renderNotes();if(!$('#viewL').hidden)renderLists()}}
+    saveDates([oldD,dateKey(nv.d)]);lsSave();d.style.display='none';renderAll();renderNotes();if(!$('#viewL').hidden)renderLists();document.querySelectorAll(`#results .item[data-x]`).forEach(it=>{if(keyX(it.dataset.x)===k&&nv.m){const m=it.querySelector('.m');if(m)m.textContent=(nv.py?nv.py+' — ':'')+nv.m}})}}
 document.addEventListener('keydown',e=>{if(e.key==='Escape')$('#edDlg').style.display='none'});
 
 // ---------- own grammar ----------
@@ -12042,6 +12042,7 @@ $('#lBox').addEventListener('click',e=>{const b=e.target.closest('button');if(!b
 });
 function addToOpen(){const l=lists.find(x=>x.id===lOpen);const txt=$('#lAdd').value;if(!txt.trim())return;const {keys,own,sug}=resolveWords(txt);let n=0;for(const k of [...keys].reverse())if(!l.words.includes(k)){l.words.unshift(k);n++}lsSave();renderLists();
   $('#lAddMsg').textContent=`Added ${n} word${n===1?'':'s'}`+(own.length?` · ${own.join('、')} saved as your own word${own.length>1?'s':''} (not in HSK)`:'')+(keys.length>n?` · ${keys.length-n} already in the list`:'');
+  if(own.length)$('#lAddMsg').insertAdjacentHTML('beforeend',`<span style="display:flex;flex-wrap:wrap;gap:6px;margin-top:6px;align-items:center">${own.map(w=>`<button type="button" class="chip" data-edit="${esc(keyX(w))}" style="background:var(--acc);color:#fff;border-color:var(--acc)">✎ Add pinyin &amp; meaning: <span class="zh">${esc(w)}</span></button>`).join('')}</span>`);
   if(sug.length)$('#lAddMsg').insertAdjacentHTML('beforeend',`<span style="display:flex;flex-wrap:wrap;gap:6px;margin-top:6px;align-items:center">${sug.map(([w,i])=>`<span>${esc(w)} → HSK word:</span><button type="button" class="chip" data-lswap="${esc(keyX(w))}" data-li="${i}"><span class="dot" style="background:var(--l${W[i][2]})"></span><span class="zh">${esc(W[i][0])}</span> ${esc(W[i][1])} · ${LV[W[i][2]]} — use this instead</button>`).join('')}</span>`)}
 $('#lBox').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='lAdd'){e.preventDefault();addToOpen()}if(e.key==='Enter'&&e.target.id==='lName'){e.preventDefault();$('#lCreate').click()}});
 $('#lBox').addEventListener('change',e=>{if(e.target.id==='lRename'){const l=lists.find(x=>x.id===lOpen);const v=e.target.value.trim();if(l&&v&&v!==l.name){l.name=v.slice(0,60);lsSave();fillAddList()}}});
