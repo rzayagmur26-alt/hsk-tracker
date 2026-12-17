@@ -11593,17 +11593,19 @@ $('#inp').addEventListener('input',()=>{
 $('#when').addEventListener('change',()=>{const pk=$('#pickDate');pk.hidden=$('#when').value!=='pick';if(!pk.value)pk.value=today();pk.max=today()});
 
 // ---------- stats ----------
-function counts(){const per=[0,0,0,0,0,0,0];let x=0;for(const v of learned.values()){if(v.i>=0)per[W[v.i]?.[2]??0]++;else x++}return {per,x,tot:per.reduce((a,b)=>a+b,0)}}
-function byDay(){const m=new Map();for(const v of learned.values())if(v.d)m.set(v.d,(m.get(v.d)||0)+1);return m}
+const isIdiomRec=v=>v.i>=0?IDI.has(v.i):!!v.idm;
+function counts(){const per=[0,0,0,0,0,0,0];let x=0;for(const v of learned.values()){if(isIdiomRec(v))continue;if(v.i>=0)per[W[v.i]?.[2]??0]++;else x++}return {per,x,tot:per.reduce((a,b)=>a+b,0)}}
+function byDay(){const m=new Map();for(const v of learned.values())if(v.d&&!isIdiomRec(v))m.set(v.d,(m.get(v.d)||0)+1);return m}
 let range=30;
 function renderStats(){
   const c=counts();const days=byDay();const t=today();
-  $('#tot').textContent=(c.tot+c.x).toLocaleString();$('#totOf').textContent=`${c.tot.toLocaleString()} of 11,000 HSK words · ${c.x.toLocaleString()} of your own`;
+  $('#tot').textContent=(c.tot+c.x).toLocaleString();$('#totOf').textContent=`${c.tot.toLocaleString()} of ${(11000-IDI.size).toLocaleString()} HSK words · ${c.x.toLocaleString()} of your own · idioms counted separately`;
   $('#kToday').textContent=days.get(t)||0;
   let wk=0,st=0;const d=new Date();for(let k=0;k<7;k++){wk+=days.get(dstr(d))||0;d.setDate(d.getDate()-1)}
   const s=new Date();if(!days.get(dstr(s)))s.setDate(s.getDate()-1);while(days.get(dstr(s))){st++;s.setDate(s.getDate()-1)}
   $('#kWeek').textContent=wk;$('#kStreak').textContent=st;$('#kX').textContent=c.x;
-  $('#levels').innerHTML=c.per.map((n,L)=>{const p=n/SIZE[L]*100;return `<div class="lvrow"><span style="font-weight:700">${LV[L]}</span><div class="bar"><i style="width:${p.toFixed(2)}%;background:var(--l${L})"></i></div><span class="n">${n.toLocaleString()} / ${SIZE[L].toLocaleString()} <span class="mute">${p<1&&p>0?'<1':Math.round(p)}%</span></span></div>`}).join('');
+  const idL=[0,0,0,0,0,0,0];for(const i of IDI)idL[W[i][2]]++;
+  $('#levels').innerHTML=c.per.map((n,L)=>{const tot=SIZE[L]-idL[L];const p=n/tot*100;return `<div class="lvrow"><span style="font-weight:700">${LV[L]}</span><div class="bar"><i style="width:${p.toFixed(2)}%;background:var(--l${L})"></i></div><span class="n">${n.toLocaleString()} / ${tot.toLocaleString()} <span class="mute">${p<1&&p>0?'<1':Math.round(p)}%</span></span></div>`}).join('');
   drawDaily();
 }
 function drawDaily(){
@@ -11654,11 +11656,11 @@ function drawPanel(P){
   const g=P.cv.getContext('2d');g.setTransform(dpr,0,0,dpr,0,0);g.clearRect(0,0,Wd,H);
   const col=css('--l'+P.L),off=css('--off'),offtx=css('--offtx');let n=0;
   g.textAlign='center';g.textBaseline='middle';
-  ord.forEach((i,k)=>{const x=(k%cols)*(s+gap),y=Math.floor(k/cols)*(s+gap);const on=learned.has(keyH(i));if(on)n++;
+  const idiomN=ids.filter(i=>IDI.has(i)).length;ord.forEach((i,k)=>{const x=(k%cols)*(s+gap),y=Math.floor(k/cols)*(s+gap);const on=learned.has(keyH(i));if(on&&!IDI.has(i))n++;
     g.fillStyle=on?col:off;g.fillRect(x,y,s,s);
     if(s>=30){const w=baseOf(W[i][0]);const fs=Math.min(14,Math.floor((s-4)/Math.max(1,w.length)));g.font=`${on?500:400} ${Math.max(6,fs)}px "PingFang SC","Microsoft YaHei","Noto Sans SC",sans-serif`;g.fillStyle=on?'#fff':offtx;g.fillText(w.length>5?w.slice(0,5):w,x+s/2,y+s/2+1)}
   });
-  P.el.querySelector('[data-n]').textContent=`${n.toLocaleString()} / ${ord.length.toLocaleString()}`;
+  P.el.querySelector('[data-n]').textContent=`${n.toLocaleString()} / ${(ord.length-idiomN).toLocaleString()}${idiomN?' words':''}`;
 }
 function drawGrid(){panels.forEach(drawPanel);const own=[...learned.entries()].filter(([k,v])=>v.i<0).sort((a,b)=>a[1].t-b[1].t);const ob=$('#ownBox');if(ob){$('#ownN').textContent=own.length;ob.innerHTML=own.length?own.map(([k,v])=>`<button type="button" class="lv" data-edit="${esc(k)}" title="${esc((v.py||'')+' '+(v.m||''))}" style="background:var(--lx);border:0;min-height:30px;padding:2px 10px;font-size:15px;font-family:'PingFang SC','Microsoft YaHei',sans-serif;cursor:pointer">${esc(v.w)}</button>`).join(''):'<span class="small mute">Words you add that aren’t on the HSK list show up here.</span>'}}
 function tileAt(L,e){const P=panels[L];const r=P.cv.getBoundingClientRect();const x=e.clientX-r.left,y=e.clientY-r.top;const st=tile+P.gap;const c=Math.floor(x/st),rw=Math.floor(y/st);if(c>=P.cols||x%st>tile||y%st>tile)return null;const k=rw*P.cols+c;return P.ord[k]??null}
@@ -11913,7 +11915,7 @@ function saveChat(){try{localStorage.setItem(CHK,JSON.stringify(chat.slice(-60))
 function learningContext(maxWords=6000){
   const c=counts();const lines=[];const t=today();
   lines.push(`Today is ${t} (${new Date().toLocaleDateString('en',{weekday:'long'})}).`);
-  lines.push(`Words learned: ${c.tot+c.x} in total = ${c.tot} official HSK 3.0 words (of 11,000) + ${c.x} own words not on the HSK list.`);
+  lines.push(`Words learned (idioms not included): ${c.tot+c.x} in total = ${c.tot} official HSK 3.0 words (of ${11000-IDI.size} non-idiom words) + ${c.x} own words not on the HSK list.`);
   lines.push('By HSK level: '+c.per.map((n,L)=>`${LV[L]} ${n}/${SIZE[L]}`).join(', ')+'.');
   // words grouped by date, newest first
   const byD=new Map();for(const v of learned.values()){const k=v.d||'before tracking';if(!byD.has(k))byD.set(k,[]);byD.get(k).push(v)}
@@ -12064,6 +12066,7 @@ function renderIdioms(){const box=$('#iBox');const all=[...IDI];const learnedI=a
   const q=iFilter.q.trim();const zh=[...q].filter(ch=>/[\u3400-\u9fff]/.test(ch)).join('');const qp=stripT(q);
   let rows=all.filter(i=>{const on=learned.has(keyH(i));if(iFilter.st==='done'&&!on)return false;if(iFilter.st==='todo'&&on)return false;if(iFilter.lv!==''&&W[i][2]!==+iFilter.lv)return false;if(!q)return true;const x=W[i];return zh?[...zh].every(ch=>x[0].includes(ch)):(stripT(x[1]).includes(qp)||x[3].toLowerCase().includes(q.toLowerCase()))});
   rows.sort((a,b)=>(learned.has(keyH(b))-learned.has(keyH(a)))||W[a][2]-W[b][2]);
+  const ownRows=own.filter(([k,v])=>{if(iFilter.st==='todo'||iFilter.lv!=='')return false;if(!q)return true;return zh?[...zh].every(ch=>v.w.includes(ch)):(stripT(v.py||'').includes(qp)||String(v.m||'').toLowerCase().includes(q.toLowerCase()))}).sort((a,b)=>b[1].t-a[1].t);
   const card=(k,w,py,m,L,lit)=>{const on=learned.has(k);return `<div class="icard ${on?'on':''}" style="--c:var(--${L>=0?'l'+L:'lx'})"><div><div class="iz">${hlw(w,zh)}</div><div><b>${esc(py)}</b> ${lvChip(L)}</div><div style="margin-top:4px">${esc(cleanM(m))||'<span class="mute">No meaning yet</span>'}</div>${lit?`<div class="small mute" style="margin-top:2px">Literally: ${esc(lit)}</div>`:''}${noteFor('w:'+k)?`<div class="small" style="margin-top:6px;color:var(--acc)">✎ ${esc(noteFor('w:'+k).text)}</div>`:''}<div class="gx" id="ix${esc(k.replace(/[^a-z0-9]/gi,'_'))}"></div></div>
     <div class="ga">${k.startsWith('h')?`<button type="button" class="${on?'':'pri'}" data-it="${esc(k)}">${on?'Learned ✓':'Mark learned'}</button>`:`<button type="button" data-edit="${esc(k)}">Edit</button>`}<button type="button" data-iai="${esc(k)}">${copyMode()?'Explain (copy for ChatGPT)':aiOn()?'Story + examples':'Explain with AI'}</button>${on?`<button type="button" data-tolist="${esc(k)}">List</button>`:''}${k.startsWith('x')?`<button type="button" data-idel="${esc(k)}">Delete</button>`:''}</div></div>`};
   box.innerHTML=`<div class="gtop">
@@ -12071,13 +12074,14 @@ function renderIdioms(){const box=$('#iBox');const all=[...IDI];const learnedI=a
       <p class="small mute" style="margin-bottom:0">成语 (chéngyǔ) are fixed expressions, usually four characters, often from old stories. The 2025 HSK list has ${all.length}, almost all at HSK 7–9.</p></div>
     <div class="card"><h2>By level</h2>${Object.keys(per).sort().map(L=>{const [n,t]=per[L];const pc=n/t*100;return `<div class="lvrow"><span style="font-weight:700">${LV[L]}</span><div class="bar"><i style="width:${pc.toFixed(2)}%;background:var(--l${L})"></i></div><span class="n">${n} / ${t}</span></div>`}).join('')}</div></div>
    ${dayI!=null?`<div class="card iday" style="margin-top:16px"><div><div class="small mute" style="font-weight:700">Idiom of the day</div><div class="iz zh" style="font-size:40px;font-weight:600;letter-spacing:.08em">${esc(W[dayI][0])}</div><div><b>${esc(W[dayI][1])}</b> ${lvChip(W[dayI][2])}</div><div>${esc(cleanM(W[dayI][3]))}</div></div><div style="display:flex;flex-direction:column;gap:6px"><button type="button" class="pri" data-it="${esc(keyH(dayI))}">I learned it</button><button type="button" data-iai="${esc(keyH(dayI))}">Story + examples</button></div><div class="gx" id="ix${esc(keyH(dayI))}_d" style="grid-column:1/-1"></div></div>`:''}
-   <details class="card" style="margin-top:16px" ${own.length?'open':''}><summary>My own idioms <span class="mute" style="font-weight:600">(${own.length})</span></summary>
+   <details class="card" style="margin-top:16px"><summary>+ Add my own idiom <span class="mute" style="font-weight:600">(${own.length} added)</span></summary>
      <p class="small mute" style="margin-top:0">Add idioms you learned that aren’t on the HSK list. They count as your own learned words.</p>
      <div style="display:grid;gap:8px"><input id="ioW" placeholder="Idiom, e.g. 画蛇添足" lang="zh" style="font-size:20px"><input id="ioPy" placeholder="Pinyin (optional)"><input id="ioM" placeholder="Meaning (optional)"><div><button type="button" class="pri" id="ioAdd">Add idiom</button> <span class="small mute" id="ioMsg"></span></div></div>
-     <div class="gl" style="margin-top:12px">${own.map(([k,v])=>card(k,v.w,v.py||'',v.m||'',-1,'')).join('')}</div></details>
+</details>
    <div class="gfil"><input id="iq" placeholder="Search idioms: 心, xin, heart…" value="${esc(iFilter.q)}" style="flex:1 1 220px" aria-label="Search idioms"><select id="ilv" aria-label="Level"><option value="">All levels</option>${Object.keys(per).sort().map(L=>`<option value="${L}" ${iFilter.lv===String(L)?'selected':''}>${LV[L]}</option>`).join('')}</select><select id="ist" aria-label="Show"><option value="" ${iFilter.st===''?'selected':''}>All idioms</option><option value="todo" ${iFilter.st==='todo'?'selected':''}>Not learned yet</option><option value="done" ${iFilter.st==='done'?'selected':''}>Learned</option></select><button type="button" data-itest="1" ${learnedI.length+own.length?'':'disabled'}>Test my idioms</button></div>
-   <p class="small mute" style="margin:0 0 10px">${rows.length} idiom${rows.length===1?'':'s'}</p>
-   <div class="gl">${rows.slice(0,iShown).map(i=>card(keyH(i),W[i][0],W[i][1],W[i][3],W[i][2],IDILIT[i])).join('')||'<p class="mute">No idioms match.</p>'}</div>
+   ${ownRows.length?`<h3 style="margin:6px 0 8px">My own idioms <span class="mute" style="font-weight:600">(${ownRows.length})</span></h3><div class="gl" style="margin-bottom:18px">${ownRows.map(([k,v])=>card(k,v.w,v.py||'',v.m||'',-1,'')).join('')}</div>`:''}
+   <h3 style="margin:6px 0 8px">HSK idioms <span class="mute" style="font-weight:600">(${rows.length})</span></h3>
+   <div class="gl">${rows.slice(0,iShown).map(i=>card(keyH(i),W[i][0],W[i][1],W[i][3],W[i][2],IDILIT[i])).join('')||'<p class="mute">No HSK idioms match.</p>'}</div>
    ${rows.length>iShown?`<div style="margin-top:12px"><button type="button" id="iMore">Show more (${rows.length-iShown} left)</button></div>`:''}
    <p class="small mute">Idioms: the four-character set expressions in the 2025 HSK syllabus. Meanings: CC-CEDICT.</p>`;
   const iq=$('#iq');iq.oninput=()=>{iFilter.q=iq.value;iShown=40;const pos=iq.selectionStart;renderIdioms();const n=$('#iq');n.focus();try{n.setSelectionRange(pos,pos)}catch(e){}};
