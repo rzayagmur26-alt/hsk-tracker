@@ -11413,6 +11413,7 @@ textarea{width:100%;min-height:120px;font-size:13px;font-family:ui-monospace,mon
 </script>
 <script>
 {
+const APP_BUILD='13';
 const LV=['HSK 1','HSK 2','HSK 3','HSK 4','HSK 5','HSK 6','HSK 7–9'];
 const SIZE=[300,200,500,1000,1600,1800,5600];
 const probe=document.createElement('i');probe.style.display='none';document.documentElement.appendChild(probe);
@@ -11549,7 +11550,7 @@ $('#add').addEventListener('submit',e=>{
     else{const already=learned.has(keyX(r.w));addX(r.w);res.push({type:'x',w:r.w,already,sug:r.sug})}
   }
   const added=lastAdded.slice();commit();
-  const toList=$('#addList').value;if(toList){const l=lists.find(x=>x.id===toList);if(l){const ks=res.map(r=>r.type==='hsk'?keyH(r.i):keyX(r.w));let n2=0;for(const k of ks)if(!l.words.includes(k)){l.words.push(k);n2++}if(n2)lsSave()}}
+  const toList=$('#addList').value;if(toList){const l=lists.find(x=>x.id===toList);if(l){const ks=res.map(r=>r.type==='hsk'?keyH(r.i):keyX(r.w));let n2=0;for(const k of [...ks].reverse())if(!l.words.includes(k)){l.words.unshift(k);n2++}if(n2)lsSave()}}
   showResults(res);
   $('#inp').value='';$('#preview').textContent='';
   const n=added.length;toast(n?`Added ${n} word${n>1?'s':''}`:'Already in your list',added);
@@ -11646,7 +11647,7 @@ function buildPanels(){
 function drawPanel(P){
   const ids=levelIdx[P.L];const gap=tile>=30?2:1;const s=tile;
   let ord=ids;
-  if(order==='learned'){const a=[],b=[];for(const i of ids)(learned.has(keyH(i))?a:b).push(i);a.sort((x,y)=>(learned.get(keyH(x)).t)-(learned.get(keyH(y)).t));ord=a.concat(b)}
+  if(order==='learned'){const a=[],b=[];for(const i of ids)(learned.has(keyH(i))?a:b).push(i);a.sort((x,y)=>(learned.get(keyH(y)).t)-(learned.get(keyH(x)).t));ord=a.concat(b)}
   P.ord=ord;
   const Wd=P.cv.clientWidth||P.el.clientWidth;if(!Wd)return;
   const cols=Math.max(1,Math.floor((Wd+gap)/(s+gap)));const rows=Math.ceil(ord.length/cols);P.cols=cols;P.gap=gap;
@@ -11661,7 +11662,7 @@ function drawPanel(P){
   });
   P.el.querySelector('[data-n]').textContent=`${n.toLocaleString()} / ${ord.length.toLocaleString()}`;
 }
-function drawGrid(){panels.forEach(drawPanel);const own=[...learned.entries()].filter(([k,v])=>v.i<0).sort((a,b)=>a[1].t-b[1].t);const ob=$('#ownBox');if(ob){$('#ownN').textContent=own.length;ob.innerHTML=own.length?own.map(([k,v])=>`<button type="button" class="lv" data-edit="${esc(k)}" title="${esc((v.py||'')+' '+(v.m||''))}" style="background:var(--lx);border:0;min-height:30px;padding:2px 10px;font-size:15px;font-family:'PingFang SC','Microsoft YaHei',sans-serif;cursor:pointer">${esc(v.w)}</button>`).join(''):'<span class="small mute">Words you add that aren’t on the HSK list show up here.</span>'}}
+function drawGrid(){panels.forEach(drawPanel);const own=[...learned.entries()].filter(([k,v])=>v.i<0).sort((a,b)=>b[1].t-a[1].t);const ob=$('#ownBox');if(ob){$('#ownN').textContent=own.length;ob.innerHTML=own.length?own.map(([k,v])=>`<button type="button" class="lv" data-edit="${esc(k)}" title="${esc((v.py||'')+' '+(v.m||''))}" style="background:var(--lx);border:0;min-height:30px;padding:2px 10px;font-size:15px;font-family:'PingFang SC','Microsoft YaHei',sans-serif;cursor:pointer">${esc(v.w)}</button>`).join(''):'<span class="small mute">Words you add that aren’t on the HSK list show up here.</span>'}}
 function tileAt(L,e){const P=panels[L];const r=P.cv.getBoundingClientRect();const x=e.clientX-r.left,y=e.clientY-r.top;const st=tile+P.gap;const c=Math.floor(x/st),rw=Math.floor(y/st);if(c>=P.cols||x%st>tile||y%st>tile)return null;const k=rw*P.cols+c;return P.ord[k]??null}
 function hover(L,e){const i=tileAt(L,e);const tip=$('#tip');if(i==null){tip.style.display='none';return}const x=W[i];const v=learned.get(keyH(i));
   tip.innerHTML=`<span class="zh">${esc(x[0])}</span> ${esc(x[1])}<br>${esc(x[3])}<br><span style="opacity:.75">${LV[x[2]]}${v?' · learned '+(v.d||'before tracking'):''}</span>`;tip.style.display='block';
@@ -12039,7 +12040,7 @@ $('#lBox').addEventListener('click',e=>{const b=e.target.closest('button');if(!b
   if(d.llearn){lastAdded=[];for(const k of l.words)if(!learned.has(k)&&k.startsWith('h'))addHSK(+k.slice(1),today());const n=lastAdded.length;commit();renderLists();toast(`Marked ${n} word${n===1?'':'s'} as learned today`,lastAdded.slice());return}
   if(d.ldel){if(b.dataset.sure){const old={...l,words:l.words.slice()};lists=lists.filter(x=>x!==l);lsSave();lOpen=null;renderLists();$('#toastMsg').textContent='List deleted (words stay in My words)';const u=$('#toastUndo');u.style.display='';u.onclick=()=>{lists.push(old);lsSave();renderLists();$('#toast').style.display='none'};$('#toast').style.display='flex';clearTimeout(toastT);toastT=setTimeout(()=>$('#toast').style.display='none',6000)}else{b.dataset.sure='1';b.textContent='Tap again to delete';b.classList.add('pri')}return}
 });
-function addToOpen(){const l=lists.find(x=>x.id===lOpen);const txt=$('#lAdd').value;if(!txt.trim())return;const {keys,own,sug}=resolveWords(txt);let n=0;for(const k of keys)if(!l.words.includes(k)){l.words.push(k);n++}lsSave();renderLists();
+function addToOpen(){const l=lists.find(x=>x.id===lOpen);const txt=$('#lAdd').value;if(!txt.trim())return;const {keys,own,sug}=resolveWords(txt);let n=0;for(const k of [...keys].reverse())if(!l.words.includes(k)){l.words.unshift(k);n++}lsSave();renderLists();
   $('#lAddMsg').textContent=`Added ${n} word${n===1?'':'s'}`+(own.length?` · ${own.join('、')} saved as your own word${own.length>1?'s':''} (not in HSK)`:'')+(keys.length>n?` · ${keys.length-n} already in the list`:'');
   if(sug.length)$('#lAddMsg').insertAdjacentHTML('beforeend',`<span style="display:flex;flex-wrap:wrap;gap:6px;margin-top:6px;align-items:center">${sug.map(([w,i])=>`<span>${esc(w)} → HSK word:</span><button type="button" class="chip" data-lswap="${esc(keyX(w))}" data-li="${i}"><span class="dot" style="background:var(--l${W[i][2]})"></span><span class="zh">${esc(W[i][0])}</span> ${esc(W[i][1])} · ${LV[W[i][2]]} — use this instead</button>`).join('')}</span>`)}
 $('#lBox').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='lAdd'){e.preventDefault();addToOpen()}if(e.key==='Enter'&&e.target.id==='lName'){e.preventDefault();$('#lCreate').click()}});
@@ -12053,7 +12054,7 @@ function openToList(keys){const d=$('#lsDlg');const x=infoAny(keys[0]);
   d.querySelectorAll('[data-mixed]').forEach(cb=>{cb.indeterminate=true;cb.addEventListener('change',()=>cb.dataset.touched='1')});
   $('#lsClose').onclick=()=>d.style.display='none';
   $('#lsNewBtn').onclick=()=>{const n=$('#lsNew').value.trim();if(!n)return;lists.push({id:newId(),name:n.slice(0,60),color:LCOL[lists.length%LCOL.length],words:keys.slice(),t:Date.now()});lsSave();openToList(keys);toast('List “'+n+'” created')};
-  $('#lsSave').onclick=()=>{d.querySelectorAll('[data-lid]').forEach(cb=>{const l=lists.find(x=>x.id===cb.dataset.lid);if(!l)return;if(cb.checked){for(const k of keys)if(!l.words.includes(k))l.words.push(k)}else if(!cb.dataset.mixed||cb.dataset.touched)l.words=l.words.filter(k=>!keys.includes(k))});lsSave();d.style.display='none';toast('Lists updated');if(!$('#viewL').hidden)renderLists()}}
+  $('#lsSave').onclick=()=>{d.querySelectorAll('[data-lid]').forEach(cb=>{const l=lists.find(x=>x.id===cb.dataset.lid);if(!l)return;if(cb.checked){for(const k of [...keys].reverse())if(!l.words.includes(k))l.words.unshift(k)}else if(!cb.dataset.mixed||cb.dataset.touched)l.words=l.words.filter(k=>!keys.includes(k))});lsSave();d.style.display='none';toast('Lists updated');if(!$('#viewL').hidden)renderLists()}}
 document.addEventListener('keydown',e=>{if(e.key==='Escape')$('#lsDlg').style.display='none'});
 
 // ---------- idioms ----------
@@ -12320,7 +12321,8 @@ async function boot(){
   buildPanels();panels.forEach(P=>gObs.observe(P.el));
   renderAll();
     initStore();{let mv=0;for(const [ck,v] of Object.entries(exCache))if(ck.startsWith('ih')||ck.startsWith('ix:')){const k=ck.slice(1);if(!iex.has(k)&&v&&typeof v==='object'){iex.set(k,v);mv++}}if(mv)lsSave()}fillAddList();aiLabel();route();syLabel();if(sy.token)syncNow();
-  if('serviceWorker' in navigator&&location.protocol!=='file:')navigator.serviceWorker.register('sw.js').catch(e=>console.warn(e));
+  if('serviceWorker' in navigator&&location.protocol!=='file:'){navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{try{r.update()}catch(e){}}).catch(e=>console.warn(e));navigator.serviceWorker.addEventListener('message',e=>{if(e.data&&e.data.type==='updated'){toast('A new version of the app is ready');toastAct('Reload now',()=>location.reload())}});
+    setTimeout(async()=>{try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});const j=await r.json();if(j.build&&j.build!==APP_BUILD){toast('A new version of the app is ready');toastAct('Reload now',()=>location.reload())}}catch(e){}},2500)}
 }
 boot().catch(e=>{console.error(e);$('#store').textContent='Couldn’t load the word list.'});
 }
