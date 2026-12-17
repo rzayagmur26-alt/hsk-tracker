@@ -11454,15 +11454,15 @@ const aiOn=()=>copyMode()||(P().kind!=='off'&&!!C().key);
 // ---------- persistence ----------
 const LS='hsk-tracker-v1';
 function lsLoad(){try{return JSON.parse(localStorage.getItem(LS)||'null')}catch(e){return null}}
-let del={w:{},g:{},o:{},n:{},q:{},t:{},l:{}};let prevH=null;let qs=new Map();let tests=[];let lists=[];
+let del={w:{},g:{},o:{},n:{},q:{},t:{},l:{},e:{}};let iex=new Map();let prevH=null;let qs=new Map();let tests=[];let lists=[];
 const keyOfItem=x=>x.i>=0?keyH(x.i):keyX(x.w);
-function recMaps(){return {w:learned,g:gLearned,o:new Map(gOwn.map(x=>[x.id,x])),n:new Map(notes.map(x=>[x.id,x])),q:qs,t:new Map(tests.map(x=>[x.id,x])),l:new Map(lists.map(x=>[x.id,x]))}}
+function recMaps(){return {w:learned,g:gLearned,o:new Map(gOwn.map(x=>[x.id,x])),n:new Map(notes.map(x=>[x.id,x])),q:qs,t:new Map(tests.map(x=>[x.id,x])),l:new Map(lists.map(x=>[x.id,x])),e:iex}}
 const hashRec=r=>{const {u,...x}=r||{};return JSON.stringify(x)};
-function hashesOf(M){const h={};for(const c of 'wgonqtl'){h[c]=new Map();for(const [k,r] of M[c])h[c].set(k,hashRec(r))}return h}
+function hashesOf(M){const h={};for(const c of 'wgonqtle'){h[c]=new Map();for(const [k,r] of M[c])h[c].set(k,hashRec(r))}return h}
 function stampAndTomb(){const now=Date.now();const M=recMaps();
-  if(prevH)for(const c of 'wgonqtl'){for(const [k,r] of M[c]){if(prevH[c].get(k)!==hashRec(r)){r.u=now;if(del[c][k])delete del[c][k]}}for(const k of prevH[c].keys())if(!M[c].has(k))del[c][k]=now}
+  if(prevH)for(const c of 'wgonqtle'){for(const [k,r] of M[c]){if(prevH[c].get(k)!==hashRec(r)){r.u=now;if(del[c][k])delete del[c][k]}}for(const k of prevH[c].keys())if(!M[c].has(k))del[c][k]=now}
   prevH=hashesOf(M)}
-function snapshot(){return {app:'hsk-tracker',saved:new Date().toISOString(),items:[...learned.values()],grammar:Object.fromEntries(gLearned),gOwn,notes,del,qs:Object.fromEntries(qs),tests,lists}}
+function snapshot(){return {app:'hsk-tracker',saved:new Date().toISOString(),items:[...learned.values()],grammar:Object.fromEntries(gLearned),gOwn,notes,del,qs:Object.fromEntries(qs),tests,lists,iex:Object.fromEntries(iex)}}
 function writeLS(){try{localStorage.setItem(LS,JSON.stringify(snapshot()))}catch(e){toast('Couldn’t save — the browser storage is full or blocked')}}
 function lsSave(){stampAndTomb();writeLS();if(typeof syncSoon==='function')syncSoon()}
 function lsSaveOld(){try{localStorage.setItem(LS,JSON.stringify(snapshot()))}catch(e){toast('Couldn’t save — the browser storage is full or blocked')}}
@@ -11490,7 +11490,7 @@ function fromDocs(docs){
     for(const it of b.items){const k=it.i>=0?keyH(it.i):keyX(it.w);m.set(k,{w:it.w,i:it.i,t:it.t,d:dk==='known'?'':dk,py:it.py,m:it.m})}}
   return m;
 }
-function initStore(){mode='local';ready=true;const d=lsLoad();learned=new Map();for(const x of (d?.items||[]))learned.set(x.i>=0?keyH(x.i):keyX(x.w),x);gLearned=new Map(Object.entries(d?.grammar||{}));notes=Array.isArray(d?.notes)?d.notes:[];gOwn=Array.isArray(d?.gOwn)?d.gOwn:[];del=Object.assign({w:{},g:{},o:{},n:{},q:{},t:{},l:{}},d?.del||{});lists=Array.isArray(d?.lists)?d.lists:[];qs=new Map(Object.entries(d?.qs||{}));tests=Array.isArray(d?.tests)?d.tests:[];prevH=hashesOf(recMaps());$('#store').textContent='Saved on this device';renderAll()}
+function initStore(){mode='local';ready=true;const d=lsLoad();learned=new Map();for(const x of (d?.items||[]))learned.set(x.i>=0?keyH(x.i):keyX(x.w),x);gLearned=new Map(Object.entries(d?.grammar||{}));notes=Array.isArray(d?.notes)?d.notes:[];gOwn=Array.isArray(d?.gOwn)?d.gOwn:[];del=Object.assign({w:{},g:{},o:{},n:{},q:{},t:{},l:{},e:{}},d?.del||{});iex=new Map(Object.entries(d?.iex||{}));lists=Array.isArray(d?.lists)?d.lists:[];qs=new Map(Object.entries(d?.qs||{}));tests=Array.isArray(d?.tests)?d.tests:[];prevH=hashesOf(recMaps());$('#store').textContent='Saved on this device';renderAll()}
 
 // ---------- matching ----------
 const SPLIT=/[\s,，、;；。.!！?？\/|]+/;
@@ -11884,11 +11884,11 @@ $('#nList').addEventListener('click',e=>{const b=e.target.closest('button');if(!
   if(b.dataset.ncancel)renderNotes();
 });
 $('#nq').addEventListener('input',renderNotes);$('#nf').addEventListener('change',renderNotes);
-function openNoteFor(ref,title){const n=noteFor(ref);const d=$('#edDlg');
+function openNoteFor(ref,title){const n=noteFor(ref);const d=$('#edDlg');d.style.width='min(460px,94vw)';
   d.innerHTML=`<h2>Note</h2><p style="margin-top:0">${esc(title)}</p><textarea id="edNote" style="font-family:inherit;font-size:16px;min-height:120px">${esc(n?.text||'')}</textarea><div style="display:flex;gap:8px;margin-top:10px"><button type="button" class="pri" id="edSave">Save</button><button type="button" id="edClose">Cancel</button></div>`;
   d.style.display='block';$('#edNote').focus();$('#edClose').onclick=()=>d.style.display='none';
   $('#edSave').onclick=()=>{const v=$('#edNote').value.trim();if(n){if(v)n.text=v;else notes=notes.filter(x=>x!==n)}else if(v)notes.unshift({id:newId(),text:v,ref,d:today(),t:Date.now()});lsSave();d.style.display='none';renderGrammar();renderAll();renderNotes()}}
-function openEdit(k){const v=learned.get(k);if(!v)return;const own=v.i<0;const x=own?null:W[v.i];const n=noteFor('w:'+k);const d=$('#edDlg');
+function openEdit(k){const v=learned.get(k);if(!v)return;const own=v.i<0;const x=own?null:W[v.i];const n=noteFor('w:'+k);const d=$('#edDlg');d.style.width='min(460px,94vw)';
   d.innerHTML=`<h2><span class="zh" style="font-size:30px">${esc(v.w)}</span> ${lvChip(own?-1:x[2])}</h2>
   ${own?`<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:10px"><button type="button" id="edAI">${copyMode()?'Ask ChatGPT (copy & paste)':aiOn()?'Fill pinyin &amp; meaning with AI':'Fill with AI (set up AI first)'}</button><span class="small mute" id="edAIMsg"></span></div><label class="small" style="font-weight:700">Pinyin</label><input id="edPy" value="${esc(v.py||'')}" style="width:100%;margin:4px 0 10px"><label class="small" style="font-weight:700">Meaning</label><input id="edM" value="${esc(v.m||'')}" style="width:100%;margin:4px 0 10px">`:`<p style="margin-top:0">${esc(x[1])} — ${esc(x[3])}</p>`}
   <label class="small" style="font-weight:700">Learned on</label><input id="edD" type="date" value="${esc(v.d||'')}" max="${today()}" style="display:block;margin:4px 0 4px"><div class="small mute" style="margin-bottom:10px">Leave empty for “before tracking”.</div>
@@ -11956,8 +11956,8 @@ const SYK='hsk-tracker-sync',GFILE='hsk-tracker-sync.json';let sy={token:'',gist
 const saveSy=()=>{try{localStorage.setItem(SYK,JSON.stringify(sy))}catch(e){}};
 const tOf=r=>+(r?.u||r?.t||0);
 function mergeSnap(A,B){
-  const out={app:'hsk-tracker',items:[],grammar:{},gOwn:[],notes:[],qs:{},tests:[],lists:[],del:{w:{},g:{},o:{},n:{},q:{},t:{},l:{}}};
-  const E={w:{},g:{},o:{},n:{},q:{},t:{},l:{}};const dA=Object.assign({},E,A.del||{}),dB=Object.assign({},E,B.del||{});
+  const out={app:'hsk-tracker',items:[],grammar:{},gOwn:[],notes:[],qs:{},tests:[],lists:[],iex:{},del:{w:{},g:{},o:{},n:{},q:{},t:{},l:{},e:{}}};
+  const E={w:{},g:{},o:{},n:{},q:{},t:{},l:{},e:{}};const dA=Object.assign({},E,A.del||{}),dB=Object.assign({},E,B.del||{});
   const one=(c,mapA,mapB,put)=>{const keys=new Set([...mapA.keys(),...mapB.keys(),...Object.keys(dA[c]),...Object.keys(dB[c])]);
     for(const k of keys){const a=mapA.get(k),b=mapB.get(k);const tomb=Math.max(+dA[c][k]||0,+dB[c][k]||0);const rec=!a?b:!b?a:(tOf(b)>tOf(a)?b:a);
       if(rec&&tOf(rec)>=tomb)put(k,rec);else if(tomb)out.del[c][k]=tomb}};
@@ -11967,11 +11967,12 @@ function mergeSnap(A,B){
   one('o',arrMap(A.gOwn,x=>x.id),arrMap(B.gOwn,x=>x.id),(k,r)=>out.gOwn.push(r));
   one('n',arrMap(A.notes,x=>x.id),arrMap(B.notes,x=>x.id),(k,r)=>out.notes.push(r));
   one('q',new Map(Object.entries(A.qs||{})),new Map(Object.entries(B.qs||{})),(k,r)=>out.qs[k]=r);
+  one('e',new Map(Object.entries(A.iex||{})),new Map(Object.entries(B.iex||{})),(k,r)=>out.iex[k]=r);
   one('l',arrMap(A.lists,x=>x.id),arrMap(B.lists,x=>x.id),(k,r)=>out.lists.push(r));
   one('t',arrMap(A.tests,x=>x.id),arrMap(B.tests,x=>x.id),(k,r)=>out.tests.push(r));out.tests.sort((a,b)=>a.t-b.t);if(out.tests.length>200)out.tests=out.tests.slice(-200);
-  const cut=Date.now()-400*864e5;for(const c of 'wgonqtl')for(const [k,t] of Object.entries(out.del[c]))if(t<cut)delete out.del[c][k];
+  const cut=Date.now()-400*864e5;for(const c of 'wgonqtle')for(const [k,t] of Object.entries(out.del[c]))if(t<cut)delete out.del[c][k];
   return out}
-function applySnap(m){learned=new Map();for(const x of m.items){if(typeof x.w!=='string')continue;if(x.i>=0&&!W[x.i])continue;learned.set(keyOfItem(x),x)}gLearned=new Map(Object.entries(m.grammar));gOwn=m.gOwn;notes=m.notes;del=m.del;qs=new Map(Object.entries(m.qs||{}));tests=m.tests||[];lists=m.lists||[];prevH=hashesOf(recMaps());if(typeof renderLists==='function'&&!$('#viewL').hidden)renderLists();writeLS();renderAll();if(typeof renderTestSetup==='function'&&!$('#viewT').hidden&&!tState)renderTestSetup();if(!$('#viewG').hidden)renderGrammar();if(!$('#viewN').hidden)renderNotes()}
+function applySnap(m){learned=new Map();for(const x of m.items){if(typeof x.w!=='string')continue;if(x.i>=0&&!W[x.i])continue;learned.set(keyOfItem(x),x)}gLearned=new Map(Object.entries(m.grammar));gOwn=m.gOwn;notes=m.notes;del=m.del;qs=new Map(Object.entries(m.qs||{}));tests=m.tests||[];lists=m.lists||[];iex=new Map(Object.entries(m.iex||{}));prevH=hashesOf(recMaps());if(typeof renderLists==='function'&&!$('#viewL').hidden)renderLists();writeLS();renderAll();if(typeof renderTestSetup==='function'&&!$('#viewT').hidden&&!tState)renderTestSetup();if(!$('#viewG').hidden)renderGrammar();if(!$('#viewN').hidden)renderNotes()}
 async function gh(path,opt={}){const r=await fetch('https://api.github.com'+path,{...opt,cache:'no-store',headers:{'Authorization':'Bearer '+sy.token,'Accept':'application/vnd.github+json',...(opt.body?{'Content-Type':'application/json'}:{})}});const j=await r.json().catch(()=>({}));if(!r.ok){const e=new Error(r.status===401?'the token is wrong or expired':(j.message||('HTTP '+r.status)));e.status=r.status;throw e}return j}
 async function findOrCreateGist(){for(let pg=1;pg<=5;pg++){const list=await gh(`/gists?per_page=100&page=${pg}`);const f=list.find(g=>g.files&&g.files[GFILE]);if(f)return {id:f.id,created:false};if(list.length<100)break}
   const g=await gh('/gists',{method:'POST',body:JSON.stringify({description:'HSK word tracker — sync data (private)',public:false,files:{[GFILE]:{content:JSON.stringify(snapshot())}}})});return {id:g.id,created:true}}
@@ -12067,13 +12068,13 @@ function renderIdioms(){const box=$('#iBox');const all=[...IDI];const learnedI=a
   let rows=all.filter(i=>{const on=learned.has(keyH(i));if(iFilter.st==='done'&&!on)return false;if(iFilter.st==='todo'&&on)return false;if(iFilter.lv!==''&&W[i][2]!==+iFilter.lv)return false;if(!q)return true;const x=W[i];return zh?[...zh].every(ch=>x[0].includes(ch)):(stripT(x[1]).includes(qp)||x[3].toLowerCase().includes(q.toLowerCase()))});
   rows.sort((a,b)=>(learned.has(keyH(b))-learned.has(keyH(a)))||W[a][2]-W[b][2]);
   const ownRows=own.filter(([k,v])=>{if(iFilter.st==='todo'||iFilter.lv!=='')return false;if(!q)return true;return zh?[...zh].every(ch=>v.w.includes(ch)):(stripT(v.py||'').includes(qp)||String(v.m||'').toLowerCase().includes(q.toLowerCase()))}).sort((a,b)=>b[1].t-a[1].t);
-  const card=(k,w,py,m,L,lit)=>{const on=learned.has(k);return `<div class="icard ${on?'on':''}" style="--c:var(--${L>=0?'l'+L:'lx'})"><div><div class="iz">${hlw(w,zh)}</div><div><b>${esc(py)}</b> ${lvChip(L)}</div><div style="margin-top:4px">${esc(cleanM(m))||'<span class="mute">No meaning yet</span>'}</div>${lit?`<div class="small mute" style="margin-top:2px">Literally: ${esc(lit)}</div>`:''}${noteFor('w:'+k)?`<div class="small" style="margin-top:6px;color:var(--acc)">✎ ${esc(noteFor('w:'+k).text)}</div>`:''}<div class="gx" id="ix${esc(k.replace(/[^a-z0-9]/gi,'_'))}"></div></div>
-    <div class="ga">${k.startsWith('h')?`<button type="button" class="${on?'':'pri'}" data-it="${esc(k)}">${on?'Learned ✓':'Mark learned'}</button>`:`<button type="button" data-edit="${esc(k)}">Edit</button>`}<button type="button" data-iai="${esc(k)}">${copyMode()?'Explain (copy for ChatGPT)':aiOn()?'Story + examples':'Explain with AI'}</button>${on?`<button type="button" data-tolist="${esc(k)}">List</button>`:''}${k.startsWith('x')?`<button type="button" data-idel="${esc(k)}">Delete</button>`:''}</div></div>`};
+  const card=(k,w,py,m,L,lit)=>{const ie=iex.get(k)||{};if(ie.m)m=ie.m;const on=learned.has(k);return `<div class="icard ${on?'on':''}" style="--c:var(--${L>=0?'l'+L:'lx'})"><div><div class="iz">${hlw(w,zh)}</div><div><b>${esc(py)}</b> ${lvChip(L)}</div><div style="margin-top:4px">${esc(cleanM(m))||'<span class="mute">No meaning yet</span>'}</div>${ie.literal||ie.story||ie.usage||(ie.sentences||[]).length?iexHTML(ie,w,L):''}${lit&&!ie.literal?`<div class="small mute" style="margin-top:2px">Literally: ${esc(lit)}</div>`:''}${noteFor('w:'+k)?`<div class="small" style="margin-top:6px;color:var(--acc)">✎ ${esc(noteFor('w:'+k).text)}</div>`:''}<div class="gx" id="ix${esc(k.replace(/[^a-z0-9]/gi,'_'))}"></div></div>
+    <div class="ga">${k.startsWith('h')?`<button type="button" class="${on?'':'pri'}" data-it="${esc(k)}">${on?'Learned ✓':'Mark learned'}</button>`:''}<button type="button" data-iedit="${esc(k)}">Edit</button><button type="button" data-iai="${esc(k)}">${copyMode()?'Explain (copy for ChatGPT)':aiOn()?(ie.story||(ie.sentences||[]).length?'Ask AI for more':'Story + examples'):'Explain with AI'}</button>${on?`<button type="button" data-tolist="${esc(k)}">List</button>`:''}${k.startsWith('x')?`<button type="button" data-idel="${esc(k)}">Delete</button>`:''}</div></div>`};
   box.innerHTML=`<div class="gtop">
     <div class="card"><div class="mute small" style="font-weight:700">Idioms learned</div><div><span class="big">${learnedI.length+own.length}</span> <span class="mute">${learnedI.length} of ${all.length} HSK idioms · ${own.length} of your own</span></div>
       <p class="small mute" style="margin-bottom:0">成语 (chéngyǔ) are fixed expressions, usually four characters, often from old stories. The 2025 HSK list has ${all.length}, almost all at HSK 7–9.</p></div>
     <div class="card"><h2>By level</h2>${Object.keys(per).sort().map(L=>{const [n,t]=per[L];const pc=n/t*100;return `<div class="lvrow"><span style="font-weight:700">${LV[L]}</span><div class="bar"><i style="width:${pc.toFixed(2)}%;background:var(--l${L})"></i></div><span class="n">${n} / ${t}</span></div>`}).join('')}</div></div>
-   ${dayI!=null?`<div class="card iday" style="margin-top:16px"><div><div class="small mute" style="font-weight:700">Idiom of the day</div><div class="iz zh" style="font-size:40px;font-weight:600;letter-spacing:.08em">${esc(W[dayI][0])}</div><div><b>${esc(W[dayI][1])}</b> ${lvChip(W[dayI][2])}</div><div>${esc(cleanM(W[dayI][3]))}</div></div><div style="display:flex;flex-direction:column;gap:6px"><button type="button" class="pri" data-it="${esc(keyH(dayI))}">I learned it</button><button type="button" data-iai="${esc(keyH(dayI))}">Story + examples</button></div><div class="gx" id="ix${esc(keyH(dayI))}_d" style="grid-column:1/-1"></div></div>`:''}
+   ${dayI!=null?`<div class="card iday" style="margin-top:16px"><div><div class="small mute" style="font-weight:700">Idiom of the day</div><div class="iz zh" style="font-size:40px;font-weight:600;letter-spacing:.08em">${esc(W[dayI][0])}</div><div><b>${esc(W[dayI][1])}</b> ${lvChip(W[dayI][2])}</div><div>${esc(cleanM(W[dayI][3]))}</div></div><div style="display:flex;flex-direction:column;gap:6px"><button type="button" class="pri" data-it="${esc(keyH(dayI))}">I learned it</button><button type="button" data-iai="${esc(keyH(dayI))}">Story + examples</button><button type="button" data-iedit="${esc(keyH(dayI))}">Edit</button></div><div class="gx" id="ix${esc(keyH(dayI))}_d" style="grid-column:1/-1"></div></div>`:''}
    <details class="card" style="margin-top:16px"><summary>+ Add my own idiom <span class="mute" style="font-weight:600">(${own.length} added)</span></summary>
      <p class="small mute" style="margin-top:0">Add idioms you learned that aren’t on the HSK list. They count as your own learned words.</p>
      <div style="display:grid;gap:8px"><input id="ioW" placeholder="Idiom, e.g. 画蛇添足" lang="zh" style="font-size:20px"><input id="ioPy" placeholder="Pinyin (optional)"><input id="ioM" placeholder="Meaning (optional)"><div><button type="button" class="pri" id="ioAdd">Add idiom</button> <span class="small mute" id="ioMsg"></span></div></div>
@@ -12102,16 +12103,57 @@ $('#iBox').addEventListener('click',async e=>{const b=e.target.closest('button')
     const box=b.closest('.icard,.iday').querySelector('.gx');
     const ck='i'+k;const color=x.L>=0&&x.L<7?css('--l'+x.L):css('--lx');
     const draw=v=>{box.innerHTML=`<div style="margin-top:10px;padding-top:10px;border-top:1px solid var(--line)">${v.literal?`<p style="margin:0 0 4px"><b>Word by word:</b> ${esc(v.literal)}</p>`:''}${v.story?`<p style="margin:0 0 4px"><b>Story:</b> ${esc(v.story)}</p>`:''}${v.usage?`<p style="margin:0"><b>How it’s used:</b> ${esc(v.usage)}</p>`:''}${exHTML(v.sentences||[],x.w,color)}${exLegend()}</div>`};
-    if(exCache[ck]&&!copyMode()){draw(exCache[ck]);return}
+    
     box.innerHTML=copyMode()?'<p class="mute">The prompt is in the copy window — paste it into ChatGPT.</p>':'<p class="mute">Asking the AI…</p>';b.disabled=true;
     const pool=vocabPool(6,200,x.w);
     const prompt=`Explain the Chinese idiom (成语) "${x.w}"${x.py?` (${x.py})`:''}${x.m?`, meaning "${cleanM(x.m)}"`:''} to a learner of Chinese.
 1) "literal": what each character means, very short. 2) "story": where it comes from, in 1-3 simple English sentences (say if the origin is unclear). 3) "usage": when people use it, under 30 words. 4) "sentences": 2 short natural example sentences using the idiom, built mostly from these words the learner knows: ${pool.join('、')||'(none yet)'}.
 Reply with JSON only: {"literal":"...","story":"...","usage":"...","sentences":[{"zh":"...","py":"pinyin with tone marks","en":"..."}]}`;
-    try{const t=await aiAsk(prompt);const v=JSON.parse(t.slice(t.indexOf('{'),t.lastIndexOf('}')+1));const clean={literal:String(v.literal||''),story:String(v.story||''),usage:String(v.usage||''),sentences:(v.sentences||[]).slice(0,4).map(s=>({zh:String(s.zh||''),py:String(s.py||''),en:String(s.en||'')}))};exCache[ck]=clean;saveEx();draw(clean)}
+    try{const t=await aiAsk(prompt);const v=JSON.parse(t.slice(t.indexOf('{'),t.lastIndexOf('}')+1));const clean={literal:String(v.literal||''),story:String(v.story||''),usage:String(v.usage||''),sentences:(v.sentences||[]).slice(0,4).map(s=>({zh:String(s.zh||''),py:String(s.py||''),en:String(s.en||'')}))};
+      const old=iex.get(k)||{};const merged={...old,literal:old.literal||clean.literal,story:old.story||clean.story,usage:old.usage||clean.usage,sentences:[...(old.sentences||[]),...clean.sentences.filter(s=>s.zh&&!(old.sentences||[]).some(o=>o.zh===s.zh))].slice(0,12)};iex.set(k,merged);lsSave();renderIdioms();toast('Saved to this idiom — press Edit to change it')}
     catch(err){if(!err.copy)box.innerHTML=`<p>${esc(aiErr(err))}</p>`}
     b.disabled=false;return}
 });
+
+// ---------- idiom details: show + edit ----------
+function iexHTML(ie,w,L){const color=L>=0&&L<7?css('--l'+L):css('--lx');return `<div style="margin-top:8px;padding-top:8px;border-top:1px dashed var(--line)">${ie.literal?`<p style="margin:0 0 4px"><b>Word by word:</b> ${esc(ie.literal)}</p>`:''}${ie.story?`<p style="margin:0 0 4px;white-space:pre-wrap"><b>Story / explanation:</b> ${esc(ie.story)}</p>`:''}${ie.usage?`<p style="margin:0;white-space:pre-wrap"><b>How it’s used:</b> ${esc(ie.usage)}</p>`:''}${(ie.sentences||[]).length?exHTML(ie.sentences,baseOf(w),color):''}</div>`}
+function openIdiomEdit(k){const own=k.startsWith('x');const v=learned.get(k);const x=infoAny(k);if(!x)return;const ie=iex.get(k)||{};const n=noteFor('w:'+k);const d=$('#edDlg');d.style.width='min(460px,94vw)';
+  const sents=(ie.sentences||[]).length?ie.sentences:[{zh:'',py:'',en:''}];
+  const srow=s=>`<div class="srow" style="display:grid;gap:6px;padding:10px;border:1px solid var(--line);border-radius:10px;margin-bottom:8px;position:relative"><input data-s="zh" value="${esc(s.zh)}" placeholder="Chinese sentence" lang="zh" style="font-size:18px;padding-right:44px"><input data-s="py" value="${esc(s.py)}" placeholder="Pinyin (optional)"><input data-s="en" value="${esc(s.en)}" placeholder="English (optional)"><button type="button" class="x" data-srm="1" aria-label="Remove sentence" style="position:absolute;right:12px;top:12px;min-height:30px;width:30px;padding:0;border:0;background:none;font-size:20px;color:var(--mute)">×</button></div>`;
+  d.style.width='min(620px,94vw)';
+  d.innerHTML=`<h2 style="margin-bottom:4px"><span class="zh" style="font-size:32px">${esc(x.w)}</span> ${lvChip(own?-1:x.L)}</h2>
+   ${own?`<label class="small" style="font-weight:700">Pinyin</label><input id="ieP" value="${esc(v?.py||'')}" style="width:100%;margin:4px 0 10px"><label class="small" style="font-weight:700">Meaning</label><input id="ieM" value="${esc(v?.m||'')}" style="width:100%;margin:4px 0 10px">`
+     :`<p style="margin:0 0 8px">${esc(x.py)} — <span class="mute">${esc(cleanM(x.m))}</span></p><label class="small" style="font-weight:700">My meaning <span class="mute" style="font-weight:400">(optional — shown instead of the dictionary meaning)</span></label><input id="ieM" value="${esc(ie.m||'')}" style="width:100%;margin:4px 0 10px">`}
+   <label class="small" style="font-weight:700">Word by word</label><input id="ieL" value="${esc(ie.literal||'')}" placeholder="e.g. 闻 hear · 鸡 rooster · 起 rise · 舞 dance (with a sword)" style="width:100%;margin:4px 0 10px">
+   <label class="small" style="font-weight:700">Story / explanation</label><textarea id="ieS" style="font-family:inherit;font-size:16px;min-height:90px;margin:4px 0 10px">${esc(ie.story||'')}</textarea>
+   <label class="small" style="font-weight:700">How it’s used</label><textarea id="ieU" style="font-family:inherit;font-size:16px;min-height:60px;margin:4px 0 10px">${esc(ie.usage||'')}</textarea>
+   <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px"><b class="small">Example sentences</b><button type="button" class="link" id="ieAdd">+ Add sentence</button></div>
+   <div id="ieRows">${sents.map(srow).join('')}</div>
+   <label class="small" style="font-weight:700">Your note</label><textarea id="ieN" style="font-family:inherit;font-size:16px;min-height:70px;margin:4px 0 10px">${esc(n?.text||'')}</textarea>
+   <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><button type="button" class="pri" id="ieSave">Save</button><button type="button" id="ieAI">${copyMode()?'Ask ChatGPT (copy)':aiOn()?'Fill empty parts with AI':'Fill with AI (set up AI first)'}</button><button type="button" id="ieClose">Cancel</button><span class="small mute" id="ieMsg"></span></div>`;
+  d.style.display='block';d.scrollTop=0;
+  $('#ieAdd').onclick=()=>{$('#ieRows').insertAdjacentHTML('beforeend',srow({zh:'',py:'',en:''}));$('#ieRows').lastElementChild.querySelector('input').focus()};
+  $('#ieRows').onclick=e=>{const b=e.target.closest('[data-srm]');if(b)b.closest('.srow').remove()};
+  $('#ieClose').onclick=()=>{d.style.display='none';d.style.width='min(460px,94vw)'};
+  $('#ieAI').onclick=async()=>{if(!aiOn()){openAI();return}const btn=$('#ieAI');btn.disabled=true;$('#ieMsg').textContent=copyMode()?'':'Asking the AI…';
+    const pool=vocabPool(6,200,x.w);
+    try{const t=await aiAsk(`Explain the Chinese idiom (成语) "${x.w}"${x.py||$('#ieP')?.value?` (${$('#ieP')?.value||x.py})`:''} to a learner of Chinese.
+1) "meaning": short English meaning. 2) "literal": what each character means, very short. 3) "story": where it comes from, in 1-3 simple English sentences (say if the origin is unclear). 4) "usage": when people use it, under 30 words. 5) "pinyin": pinyin with tone marks. 6) "sentences": 2 short natural example sentences using the idiom, built mostly from these words the learner knows: ${pool.join('、')||'(none yet)'}.
+Reply with JSON only: {"meaning":"...","pinyin":"...","literal":"...","story":"...","usage":"...","sentences":[{"zh":"...","py":"pinyin with tone marks","en":"..."}]}`);
+      const j=JSON.parse(t.slice(t.indexOf('{'),t.lastIndexOf('}')+1));const fill=(id,val)=>{const el=$(id);if(el&&!el.value.trim()&&val)el.value=String(val)};
+      fill('#ieL',j.literal);fill('#ieS',j.story);fill('#ieU',j.usage);if(own){fill('#ieP',j.pinyin);fill('#ieM',j.meaning)}
+      const rows=$('#ieRows');[...rows.querySelectorAll('.srow')].forEach(r=>{if(![...r.querySelectorAll('input')].some(i=>i.value.trim()))r.remove()});
+      for(const s of (j.sentences||[]).slice(0,4))rows.insertAdjacentHTML('beforeend',srow({zh:String(s.zh||''),py:String(s.py||''),en:String(s.en||'')}));
+      $('#ieMsg').textContent='Filled in — check it, change anything, then Save.'}
+    catch(e){$('#ieMsg').textContent=e.copy?'Paste it into ChatGPT, then copy the parts you want into these boxes.':aiErr(e)}btn.disabled=false};
+  $('#ieSave').onclick=()=>{const sentences=[...$('#ieRows').querySelectorAll('.srow')].map(r=>({zh:r.querySelector('[data-s=zh]').value.trim(),py:r.querySelector('[data-s=py]').value.trim(),en:r.querySelector('[data-s=en]').value.trim()})).filter(s=>s.zh).slice(0,20);
+    const rec={literal:$('#ieL').value.trim(),story:$('#ieS').value.trim(),usage:$('#ieU').value.trim(),sentences};if(!own){const mm=$('#ieM').value.trim();if(mm)rec.m=mm}
+    for(const f of ['literal','story','usage'])if(!rec[f])delete rec[f];if(!rec.sentences.length)delete rec.sentences;
+    if(Object.keys(rec).length)iex.set(k,rec);else iex.delete(k);
+    if(own&&v){const nv={...v};const py=$('#ieP').value.trim(),m=$('#ieM').value.trim();if(py)nv.py=py;else delete nv.py;if(m)nv.m=m;else delete nv.m;learned.set(k,nv)}
+    const t=$('#ieN').value.trim();if(n){if(t)n.text=t;else notes=notes.filter(z=>z!==n)}else if(t)notes.unshift({id:newId(),text:t,ref:'w:'+k,d:today(),t:Date.now()});
+    if(own&&v)saveDates([dateKey(v.d)]);lsSave();d.style.display='none';d.style.width='min(460px,94vw)';renderAll();renderIdioms();toast('Idiom saved')}}
+$('#iBox').addEventListener('click',e=>{const b=e.target.closest('[data-iedit]');if(b)openIdiomEdit(b.dataset.iedit)});
 
 // ---------- self test ----------
 let tState=null;
@@ -12268,7 +12310,7 @@ async function boot(){
   W.forEach((x,i)=>{const b=baseOf(x[0]);if(!byBase.has(b))byBase.set(b,[]);byBase.get(b).push(i);for(const ch of new Set(b)){if(!byChar.has(ch))byChar.set(ch,[]);byChar.get(ch).push(i)}levelIdx[x[2]].push(i)});
   buildPanels();panels.forEach(P=>gObs.observe(P.el));
   renderAll();
-    initStore();fillAddList();aiLabel();route();syLabel();if(sy.token)syncNow();
+    initStore();{let mv=0;for(const [ck,v] of Object.entries(exCache))if(ck.startsWith('ih')||ck.startsWith('ix:')){const k=ck.slice(1);if(!iex.has(k)&&v&&typeof v==='object'){iex.set(k,v);mv++}}if(mv)lsSave()}fillAddList();aiLabel();route();syLabel();if(sy.token)syncNow();
   if('serviceWorker' in navigator&&location.protocol!=='file:')navigator.serviceWorker.register('sw.js').catch(e=>console.warn(e));
 }
 boot().catch(e=>{console.error(e);$('#store').textContent='Couldn’t load the word list.'});
