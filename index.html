@@ -11437,7 +11437,7 @@ var HanziWriter=function(){"use strict";var t,e,r;const i="undefined"==typeof wi
 </script>
 <script>
 {
-const APP_BUILD='18';
+const APP_BUILD='19';
 const LV=['HSK 1','HSK 2','HSK 3','HSK 4','HSK 5','HSK 6','HSK 7–9'];
 const SIZE=[300,200,500,1000,1600,1800,5600];
 const probe=document.createElement('i');probe.style.display='none';document.documentElement.appendChild(probe);
@@ -12225,8 +12225,14 @@ const GRID='<svg class="grid" viewBox="0 0 100 100" preserveAspectRatio="none"><
 // Strokes: arrays of [x,y] points (y down). Target medians: Make Me a Hanzi coordinates (y up, baseline 900).
 const HWC=(()=>{
   const G=48,STEP=1/45;
-  function norm(strokes){let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(const s of strokes)for(const [x,y] of s){if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y}
-    const sc=Math.max(x1-x0,y1-y0,1e-6),cx=(x0+x1)/2,cy=(y0+y1)/2;return strokes.map(s=>s.map(([x,y])=>[(x-cx)/sc*0.9+0.5,(y-cy)/sc*0.9+0.5]))}
+  // moment normalisation: centre on the ink's centre of mass, scale x and y by how spread out the ink is
+  function moments(strokes){let sw=0,mx=0,my=0;const segs=[];for(const s of strokes){if(s.length===1){segs.push([s[0],s[0],1e-3]);continue}for(let i=1;i<s.length;i++){const a=s[i-1],b=s[i];const l=Math.hypot(b[0]-a[0],b[1]-a[1]);if(l>0)segs.push([a,b,l])}}
+    for(const [a,b,l] of segs){mx+=(a[0]+b[0])/2*l;my+=(a[1]+b[1])/2*l;sw+=l}if(!sw)return null;mx/=sw;my/=sw;
+    let vx=0,vy=0;for(const [a,b,l] of segs){const dx1=a[0]-mx,dx2=b[0]-mx,dy1=a[1]-my,dy2=b[1]-my;vx+=(dx1*dx1+dx1*dx2+dx2*dx2)/3*l;vy+=(dy1*dy1+dy1*dy2+dy2*dy2)/3*l}
+    let sx=Math.sqrt(vx/sw),sy=Math.sqrt(vy/sw);const m=Math.max(sx,sy,1e-6);return {mx,my,sx:Math.max(sx,m*0.35),sy:Math.max(sy,m*0.35)}}
+  function norm(strokes){const M=moments(strokes);if(!M)return strokes.map(s=>s.map(()=>[0.5,0.5]));return strokes.map(s=>s.map(([x,y])=>[(x-M.mx)/(4.2*M.sx)+0.5,(y-M.my)/(4.2*M.sy)+0.5]))}
+  // the expected character drawn where (and as big as) the user wrote it
+  function fit(medians,userStrokes){const M=moments(userStrokes);const t=norm(medians.map(m=>m.map(([x,y])=>[x,900-y])));if(!M)return t;return t.map(s=>s.map(([u,v])=>[M.mx+(u-0.5)*4.2*M.sx,M.my+(v-0.5)*4.2*M.sy]))}
   // points along the strokes, each with its direction bin (0: —, 1: ╲, 2: |, 3: ╱)
   function resample(strokes){const out=[];for(const s of strokes){if(!s.length)continue;const pts=[s[0]];let carry=0;
       for(let i=1;i<s.length;i++){const [ax,ay]=s[i-1],[bx,by]=s[i];const L=Math.hypot(bx-ax,by-ay);if(!L)continue;let t=STEP-carry;while(t<=L){pts.push([ax+(bx-ax)*t/L,ay+(by-ay)*t/L]);t+=STEP}carry=L-(t-STEP)}
@@ -12256,11 +12262,16 @@ const HWC=(()=>{
     if(best[N][M]===Infinity){for(let k=1;k<=N;k++)for(let j=k;j<=M-(N-k);j++)for(let i=k-1;i<j;i++){if(best[k-1][i]===Infinity)continue;const v=best[k-1][i]+sc(i,j,k-1);if(v<best[k][j]){best[k][j]=v;from[k][j]=i}}}
     const scores=[],groups=[];let j=M;for(let k=N;k>=1;k--){const i=from[k][j];scores.unshift(sc(i,j,k-1));groups.unshift([i,j]);j=i}
     return {scores,groups,sorted:S}}
-  return {check,score,prepTarget,norm};
+  return {check,score,prepTarget,norm,fit};
 })();
 
 // ---------- blackboard writing ----------
-const HW_OK=0.062,HW_BAD=0.075;let BD=null;
+let BD=null;const hwPrep=new Map();const hwP=(ch,md)=>{if(!hwPrep.has(ch)){if(hwPrep.size>800)hwPrep.clear();hwPrep.set(ch,HWC.prepTarget(md))}return hwPrep.get(ch)};
+// right if the writing is close to the character, or matches it better than (almost) all ~190 other characters
+function hwDecide(strokes,ch,md,bucket){const s=HWC.score(strokes,hwP(ch,md));
+  if(!bucket)return s<0.065?'ok':s<0.09?'close':'bad';
+  if(s<0.058)return 'ok';let r=0;for(const o in bucket){if(o===ch)continue;if(HWC.score(strokes,hwP(o,bucket[o].medians))<s){r++;if(r>6)break}}
+  return (s<0.085&&r<=1)?'ok':(s<0.095&&r<=6)?'close':'bad'}
 function renderBoard(q,head){const x=q.x;const chars=[...x.w];const W0=Math.min(860,($('#tBox').clientWidth||600)-40);const H0=Math.max(190,Math.min(300,Math.round(W0*(chars.length>2?0.36:0.42))));
   $('#tBox').innerHTML=`<div class="card qcard">${head}<div class="qprompt" style="padding-bottom:8px"><div class="en" style="font-size:30px">${esc(x.py)} ${sayBtn(x.w)}</div><div style="margin-top:4px">${esc(x.m||'')}</div><div class="hint">Write ${chars.length>1?`the ${chars.length} characters left to right`:'the character'} on the board — any stroke order is fine</div></div>
     <div class="board" style="height:${H0}px"><canvas id="bdC"></canvas></div>
@@ -12269,7 +12280,7 @@ function renderBoard(q,head){const x=q.x;const chars=[...x.w];const W0=Math.min(
   const cv=$('#bdC'),box=cv.parentElement;const dpr=window.devicePixelRatio||1;const W=box.clientWidth,H=box.clientHeight;cv.width=W*dpr;cv.height=H*dpr;cv.style.width=W+'px';cv.style.height=H+'px';
   const ctx=cv.getContext('2d');ctx.scale(dpr,dpr);
   BD={q,chars,cv,ctx,W,H,strokes:[],cur:null,done:false,targets:null,lw:Math.max(4,Math.min(9,H/32))};const B=BD;
-  Promise.all(chars.map(c=>loadStroke(c))).then(ds=>{if(BD===B)B.targets=ds.map(d=>d.medians)}).catch(()=>{if(BD===B)B.targets=false});
+  Promise.all(chars.map(c=>loadStroke(c))).then(async ds=>{const bk=await Promise.all(chars.map(c=>(strokeFiles[c.codePointAt(0)%16]||Promise.resolve(null)).catch(()=>null)));if(BD===B){B.buckets=bk;B.targets=ds.map(d=>d.medians)}}).catch(()=>{if(BD===B)B.targets=false});
   const pos=e=>{const r=cv.getBoundingClientRect();return [e.clientX-r.left,e.clientY-r.top]};
   cv.addEventListener('pointerdown',e=>{if(B.done)return;e.preventDefault();cv.setPointerCapture(e.pointerId);B.cur=[pos(e)];B.strokes.push(B.cur);drawBoard()});
   cv.addEventListener('pointermove',e=>{if(!B.cur)return;e.preventDefault();const evs=e.getCoalescedEvents?e.getCoalescedEvents():[e];for(const ev of evs.length?evs:[e])B.cur.push(pos(ev));drawBoard()});
@@ -12289,15 +12300,14 @@ function bdCheck(){const B=BD;if(!B||B.done)return;if(!B.strokes.length){toast('
   const r=HWC.check(B.strokes,B.targets);
   if(r.reason==='few'){bdResult(B.chars.map(()=>'bad'));drawBoard();$('#bdRes').insertAdjacentHTML('beforeend',`<div class="small mute" style="width:100%">You wrote fewer strokes than there are characters.</div>`);bdFinish(false);return}
   // overlay the right characters where each one was written
-  const ov=r.groups.map(([i,j],k)=>{const g=r.sorted.slice(i,j);let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(const s of g)for(const [x,y] of s){x0=Math.min(x0,x);x1=Math.max(x1,x);y0=Math.min(y0,y);y1=Math.max(y1,y)}
-    const sc=Math.max(x1-x0,y1-y0,20),cx=(x0+x1)/2,cy=(y0+y1)/2;return HWC.norm(B.targets[k].map(m=>m.map(([x,y])=>[x,900-y]))).map(s=>s.map(([u,v])=>[cx+(u-0.5)/0.9*sc,cy+(v-0.5)/0.9*sc]))});
+  const ov=r.groups.map(([i,j],k)=>HWC.fit(B.targets[k],r.sorted.slice(i,j)));
   drawBoard(ov);
-  const states=r.scores.map(s=>s<HW_OK?'ok':s<HW_BAD?'close':'bad');bdResult(states);
+  const states=r.groups.map(([i,j],k)=>hwDecide(r.sorted.slice(i,j),B.chars[k],B.targets[k],B.buckets&&B.buckets[k]));bdResult(states);
   if(states.every(s=>s==='ok'))bdFinish(true);else if(states.includes('bad'))bdFinish(false);
   else bdAsk('Very close. The yellow lines show the right character — was yours right?')}
 function bdAsk(msg){$('#qAfter').innerHTML=`<p style="text-align:center;margin:8px 0">${esc(msg)}</p><div class="qbtns"><button type="button" class="pri" data-bself="1" style="background:#2f8a57;border-color:#2f8a57">Yes, it was right</button><button type="button" data-bself="0">No, it was wrong</button></div>`;if(!BD.targets){$('#bdRes').insertAdjacentHTML('afterbegin',`<div class="zh" style="font-size:54px;width:100%;text-align:center">${esc(BD.q.x.w)}</div>`)}}
 function bdFinish(ok){const k=BD.q.x.k;BD.prev=qs.has(k)?{...qs.get(k)}:null;answer(ok);$('#qAfter').insertAdjacentHTML('beforeend',`<p class="small" style="text-align:center;margin:6px 0 0"><button type="button" class="linkish" data-bfix="${ok?0:1}">Checker wrong? Count it as ${ok?'wrong':'right'}</button></p>`)}
-function bdSkip(){const B=BD;if(!B||B.done)return;B.done=true;$('#bdBtns').style.display='none';const show=()=>{if(B.targets){const sz=Math.min(B.H*0.8,(B.W-20)/B.chars.length);const ov=B.chars.map((c,k)=>HWC.norm(B.targets[k].map(m=>m.map(([x,y])=>[x,900-y]))).map(s=>s.map(([u,v])=>[B.W/2+(k-(B.chars.length-1)/2)*sz+(u-0.5)*sz,B.H/2+(v-0.5)*sz])));drawBoard(ov)}};show();bdResult(B.chars.map(()=>'bad'));answer(false)}
+function bdSkip(){const B=BD;if(!B||B.done)return;B.done=true;$('#bdBtns').style.display='none';const show=()=>{if(B.targets){const sz=Math.min(B.H*0.8,(B.W-20)/B.chars.length);const ov=B.chars.map((c,k)=>HWC.norm(B.targets[k].map(m=>m.map(([x,y])=>[x,900-y]))).map(s=>s.map(([u,v])=>[B.W/2+(k-(B.chars.length-1)/2)*sz+(u-0.5)*sz*0.8,B.H/2+(v-0.5)*sz*0.8])));drawBoard(ov)}};show();bdResult(B.chars.map(()=>'bad'));answer(false)}
 function fixAnswer(ok){const st=tState;const B=BD;if(!B)return;const q=st.qs[st.i];const last=st.results&&st.results[st.results.length-1];if(!last||last.ok===ok)return;
   st.results.pop();if(last.ok)st.c--;else st.wrong.pop();if(B.prev)qs.set(q.x.k,B.prev);else qs.delete(q.x.k);
   bdFinish(ok);bdResult(B.chars.map(()=>ok?'ok':'bad'));toast('Counted as '+(ok?'right':'wrong'))}
