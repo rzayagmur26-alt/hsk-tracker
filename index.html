@@ -11432,7 +11432,7 @@ var HanziWriter=function(){"use strict";var t,e,r;const i="undefined"==typeof wi
 </script>
 <script>
 {
-const APP_BUILD='16';
+const APP_BUILD='17';
 const LV=['HSK 1','HSK 2','HSK 3','HSK 4','HSK 5','HSK 6','HSK 7–9'];
 const SIZE=[300,200,500,1000,1600,1800,5600];
 const probe=document.createElement('i');probe.style.display='none';document.documentElement.appendChild(probe);
@@ -12199,10 +12199,13 @@ Reply with JSON only: {"meaning":"...","pinyin":"...","literal":"...","story":".
 $('#iBox').addEventListener('click',e=>{const b=e.target.closest('[data-iedit]');if(b)openIdiomEdit(b.dataset.iedit)});
 
 // ---------- speech (built-in Chinese voice) ----------
-let zhVoice=null;
-function pickVoice(){try{const vs=speechSynthesis.getVoices();zhVoice=vs.find(v=>/^zh[-_]CN/i.test(v.lang)&&/Xiaoxiao|Yunxi|Huihui|Yaoyao|Google|Tingting/i.test(v.name))||vs.find(v=>/^zh[-_]CN/i.test(v.lang))||vs.find(v=>/^zh|^cmn/i.test(v.lang))||null}catch(e){zhVoice=null}}
+let zhVoice=null;let vCfg={name:'',rate:0.9};try{Object.assign(vCfg,JSON.parse(localStorage.getItem('hsk-tracker-voice')||'{}'))}catch(e){}
+function zhVoices(){try{return speechSynthesis.getVoices().filter(v=>/^(zh|cmn)/i.test(v.lang)&&!/HK|TW|yue/i.test(v.lang))}catch(e){return []}}
+function voiceScore(v){let s=0;if(/natural|neural|online|enhanced|premium|wavenet/i.test(v.name))s+=10;if(/Xiaoxiao|Yunxi|Xiaoyi|Yunjian|Tingting|Lili/i.test(v.name))s+=3;if(/Google/i.test(v.name))s+=4;if(/Huihui|Kangkang|Yaoyao/i.test(v.name))s-=2;if(/^zh[-_]CN/i.test(v.lang))s+=1;return s}
+function pickVoice(){const vs=zhVoices();zhVoice=vs.find(v=>v.name===vCfg.name)||vs.slice().sort((a,b)=>voiceScore(b)-voiceScore(a))[0]||null}
+function pickVoiceOld(){try{const vs=speechSynthesis.getVoices();zhVoice=vs.find(v=>/^zh[-_]CN/i.test(v.lang)&&/Xiaoxiao|Yunxi|Huihui|Yaoyao|Google|Tingting/i.test(v.name))||vs.find(v=>/^zh[-_]CN/i.test(v.lang))||vs.find(v=>/^zh|^cmn/i.test(v.lang))||null}catch(e){zhVoice=null}}
 try{pickVoice();speechSynthesis.addEventListener('voiceschanged',()=>{pickVoice();if(!$('#viewT').hidden&&!tState)renderTestSetup()})}catch(e){}
-function speak(text,rate=0.85){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(String(text||'').replace(/\d+$/,''));u.lang='zh-CN';if(zhVoice)u.voice=zhVoice;u.rate=rate;speechSynthesis.speak(u)}catch(e){toast('Audio isn’t available on this device')}}
+function speak(text,rate=vCfg.rate){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(String(text||'').replace(/\d+$/,''));u.lang='zh-CN';if(zhVoice)u.voice=zhVoice;u.rate=rate;speechSynthesis.speak(u)}catch(e){toast('Audio isn’t available on this device')}}
 const sayBtn=t=>`<button type="button" class="say" data-say="${esc(t)}" title="Listen" aria-label="Listen">🔊</button>`;
 document.addEventListener('click',e=>{const b=e.target.closest('[data-say]');if(!b)return;e.preventDefault();e.stopPropagation();if(!zhVoice)pickVoice();speak(b.dataset.say)},true);
 
@@ -12255,6 +12258,7 @@ function renderTestSetup(){
       ${tCfg.types.some(t=>t==='lz'||t==='lm')&&!zhVoice?`<p class="small" style="color:var(--acc);margin:8px 0 0">No Chinese voice found on this device yet. Listening questions will show the pinyin instead. To add one on Windows: Settings → Time &amp; language → Speech → Add voices → Chinese (Simplified). On Android: Settings → Text-to-speech → install Chinese.</p>`:''}
       ${tCfg.types.includes('wr')?`<div class="tgroup"><b>How</b>${chip('wrm','outline',tCfg.wrm!=='memory','With grey outline (practice)')}${chip('wrm','memory',tCfg.wrm==='memory','From memory (real test)')}</div><p class="small mute" style="margin:6px 0 0">Draw each stroke in the right order with your mouse, finger or pen. A wrong stroke turns red; after 3 tries a hint shows. Mistakes allowed: fewer than 3 per character.</p>`:''}</div>
     <div class="trow" ${tCfg.types.some(t=>!['wr'].includes(t))?'':'hidden'}><h3>Answer reading &amp; listening by</h3><div class="tchips">${chip('mode','mc',tCfg.mode==='mc','Choosing from 4 options')}${chip('mode','self',tCfg.mode==='self','Flashcard: think, then check yourself')}</div></div>
+    <div class="trow"><h3>Voice <span class="small mute" style="font-weight:400">— for 🔊 and listening questions, saved on this device</span></h3>${(()=>{const vs=zhVoices();return vs.length?`<div class="tchips" style="align-items:center"><select id="vSel" aria-label="Chinese voice" style="max-width:420px">${vs.slice().sort((a,b)=>voiceScore(b)-voiceScore(a)).map(v=>`<option value="${esc(v.name)}" ${zhVoice&&zhVoice.name===v.name?'selected':''}>${esc(v.name)}${voiceScore(v)>=10?' ★ natural':''}</option>`).join('')}</select>${[['0.7','Slow'],['0.9','Normal'],['1','Fast']].map(([r,l])=>chip('rate',r,String(vCfg.rate)===r,l)).join('')}<button type="button" data-say="你好，我在学习中文。">▶ Test</button></div>${vs.some(v=>voiceScore(v)>=10)?'':`<p class="small mute" style="margin:6px 0 0">Only basic voices found. For a natural voice on Windows, open this app in <b>Microsoft Edge</b> (it has free natural Chinese voices).</p>`}`:`<p class="small" style="color:var(--acc);margin:0">No Chinese voice found on this device.</p>`})()}</div>
     <div class="trow"><h3>Number of questions</h3><div class="tchips" style="align-items:center">${[10,20,30,50,100].map(n=>chip('n',n,tCfg.n===n,n)).join('')}${chip('n',0,tCfg.n===0,'All')}<input id="tN" type="number" min="1" max="2000" placeholder="Other" value="${[10,20,30,50,100,0].includes(tCfg.n)?'':tCfg.n}" style="width:100px" aria-label="Other number of questions"></div></div>
     <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap"><button type="button" class="pri" id="tStart" ${pool.length&&tCfg.types.length?'':'disabled'} style="min-width:180px">Start test</button><span class="mute" id="tAvail">${pool.length?`${pool.length} word${pool.length>1?'s':''} match · ${Math.min(tCfg.n||pool.length,pool.length)} question${Math.min(tCfg.n||pool.length,pool.length)>1?'s':''}`:(learned.size?'No learned words match these choices.':'Add words you’ve learned first (Words tab).')}${!tCfg.types.length?' · pick at least one question type':''}</span></div>
   </div>
@@ -12263,7 +12267,7 @@ function renderTestSetup(){
 }
 function renderWeakList(){const arr=[...qs.entries()].filter(([k,s])=>learned.has(k)&&s.w>0).sort((a,b)=>weakScore(b[0])-weakScore(a[0])).slice(0,24);if(!arr.length)return '';
   return `<div class="card" style="margin-top:16px"><h2>Words you miss most</h2><div class="tchips">${arr.map(([k,s])=>{const x=infoK(k);return `<button type="button" class="chip" data-ex="${esc(k)}" title="${esc(x.py+' — '+x.m)}"><span class="dot" style="background:var(--${x.L<7?'l'+x.L:'lx'})"></span><span class="zh">${esc(x.w)}</span> <span class="mute small">${s.c}✓ ${s.w}✗</span></button>`}).join('')}</div><p class="small mute" style="margin-bottom:0">Tap a word for example sentences.</p></div>`}
-$('#tBox').addEventListener('change',e=>{if(e.target.id==='tFrom'){tCfg.from=e.target.value;saveCfg();renderTestSetup()}if(e.target.id==='tTo'){tCfg.to=e.target.value;saveCfg();renderTestSetup()}if(e.target.id==='tN'){const n=Math.max(1,Math.min(2000,+e.target.value||0));if(n){tCfg.n=n;saveCfg();renderTestSetup()}}});
+$('#tBox').addEventListener('change',e=>{if(e.target.id==='vSel'){vCfg.name=e.target.value;try{localStorage.setItem('hsk-tracker-voice',JSON.stringify(vCfg))}catch(err){}pickVoice();speak('你好，我在学习中文。');return}if(e.target.id==='tFrom'){tCfg.from=e.target.value;saveCfg();renderTestSetup()}if(e.target.id==='tTo'){tCfg.to=e.target.value;saveCfg();renderTestSetup()}if(e.target.id==='tN'){const n=Math.max(1,Math.min(2000,+e.target.value||0));if(n){tCfg.n=n;saveCfg();renderTestSetup()}}});
 $('#tBox').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
   if(tState){testClick(b);return}
   if(d.ex){openExamples(d.ex);return}
@@ -12271,7 +12275,7 @@ $('#tBox').addEventListener('click',e=>{const b=e.target.closest('button');if(!b
   else if(d.lv!=null){const L=+d.lv;tCfg.lv=tCfg.lv.includes(L)?tCfg.lv.filter(x=>x!==L):[...tCfg.lv,L]}
   else if(d.src){tCfg.src=d.src}else if(d.tlist){const id=d.tlist;tCfg.lists=tCfg.lists.includes(id)?tCfg.lists.filter(x=>x!==id):[...tCfg.lists,id]}
   else if(d.when){tCfg.when=d.when}else if(d.focus){tCfg.focus=d.focus}
-  else if(d.preset){tCfg.types=PRESETS[d.preset].slice()}else if(d.wrm){tCfg.wrm=d.wrm}else if(d.type){tCfg.types=tCfg.types.includes(d.type)?tCfg.types.filter(x=>x!==d.type):[...tCfg.types,d.type]}
+  else if(d.rate){vCfg.rate=+d.rate;try{localStorage.setItem('hsk-tracker-voice',JSON.stringify(vCfg))}catch(e){}}else if(d.preset){tCfg.types=PRESETS[d.preset].slice()}else if(d.wrm){tCfg.wrm=d.wrm}else if(d.type){tCfg.types=tCfg.types.includes(d.type)?tCfg.types.filter(x=>x!==d.type):[...tCfg.types,d.type]}
   else if(d.mode){tCfg.mode=d.mode}else if(d.n!=null){tCfg.n=+d.n}
   else if(b.id==='tStart'){startTest();return}else return;
   saveCfg();renderTestSetup()});
