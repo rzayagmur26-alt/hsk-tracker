@@ -144,7 +144,7 @@ claude-header{flex:1 1 100%}
       <div class="seg" id="range"><button data-d="14" aria-pressed="false">14 d</button><button data-d="30" aria-pressed="true">30 d</button><button data-d="90" aria-pressed="false">90 d</button><button data-d="182" aria-pressed="false">6 m</button><button data-d="365" aria-pressed="false">1 y</button></div>
     </div>
     <div class="fig"><svg id="dchart" role="img" aria-label="New words learned per day"></svg></div>
-    <div class="small mute" id="dnote" style="margin-top:6px"></div>
+    <div class="small mute" id="dnote" style="margin-top:6px"></div><div class="small mute" style="margin-top:2px">Point at a bar (or tap it) to see the date and the words.</div>
   </div>
 </section>
 
@@ -11413,7 +11413,7 @@ textarea{width:100%;min-height:120px;font-size:13px;font-family:ui-monospace,mon
 </script>
 <script>
 {
-const APP_BUILD='14';
+const APP_BUILD='15';
 const LV=['HSK 1','HSK 2','HSK 3','HSK 4','HSK 5','HSK 6','HSK 7–9'];
 const SIZE=[300,200,500,1000,1600,1800,5600];
 const probe=document.createElement('i');probe.style.display='none';document.documentElement.appendChild(probe);
@@ -11620,16 +11620,29 @@ function drawDaily(){
   let g=`<line x1="0" x2="${Wd}" y1="${H-bot}" y2="${H-bot}" stroke="${line}"/>`;
   const fmt=ds=>parseD(ds).toLocaleDateString(undefined,{month:'short',day:'numeric'});
   arr.forEach(([ds,n,de],k)=>{const h=n/max*(H-top-bot);const x=left+k*bw;const cur=(!weekly&&ds===t)||(weekly&&k===nb-1);
-    g+=`<rect x="${(x+bw*.12).toFixed(1)}" y="${(H-bot-h).toFixed(1)}" width="${Math.max(1,bw*.76).toFixed(1)}" height="${h.toFixed(1)}" rx="2" fill="${cur?acc:ink}" opacity="${cur?1:.78}"><title>${weekly?fmt(ds)+' – '+fmt(de):ds}: ${n} new word${n===1?'':'s'}</title></rect>`;
+    g+=`<rect x="${(x+bw*.12).toFixed(1)}" y="${(H-bot-h).toFixed(1)}" width="${Math.max(1,bw*.76).toFixed(1)}" height="${h.toFixed(1)}" rx="2" fill="${cur?acc:ink}" opacity="${cur?1:.78}"></rect>`;
     if(n&&n===max&&bw>12)g+=`<text x="${(x+bw/2).toFixed(1)}" y="${(H-bot-h-5).toFixed(1)}" text-anchor="middle" font-size="12" fill="${ink}" font-weight="700">${n}</text>`;
   });
   const lab=(k,anchor)=>`<text x="${(left+k*bw+bw/2).toFixed(1)}" y="${H-6}" text-anchor="${anchor}" font-size="12" fill="${mute}">${parseD(arr[k][0]).toLocaleDateString(undefined,range>200?{month:'short',year:'2-digit'}:{month:'short',day:'numeric'})}</text>`;
   g+=lab(0,'start')+(Wd>420?lab(Math.floor(nb/2),'middle'):'')+lab(nb-1,'end');
-  s.innerHTML=g;
+  g+=`<rect id="dHi" x="0" y="${top-10}" width="0" height="${H-bot-top+10}" fill="${acc}" opacity="0.12" rx="3" pointer-events="none"/>`;
+  s.innerHTML=g;s._bars={arr,left,bw,weekly,H,bot};
   const tot=arr.reduce((a,b)=>a+b[1],0);let act=0;const dd=new Date(start);for(let k=0;k<range;k++){if(days.get(dstr(dd)))act++;dd.setDate(dd.getDate()+1)}
   const lbl={14:'14 days',30:'30 days',90:'90 days',182:'6 months',365:'year'}[range];
   $('#dnote').textContent=tot?`${tot.toLocaleString()} new words in the last ${lbl} · ${act} active day${act===1?'':'s'} · about ${(tot/Math.max(1,act)).toFixed(1)} per active day · best ${weekly?'week':'day'} ${max}`:`No words logged in the last ${lbl} yet. Words marked “knew before tracking” don’t count here.`;
 }
+function wordsBetween(a,b){const out=[];for(const v of learned.values()){if(!v.d||v.d<a||v.d>b||isIdiomRec(v))continue;out.push(v)}return out.sort((x,y)=>x.t-y.t)}
+function dayTip(e){const s=$('#dchart');const B=s._bars;const tip=$('#tip');if(!B){return}const r=s.getBoundingClientRect();const x=e.clientX-r.left;const k=Math.floor((x-B.left)/B.bw);
+  if(k<0||k>=B.arr.length){tip.style.display='none';$('#dHi')?.setAttribute('width',0);return}
+  const [ds,n,de]=B.arr[k];const hi=$('#dHi');if(hi){hi.setAttribute('x',(B.left+k*B.bw).toFixed(1));hi.setAttribute('width',B.bw.toFixed(1))}
+  const fmt=d=>parseD(d).toLocaleDateString(undefined,{weekday:B.weekly?undefined:'short',month:'short',day:'numeric',year:'numeric'});
+  const ws=wordsBetween(ds,B.weekly?de:ds);
+  tip.innerHTML=`<b>${B.weekly?esc(fmt(ds))+' – '+esc(fmt(de)):esc(fmt(ds))}</b><br><span style="font-size:20px;font-weight:800">${n}</span> new word${n===1?'':'s'}${ws.length?`<div class="zh" style="font-size:16px;margin-top:4px;line-height:1.5">${ws.slice(0,24).map(v=>esc(v.i>=0?baseOf(W[v.i][0]):v.w)).join(' ')}${ws.length>24?` <span style="opacity:.7;font-size:13px">+${ws.length-24} more</span>`:''}</div>`:''}`;
+  tip.style.display='block';const tx=Math.min(e.clientX+14,innerWidth-tip.offsetWidth-8),ty=e.clientY-tip.offsetHeight-14<8?e.clientY+18:e.clientY-tip.offsetHeight-14;tip.style.left=Math.max(8,tx)+'px';tip.style.top=ty+'px'}
+$('#dchart').addEventListener('mousemove',dayTip);
+$('#dchart').addEventListener('click',dayTip);
+$('#dchart').addEventListener('mouseleave',()=>{$('#tip').style.display='none';$('#dHi')?.setAttribute('width',0)});
+document.addEventListener('scroll',()=>{if($('#tip').style.display==='block'&&!$('#tip').matches(':hover'))$('#tip').style.display='none'},{passive:true});
 const rObs=new ResizeObserver(()=>drawDaily());rObs.observe($('#dchart'));
 $('#range').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;range=+b.dataset.d;$('#range').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));drawDaily()});
 
