@@ -333,6 +333,11 @@ textarea{width:100%;min-height:120px;font-size:13px;font-family:ui-monospace,mon
 .wrbox .res{position:absolute;right:6px;top:4px;font-weight:800;font-size:14px}
 .tgroup{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:8px}
 .tgroup b{min-width:84px;font-size:13px;color:var(--mute)}
+.board{position:relative;background:#1f2b26;border:8px solid #6b4f35;border-radius:10px;box-shadow:inset 0 0 40px rgba(0,0,0,.45);touch-action:none;margin:4px 0 8px;overflow:hidden}
+.board canvas{display:block;touch-action:none;cursor:crosshair}
+.bdres{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;min-height:6px;margin-bottom:6px}
+.bdc{display:inline-flex;align-items:center;gap:6px;border:2px solid;border-radius:10px;padding:2px 10px}.bdc .zh{font-size:26px}
+.linkish{border:0;background:none;color:var(--mute);text-decoration:underline;min-height:28px;padding:0 4px;font-size:13px;cursor:pointer}
 </style>
 <section class="band" style="padding-top:18px" id="tBox"></section>
 </div>
@@ -11432,7 +11437,7 @@ var HanziWriter=function(){"use strict";var t,e,r;const i="undefined"==typeof wi
 </script>
 <script>
 {
-const APP_BUILD='17';
+const APP_BUILD='18';
 const LV=['HSK 1','HSK 2','HSK 3','HSK 4','HSK 5','HSK 6','HSK 7–9'];
 const SIZE=[300,200,500,1000,1600,1800,5600];
 const probe=document.createElement('i');probe.style.display='none';document.documentElement.appendChild(probe);
@@ -12216,10 +12221,92 @@ async function loadStroke(ch){const n=ch.codePointAt(0)%16;
   const r=await fetch('https://cdn.jsdelivr.net/npm/hanzi-writer-data@2.0.1/'+encodeURIComponent(ch)+'.json');if(!r.ok)throw new Error('no stroke data');return r.json()}
 const GRID='<svg class="grid" viewBox="0 0 100 100" preserveAspectRatio="none"><g stroke="currentColor" stroke-width="0.4" stroke-dasharray="2 2" opacity="0.35"><line x1="0" y1="0" x2="100" y2="100"/><line x1="100" y1="0" x2="0" y2="100"/><line x1="50" y1="0" x2="50" y2="100"/><line x1="0" y1="50" x2="100" y2="50"/></g></svg>';
 
+// Free handwriting checker: compares strokes drawn in any order with the expected characters.
+// Strokes: arrays of [x,y] points (y down). Target medians: Make Me a Hanzi coordinates (y up, baseline 900).
+const HWC=(()=>{
+  const G=48,STEP=1/45;
+  function norm(strokes){let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(const s of strokes)for(const [x,y] of s){if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y}
+    const sc=Math.max(x1-x0,y1-y0,1e-6),cx=(x0+x1)/2,cy=(y0+y1)/2;return strokes.map(s=>s.map(([x,y])=>[(x-cx)/sc*0.9+0.5,(y-cy)/sc*0.9+0.5]))}
+  // points along the strokes, each with its direction bin (0: —, 1: ╲, 2: |, 3: ╱)
+  function resample(strokes){const out=[];for(const s of strokes){if(!s.length)continue;const pts=[s[0]];let carry=0;
+      for(let i=1;i<s.length;i++){const [ax,ay]=s[i-1],[bx,by]=s[i];const L=Math.hypot(bx-ax,by-ay);if(!L)continue;let t=STEP-carry;while(t<=L){pts.push([ax+(bx-ax)*t/L,ay+(by-ay)*t/L]);t+=STEP}carry=L-(t-STEP)}
+      pts.push(s[s.length-1]);
+      for(let i=0;i<pts.length;i++){const a=pts[Math.max(0,i-2)],b=pts[Math.min(pts.length-1,i+2)];let ang=Math.atan2(b[1]-a[1],b[0]-a[0]);if(ang<0)ang+=Math.PI;const bin=Math.round(ang/(Math.PI/4))%4;out.push([pts[i][0],pts[i][1],(a[0]===b[0]&&a[1]===b[1])?-1:bin])}}
+    return out}
+  function dt(pts){const INF=1e6,d=new Float32Array(G*G).fill(INF);for(const [x,y] of pts){const i=Math.min(G-1,Math.max(0,Math.floor(x*G))),j=Math.min(G-1,Math.max(0,Math.floor(y*G)));d[j*G+i]=0}
+    const a=1,b=Math.SQRT2;for(let j=0;j<G;j++)for(let i=0;i<G;i++){let v=d[j*G+i];if(i>0)v=Math.min(v,d[j*G+i-1]+a);if(j>0){v=Math.min(v,d[(j-1)*G+i]+a);if(i>0)v=Math.min(v,d[(j-1)*G+i-1]+b);if(i<G-1)v=Math.min(v,d[(j-1)*G+i+1]+b)}d[j*G+i]=v}
+    for(let j=G-1;j>=0;j--)for(let i=G-1;i>=0;i--){let v=d[j*G+i];if(i<G-1)v=Math.min(v,d[j*G+i+1]+a);if(j<G-1){v=Math.min(v,d[(j+1)*G+i]+a);if(i<G-1)v=Math.min(v,d[(j+1)*G+i+1]+b);if(i>0)v=Math.min(v,d[(j+1)*G+i-1]+b)}d[j*G+i]=v}for(let i=0;i<d.length;i++)if(d[i]>G)d[i]=G;return d}
+  const look=(d,[x,y])=>d[Math.min(G-1,Math.max(0,Math.floor(y*G)))*G+Math.min(G-1,Math.max(0,Math.floor(x*G)))]/G;
+  function dts(pts){const all=dt(pts),bins=[0,1,2,3].map(b=>dt(pts.filter(p=>p[2]===b)));return {all,bins}}
+  function dist(D,p){const a=look(D.all,p);if(p[2]<0)return a;const b=p[2];return Math.max(a,Math.min(look(D.bins[b],p),Math.min(look(D.bins[(b+1)%4],p),look(D.bins[(b+3)%4],p))+0.04,a+0.06))}
+  function prepTarget(medians){const s=norm(medians.map(m=>m.map(([x,y])=>[x,900-y])));const pts=resample(s);return {pts,d:dts(pts),n:medians.length,strokes:s}}
+  // 0 = identical; about 0.05 or more = clearly different
+  function score(userStrokes,T){const s=norm(userStrokes);const pts=resample(s);const du=dts(pts);
+    let A=0;for(const p of pts)A+=dist(T.d,p);A/=pts.length;let B=0;for(const p of T.pts)B+=dist(du,p);B/=T.pts.length;
+    const n=userStrokes.length,cnt=Math.abs(n-T.n)/Math.max(n,T.n);return Math.max(A,B)*0.7+(A+B)/2*0.3+Math.max(0,cnt-0.25)*0.06}
+  // split strokes (left to right) between the characters, choose the best split
+  function check(userStrokes,targets){const T=targets.map(prepTarget);const N=T.length;
+    const S=userStrokes.filter(s=>s.length).map(s=>{let a=1e9,b=-1e9;for(const [x] of s){if(x<a)a=x;if(x>b)b=x}return {s,c:(a+b)/2}}).sort((p,q)=>p.c-q.c).map(o=>o.s);
+    if(S.length<N)return {ok:false,scores:T.map(()=>1),groups:[],reason:'few'};
+    const cache=new Map();const sc=(i,j,k)=>{const key=i+','+j+','+k;if(!cache.has(key))cache.set(key,score(S.slice(i,j),T[k]));return cache.get(key)};
+    const M=S.length;const best=[...Array(N+1)].map(()=>new Array(M+1).fill(Infinity)),from=[...Array(N+1)].map(()=>new Array(M+1).fill(-1));best[0][0]=0;
+    for(let k=1;k<=N;k++)for(let j=k;j<=M-(N-k);j++)for(let i=k-1;i<j;i++){if(best[k-1][i]===Infinity)continue;
+      // a character rarely has more than 3x its stroke count or fewer than a third
+      const cnt=j-i;if(N>1&&(cnt>T[k-1].n*3+2||cnt*3+1<T[k-1].n))continue;const v=best[k-1][i]+sc(i,j,k-1);if(v<best[k][j]){best[k][j]=v;from[k][j]=i}}
+    if(best[N][M]===Infinity){for(let k=1;k<=N;k++)for(let j=k;j<=M-(N-k);j++)for(let i=k-1;i<j;i++){if(best[k-1][i]===Infinity)continue;const v=best[k-1][i]+sc(i,j,k-1);if(v<best[k][j]){best[k][j]=v;from[k][j]=i}}}
+    const scores=[],groups=[];let j=M;for(let k=N;k>=1;k--){const i=from[k][j];scores.unshift(sc(i,j,k-1));groups.unshift([i,j]);j=i}
+    return {scores,groups,sorted:S}}
+  return {check,score,prepTarget,norm};
+})();
+
+// ---------- blackboard writing ----------
+const HW_OK=0.062,HW_BAD=0.075;let BD=null;
+function renderBoard(q,head){const x=q.x;const chars=[...x.w];const W0=Math.min(860,($('#tBox').clientWidth||600)-40);const H0=Math.max(190,Math.min(300,Math.round(W0*(chars.length>2?0.36:0.42))));
+  $('#tBox').innerHTML=`<div class="card qcard">${head}<div class="qprompt" style="padding-bottom:8px"><div class="en" style="font-size:30px">${esc(x.py)} ${sayBtn(x.w)}</div><div style="margin-top:4px">${esc(x.m||'')}</div><div class="hint">Write ${chars.length>1?`the ${chars.length} characters left to right`:'the character'} on the board — any stroke order is fine</div></div>
+    <div class="board" style="height:${H0}px"><canvas id="bdC"></canvas></div>
+    <div id="bdRes" class="bdres"></div>
+    <div class="qbtns" id="bdBtns"><button type="button" class="pri" data-bcheck="1" style="min-width:150px">Check <span class="small" style="opacity:.7">(Enter)</span></button><button type="button" data-bundo="1">↶ Undo</button><button type="button" data-bclear="1">Clear</button><button type="button" data-bskip="1">I don’t know</button></div><div id="qAfter"></div></div>`;
+  const cv=$('#bdC'),box=cv.parentElement;const dpr=window.devicePixelRatio||1;const W=box.clientWidth,H=box.clientHeight;cv.width=W*dpr;cv.height=H*dpr;cv.style.width=W+'px';cv.style.height=H+'px';
+  const ctx=cv.getContext('2d');ctx.scale(dpr,dpr);
+  BD={q,chars,cv,ctx,W,H,strokes:[],cur:null,done:false,targets:null,lw:Math.max(4,Math.min(9,H/32))};const B=BD;
+  Promise.all(chars.map(c=>loadStroke(c))).then(ds=>{if(BD===B)B.targets=ds.map(d=>d.medians)}).catch(()=>{if(BD===B)B.targets=false});
+  const pos=e=>{const r=cv.getBoundingClientRect();return [e.clientX-r.left,e.clientY-r.top]};
+  cv.addEventListener('pointerdown',e=>{if(B.done)return;e.preventDefault();cv.setPointerCapture(e.pointerId);B.cur=[pos(e)];B.strokes.push(B.cur);drawBoard()});
+  cv.addEventListener('pointermove',e=>{if(!B.cur)return;e.preventDefault();const evs=e.getCoalescedEvents?e.getCoalescedEvents():[e];for(const ev of evs.length?evs:[e])B.cur.push(pos(ev));drawBoard()});
+  const up=()=>{if(B.cur&&B.cur.length===1)B.cur.push([B.cur[0][0]+0.5,B.cur[0][1]+0.5]);B.cur=null;drawBoard()};
+  cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);drawBoard()}
+function drawBoard(overlay){const B=BD;if(!B)return;const c=B.ctx;c.clearRect(0,0,B.W,B.H);c.lineCap='round';c.lineJoin='round';
+  if(!B.strokes.length&&!B.done){c.fillStyle='rgba(244,241,232,.28)';c.font='15px system-ui,sans-serif';c.textAlign='center';c.fillText('Write here with your mouse, finger or pen',B.W/2,B.H/2)}
+  if(overlay){c.strokeStyle='rgba(255,206,84,.55)';c.lineWidth=B.lw*1.6;for(const seg of overlay)for(const s of seg){c.beginPath();s.forEach(([x,y],i)=>i?c.lineTo(x,y):c.moveTo(x,y));c.stroke()}}
+  c.strokeStyle='#f4f1e8';c.lineWidth=B.lw;for(const s of B.strokes){c.beginPath();s.forEach(([x,y],i)=>i?c.lineTo(x,y):c.moveTo(x,y));c.stroke()}}
+function bdUndo(){if(BD&&!BD.done){BD.strokes.pop();drawBoard()}}
+function bdClear(){if(BD&&!BD.done){BD.strokes=[];drawBoard()}}
+function bdResult(states){const B=BD;$('#bdRes').innerHTML=B.chars.map((ch,i)=>{const s=states[i];const col=s==='ok'?'#2f8a57':s==='close'?'#b7791f':'#c8402a';return `<span class="bdc" style="border-color:${col}"><span class="zh">${esc(ch)}</span><b style="color:${col}">${s==='ok'?'✓':s==='close'?'close':'✗'}</b></span>`}).join('')}
+function bdCheck(){const B=BD;if(!B||B.done)return;if(!B.strokes.length){toast('Write the '+(B.chars.length>1?'word':'character')+' on the board first');return}
+  if(B.targets===null){toast('Loading the characters… try again in a second');return}
+  B.done=true;$('#bdBtns').style.display='none';
+  if(B.targets===false){bdResult(B.chars.map(()=>'close'));bdAsk('Couldn’t load the stroke data (no internet?). Compare with the answer yourself:');return}
+  const r=HWC.check(B.strokes,B.targets);
+  if(r.reason==='few'){bdResult(B.chars.map(()=>'bad'));drawBoard();$('#bdRes').insertAdjacentHTML('beforeend',`<div class="small mute" style="width:100%">You wrote fewer strokes than there are characters.</div>`);bdFinish(false);return}
+  // overlay the right characters where each one was written
+  const ov=r.groups.map(([i,j],k)=>{const g=r.sorted.slice(i,j);let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(const s of g)for(const [x,y] of s){x0=Math.min(x0,x);x1=Math.max(x1,x);y0=Math.min(y0,y);y1=Math.max(y1,y)}
+    const sc=Math.max(x1-x0,y1-y0,20),cx=(x0+x1)/2,cy=(y0+y1)/2;return HWC.norm(B.targets[k].map(m=>m.map(([x,y])=>[x,900-y]))).map(s=>s.map(([u,v])=>[cx+(u-0.5)/0.9*sc,cy+(v-0.5)/0.9*sc]))});
+  drawBoard(ov);
+  const states=r.scores.map(s=>s<HW_OK?'ok':s<HW_BAD?'close':'bad');bdResult(states);
+  if(states.every(s=>s==='ok'))bdFinish(true);else if(states.includes('bad'))bdFinish(false);
+  else bdAsk('Very close. The yellow lines show the right character — was yours right?')}
+function bdAsk(msg){$('#qAfter').innerHTML=`<p style="text-align:center;margin:8px 0">${esc(msg)}</p><div class="qbtns"><button type="button" class="pri" data-bself="1" style="background:#2f8a57;border-color:#2f8a57">Yes, it was right</button><button type="button" data-bself="0">No, it was wrong</button></div>`;if(!BD.targets){$('#bdRes').insertAdjacentHTML('afterbegin',`<div class="zh" style="font-size:54px;width:100%;text-align:center">${esc(BD.q.x.w)}</div>`)}}
+function bdFinish(ok){const k=BD.q.x.k;BD.prev=qs.has(k)?{...qs.get(k)}:null;answer(ok);$('#qAfter').insertAdjacentHTML('beforeend',`<p class="small" style="text-align:center;margin:6px 0 0"><button type="button" class="linkish" data-bfix="${ok?0:1}">Checker wrong? Count it as ${ok?'wrong':'right'}</button></p>`)}
+function bdSkip(){const B=BD;if(!B||B.done)return;B.done=true;$('#bdBtns').style.display='none';const show=()=>{if(B.targets){const sz=Math.min(B.H*0.8,(B.W-20)/B.chars.length);const ov=B.chars.map((c,k)=>HWC.norm(B.targets[k].map(m=>m.map(([x,y])=>[x,900-y]))).map(s=>s.map(([u,v])=>[B.W/2+(k-(B.chars.length-1)/2)*sz+(u-0.5)*sz,B.H/2+(v-0.5)*sz])));drawBoard(ov)}};show();bdResult(B.chars.map(()=>'bad'));answer(false)}
+function fixAnswer(ok){const st=tState;const B=BD;if(!B)return;const q=st.qs[st.i];const last=st.results&&st.results[st.results.length-1];if(!last||last.ok===ok)return;
+  st.results.pop();if(last.ok)st.c--;else st.wrong.pop();if(B.prev)qs.set(q.x.k,B.prev);else qs.delete(q.x.k);
+  bdFinish(ok);bdResult(B.chars.map(()=>ok?'ok':'bad'));toast('Counted as '+(ok?'right':'wrong'))}
+
 // ---------- self test ----------
 let tState=null;
 let tCfg={src:'lv',lists:[],lv:[0,1,2,3,4,5,6,7],when:'any',from:'',to:'',focus:'random',types:['zm','mz','zp'],mode:'mc',n:20,wrm:'outline'};
 try{Object.assign(tCfg,JSON.parse(localStorage.getItem('hsk-tracker-testcfg')||'{}'))}catch(e){}
+if(!tCfg.wrv){tCfg.wrm='board';tCfg.wrv=2}
 const saveCfg=()=>{try{localStorage.setItem('hsk-tracker-testcfg',JSON.stringify(tCfg))}catch(e){}};
 const TTYPES={zm:'Chinese → meaning',mz:'Meaning → Chinese',zp:'Chinese → pinyin (tones)',pz:'Pinyin → Chinese',lz:'Listen → choose the word',lm:'Listen → choose the meaning',wr:'Write the characters by hand'};
 const TGROUPS=[['Reading',['zm','mz','zp','pz']],['Listening',['lz','lm']],['Writing',['wr']]];
@@ -12256,7 +12343,7 @@ function renderTestSetup(){
       <div class="tchips">${[['mix','Mix everything'],['read','Only reading'],['listen','Only listening'],['write','Only writing']].map(([k,l])=>chip('preset',k,PRESETS[k].length===tCfg.types.length&&PRESETS[k].every(t=>tCfg.types.includes(t)),l)).join('')}</div>
       ${TGROUPS.map(([g,ts])=>`<div class="tgroup"><b>${g}</b>${ts.map(v=>chip('type',v,tCfg.types.includes(v),TTYPES[v])).join('')}</div>`).join('')}
       ${tCfg.types.some(t=>t==='lz'||t==='lm')&&!zhVoice?`<p class="small" style="color:var(--acc);margin:8px 0 0">No Chinese voice found on this device yet. Listening questions will show the pinyin instead. To add one on Windows: Settings → Time &amp; language → Speech → Add voices → Chinese (Simplified). On Android: Settings → Text-to-speech → install Chinese.</p>`:''}
-      ${tCfg.types.includes('wr')?`<div class="tgroup"><b>How</b>${chip('wrm','outline',tCfg.wrm!=='memory','With grey outline (practice)')}${chip('wrm','memory',tCfg.wrm==='memory','From memory (real test)')}</div><p class="small mute" style="margin:6px 0 0">Draw each stroke in the right order with your mouse, finger or pen. A wrong stroke turns red; after 3 tries a hint shows. Mistakes allowed: fewer than 3 per character.</p>`:''}</div>
+      ${tCfg.types.includes('wr')?`<div class="tgroup"><b>How</b>${chip('wrm','board',tCfg.wrm==='board','Free blackboard (any stroke order)')}${chip('wrm','outline',tCfg.wrm==='outline','Stroke by stroke, with outline')}${chip('wrm','memory',tCfg.wrm==='memory','Stroke by stroke, from memory')}</div><p class="small mute" style="margin:6px 0 0">${tCfg.wrm==='board'?'Write the whole word from memory on one board, then press Check. Your writing is compared with the real shape; the right character is drawn over yours in yellow.':'Each stroke is checked as you draw, in the right order. Small wobbles are accepted; after 3 misses a hint shows.'}</p>`:''}</div>
     <div class="trow" ${tCfg.types.some(t=>!['wr'].includes(t))?'':'hidden'}><h3>Answer reading &amp; listening by</h3><div class="tchips">${chip('mode','mc',tCfg.mode==='mc','Choosing from 4 options')}${chip('mode','self',tCfg.mode==='self','Flashcard: think, then check yourself')}</div></div>
     <div class="trow"><h3>Voice <span class="small mute" style="font-weight:400">— for 🔊 and listening questions, saved on this device</span></h3>${(()=>{const vs=zhVoices();return vs.length?`<div class="tchips" style="align-items:center"><select id="vSel" aria-label="Chinese voice" style="max-width:420px">${vs.slice().sort((a,b)=>voiceScore(b)-voiceScore(a)).map(v=>`<option value="${esc(v.name)}" ${zhVoice&&zhVoice.name===v.name?'selected':''}>${esc(v.name)}${voiceScore(v)>=10?' ★ natural':''}</option>`).join('')}</select>${[['0.7','Slow'],['0.9','Normal'],['1','Fast']].map(([r,l])=>chip('rate',r,String(vCfg.rate)===r,l)).join('')}<button type="button" data-say="你好，我在学习中文。">▶ Test</button></div>${vs.some(v=>voiceScore(v)>=10)?'':`<p class="small mute" style="margin:6px 0 0">Only basic voices found. For a natural voice on Windows, open this app in <b>Microsoft Edge</b> (it has free natural Chinese voices).</p>`}`:`<p class="small" style="color:var(--acc);margin:0">No Chinese voice found on this device.</p>`})()}</div>
     <div class="trow"><h3>Number of questions</h3><div class="tchips" style="align-items:center">${[10,20,30,50,100].map(n=>chip('n',n,tCfg.n===n,n)).join('')}${chip('n',0,tCfg.n===0,'All')}<input id="tN" type="number" min="1" max="2000" placeholder="Other" value="${[10,20,30,50,100,0].includes(tCfg.n)?'':tCfg.n}" style="width:100px" aria-label="Other number of questions"></div></div>
@@ -12311,10 +12398,10 @@ function promptHTML(q){const x=q.x;
   if(q.type==='mz')return `<div class="en">${esc(x.m)}</div><div class="hint">Which word means this?</div>`;
   return `<div class="en" style="font-size:30px">${esc(x.py)}</div><div class="hint">Which word is this?</div>`}
 function fbHTML(x,ok){const s=qs.get(x.k);return `<div class="qfb"><div><span class="zh">${esc(x.w)}</span>${sayBtn(x.w)} <b>${esc(x.py)}</b> ${lvChip(x.L<7?x.L:-1)}</div><div style="margin-top:4px">${esc(x.m||'')}</div>${noteFor('w:'+x.k)?`<div class="small" style="margin-top:6px;color:var(--acc)">✎ ${esc(noteFor('w:'+x.k).text)}</div>`:''}<div class="small mute" style="margin-top:6px">${ok?'Correct':'Not this time'}${s?` · before this test: ${s.c} right, ${s.w} wrong`:''}</div></div>`}
-function renderQ(){WR=null;const st=tState;const q=st.qs[st.i];const n=st.qs.length;st.answered=false;
+function renderQ(){WR=null;BD=null;const st=tState;const q=st.qs[st.i];const n=st.qs.length;st.answered=false;
   const head=`<div class="qhead"><span class="mute">Question <b style="color:var(--ink)">${st.i+1}</b> of ${n}</span><span><b>${st.c}</b> right · <button type="button" class="link" data-tquit="1">End test</button></span></div><div class="qprog"><i style="width:${st.i/n*100}%"></i></div>`;
   let body='';
-  if(q.type==='wr'){renderWrite(q,head);return}
+  if(q.type==='wr'){if(tCfg.wrm==='board')renderBoard(q,head);else renderWrite(q,head);return}
   if(st.mode==='mc'&&q.type!=='self'){q.opts=buildOptions(q);const zh=q.type==='mz'||q.type==='pz'||q.type==='lz';
     body=`<div class="qopts">${q.opts.map((o,j)=>`<button type="button" class="qopt ${zh?'zhopt':''}" data-opt="${j}"><span class="k">${j+1}</span><span>${esc(o)}</span></button>`).join('')}</div><div id="qAfter"></div>`}
   else body=`<div class="qbtns"><button type="button" class="pri" data-show="1" style="min-width:200px">Show answer <span class="small" style="opacity:.7">(Space)</span></button></div><div id="qAfter"></div>`;
@@ -12330,14 +12417,14 @@ function renderWrite(q,head){const x=q.x;const chars=[...x.w];const memo=tCfg.wr
   WR={chars,i:0,mist:chars.map(()=>0),writers:[],size,memo,done:false,q};startChar(0)}
 function startChar(i){const W2=WR;if(!W2||i>=W2.chars.length){finishWrite();return}W2.i=i;document.querySelectorAll('.wrbox').forEach((b,j)=>b.classList.toggle('cur',j===i));
   const ink=css('--ink'),off=css('--off'),acc=css('--acc');
-  const w=HanziWriter.create('wb'+i,W2.chars[i],{width:W2.size,height:W2.size,padding:Math.round(W2.size*0.06),showCharacter:false,showOutline:!W2.memo,strokeColor:ink,outlineColor:off,drawingColor:ink,highlightColor:acc,drawingWidth:Math.max(14,W2.size/9),showHintAfterMisses:3,highlightOnComplete:true,
+  const w=HanziWriter.create('wb'+i,W2.chars[i],{width:W2.size,height:W2.size,padding:Math.round(W2.size*0.06),showCharacter:false,showOutline:!W2.memo,strokeColor:ink,outlineColor:off,drawingColor:ink,highlightColor:acc,drawingWidth:Math.max(14,W2.size/9),showHintAfterMisses:3,highlightOnComplete:true,leniency:1.6,acceptBackwardsStrokes:true,
     charDataLoader:(ch,onLoad,onErr)=>{loadStroke(ch).then(d=>{if(WR===W2)$('#wrMsg').textContent=`Character ${i+1} of ${W2.chars.length}`;onLoad(d)}).catch(err=>{onErr(err);if(WR!==W2)return;$('#wrMsg').textContent='Couldn’t load the strokes for '+W2.chars[i]+' (no internet?). Skipping it.';W2.mist[i]=-1;setTimeout(()=>startChar(i+1),900)})}});
   W2.writers[i]=w;
   w.quiz({onMistake:s=>{W2.mist[i]=s.totalMistakes},onComplete:s=>{W2.mist[i]=s.totalMistakes;const r=$('#wr'+i);if(r){r.textContent=s.totalMistakes?'✗'.repeat(Math.min(3,s.totalMistakes)):'✓';r.style.color=s.totalMistakes?'#c8402a':'#2f8a57'}setTimeout(()=>startChar(i+1),500)}})}
 function wrShow(){const W2=WR;if(!W2||W2.done)return;const w=W2.writers[W2.i];if(!w)return;W2.mist[W2.i]=Math.max(W2.mist[W2.i],3);w.cancelQuiz();w.showOutline();w.animateCharacter({onComplete:()=>{if(WR!==W2||W2.done)return;w.hideCharacter();if(W2.memo)w.hideOutline();w.quiz({onMistake:s=>{},onComplete:s=>{const r=$('#wr'+W2.i);if(r){r.textContent='hint';r.style.color='#c8402a'}setTimeout(()=>startChar(W2.i+1),500)}})}})}
 function wrSkip(){const W2=WR;if(!W2||W2.done)return;for(let j=W2.i;j<W2.chars.length;j++){W2.mist[j]=Math.max(W2.mist[j],9);const w=W2.writers[j];if(w){try{w.cancelQuiz();w.showCharacter()}catch(e){}}else{const el=$('#wb'+j);if(el)el.insertAdjacentHTML('beforeend',`<div class="zh" style="position:absolute;inset:0;display:grid;place-items:center;font-size:${Math.round(W2.size*0.7)}px;color:var(--acc)">${esc(W2.chars[j])}</div>`)}}finishWrite()}
 function finishWrite(){const W2=WR;if(!W2||W2.done)return;W2.done=true;const tried=W2.mist.filter(m=>m>=0);if(!tried.length){$('#wrMsg').textContent='No stroke data available for this word — skipped.';const q=W2.q;tState.answered=true;$('#qAfter').innerHTML=`<div class="qbtns"><button type="button" class="pri" data-next="1">Next</button></div>`;return}
-  const total=tried.reduce((a,b)=>a+b,0);const ok=tried.every(m=>m<3)&&total<=tried.length;
+  const total=tried.reduce((a,b)=>a+b,0);const ok=tried.every(m=>m<4)&&total<=tried.length*2;
   document.querySelectorAll('.wrbox').forEach(b=>b.classList.remove('cur'));
   $('#wrMsg').textContent=ok?(total?`Good — ${total} small mistake${total>1?'s':''}`:'Perfect strokes!'):`${total>=9?'Shown as answer':total+' mistakes'} — this one needs more practice`;
   W2.writers.forEach(w=>{try{w&&w.showCharacter()}catch(e){}});answer(ok)}
@@ -12348,6 +12435,7 @@ function answer(ok){const st=tState;const q=st.qs[st.i];st.answered=true;if(ok)s
 function testClick(b){const st=tState;const d=b.dataset;
   if(d.play){speak(st.qs[st.i].x.w);return}
   if(d.wshow){wrShow();return}if(d.wskip){wrSkip();return}
+  if(d.bcheck){bdCheck();return}if(d.bundo){bdUndo();return}if(d.bclear){bdClear();return}if(d.bskip){bdSkip();return}if(d.bself){$('#qAfter').innerHTML='';bdFinish(d.bself==='1');return}if(d.bfix){fixAnswer(d.bfix==='1');return}
   if(d.tquit){finishTest(true);return}
   if(d.ex){openExamples(d.ex);return}
   if(d.opt!=null&&!st.answered){const q=st.qs[st.i];const pick=q.opts[+d.opt];const ok=pick===q.answer;
@@ -12368,7 +12456,7 @@ function finishTest(early){const st=tState;const res=st.results||[];if(!res.leng
     <div class="qbtns" style="justify-content:flex-start">${wrong.length?`<button type="button" class="pri" data-again="1">Test the ${wrong.length} missed word${wrong.length>1?'s':''} again</button>`:''}<button type="button" data-newt="1">New test</button></div>
     ${wrong.length?`<h3 style="margin:18px 0 8px">Missed words</h3><table class="stack"><thead><tr><th>Word</th><th>Pinyin</th><th>Meaning</th><th></th></tr></thead><tbody>${wrong.map(x=>`<tr><td class="zh">${esc(x.w)}</td><td>${esc(x.py)}</td><td>${esc(x.m||'')}</td><td><button type="button" class="link" data-ex="${esc(x.k)}">Examples</button></td></tr>`).join('')}</tbody></table>`:''}</div>`}
 document.addEventListener('keydown',e=>{if(!tState||tState.done||$('#viewT').hidden)return;if(['INPUT','TEXTAREA','SELECT'].includes(document.activeElement?.tagName))return;if($('#exDlg').style.display==='block')return;
-  const st=tState;if((e.key==='r'||e.key==='R')&&['lz','lm','wr'].includes(st.qs[st.i]?.type)){e.preventDefault();speak(st.qs[st.i].x.w);return}
+  const st=tState;if(BD&&!BD.done){if(e.key==='Enter'){e.preventDefault();bdCheck();return}if((e.ctrlKey||e.metaKey)&&e.key==='z'){e.preventDefault();bdUndo();return}}if((e.key==='r'||e.key==='R')&&['lz','lm','wr'].includes(st.qs[st.i]?.type)){e.preventDefault();speak(st.qs[st.i].x.w);return}
   if(!st.answered){if(/^[1-4]$/.test(e.key)){const b=document.querySelector(`[data-opt="${+e.key-1}"]`)||document.querySelector(`[data-self="${e.key==='1'?1:e.key==='2'?0:'x'}"]`);if(b){e.preventDefault();b.click()}}
     else if(e.key===' '){const b=$('[data-show]');if(b){e.preventDefault();b.click()}}}
   else if(e.key==='Enter'){const b=$('[data-next]');if(b&&document.activeElement!==b){e.preventDefault();b.click()}}});
