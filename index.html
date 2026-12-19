@@ -71,6 +71,8 @@ button{transition:transform .12s,box-shadow .12s}button:not(:disabled):hover{tra
   .pearlHit{position:absolute;left:calc(95/450*100% - 26px);top:calc(520/3600*100% - 26px);width:52px;height:52px;border-radius:50%;border:0;background:transparent;padding:0;min-height:0;pointer-events:auto;cursor:pointer;box-shadow:0 0 0 0 rgba(230,170,60,.0);animation:pearlpulse 3.5s ease-in-out infinite}
   .pearlHit:hover{box-shadow:0 0 22px 6px rgba(230,170,60,.35);transform:none}
   .side.awake .pearlHit{display:none}
+  .hutHit{position:absolute;left:calc(360/450*100% - 28px);top:calc(1622/3600*100% - 26px);width:56px;height:50px;border-radius:40%;border:0;background:transparent;padding:0;min-height:0;pointer-events:auto;cursor:pointer;animation:pearlpulse 4s 1.5s ease-in-out infinite}
+  .hutHit:hover{box-shadow:0 0 22px 6px rgba(120,190,240,.35);transform:none}
   @keyframes pearlpulse{0%,100%{box-shadow:0 0 0 0 rgba(230,170,60,0)}50%{box-shadow:0 0 18px 4px rgba(230,170,60,.28)}}
   @media (prefers-color-scheme:dark){:root:not([data-theme=light]) .side .art,:root:not([data-theme=light]) .side .mist{filter:invert(1) hue-rotate(180deg) brightness(.9);opacity:.62}}
   :root[data-theme=dark] .side .art,:root[data-theme=dark] .side .mist{filter:invert(1) hue-rotate(180deg) brightness(.9);opacity:.62}
@@ -92,7 +94,7 @@ claude-header{flex:1 1 100%}
 </style>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="roughen"><feTurbulence type="fractalNoise" baseFrequency=".55" numOctaves="2" seed="5"/><feDisplacementMap in="SourceGraphic" scale="2.4"/></filter><filter id="roughen2"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="1" seed="2"/><feDisplacementMap in="SourceGraphic" scale="1"/></filter></svg>
 <div class="side l" aria-hidden="true"><div class="art"><div class="lay a-dragon"></div><div class="lay a-dragon-e"></div><button type="button" class="pearlHit" title="Double-click to wake the dragon" aria-label="Wake the dragon"></button></div><div class="mist"></div></div>
-<div class="side r" aria-hidden="true"><div class="art"><div class="lay a-falls"></div></div><div class="mist"></div></div>
+<div class="side r" aria-hidden="true"><div class="art"><div class="lay a-falls"></div><button type="button" class="hutHit" title="Double-click to open the gate" aria-label="Open the gate to your sea of words"></button></div><div class="mist"></div></div>
 <header class="band"><svg class="inkwash" viewBox="0 0 1200 230" preserveAspectRatio="xMaxYMax meet" aria-hidden="true"><defs><linearGradient id="iwF" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="currentColor" stop-opacity=".22"/><stop offset=".55" stop-color="currentColor" stop-opacity=".05"/><stop offset="1" stop-color="currentColor" stop-opacity="0"/></linearGradient><linearGradient id="iwM" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="currentColor" stop-opacity=".34"/><stop offset=".6" stop-color="currentColor" stop-opacity=".06"/><stop offset="1" stop-color="currentColor" stop-opacity="0"/></linearGradient><linearGradient id="iwN" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="currentColor" stop-opacity=".5"/><stop offset="1" stop-color="currentColor" stop-opacity=".04"/></linearGradient><linearGradient id="iwFade" x1="0" y1="0" x2="1" y2="0"><stop offset=".25" stop-color="#fff" stop-opacity="0"/><stop offset=".6" stop-color="#fff" stop-opacity="1"/></linearGradient><mask id="iwMask"><rect width="1200" height="230" fill="url(#iwFade)"/></mask></defs><g mask="url(#iwMask)"><circle cx="1010" cy="62" r="30" fill="#a8402d" opacity=".6"/><path d="M0,230 L0,151.9 Q0,151.9 7.5,153.6 Q15,155.3 22.5,155.1 Q30,154.9 37.5,153.6 Q45,152.2 52.5,152.1 Q60,152.0 67.5,151.2 Q75,150.3 82.5,149.9 Q90,149.5 97.5,149.1 Q105,148.6 112.5,146.7 Q120,144.8 127.5,144.4 Q135,144.1 142.5,145.8 Q150,147.6 157.5,147.2 Q165,146.8 172.5,148.1 Q180,149.4 187.5,148.7 Q195,148.0 202.5,149.7 Q210,151.3 217.5,152.5 Q225,153.7 232.5,153.1 Q240,152.6 247.5,154.2 Q255,155.8 262.5,155.5 Q270,155.2 277.5,153.0 Q285,150.8 292.5,150.1 Q300,149.3 307.5,149.6 Q315,149.8 322.5,149.9 Q330,149.9 337.5,148.2 Q345,146.4 352.5,145.7 Q360,145.0 367.5,145.3 Q375,145.7 382.5,145.1 Q390,144.6 397.5,145.5 Q405,146.4 412.5,147.4 Q420,148.5 427.5,149.2 Q435,149.9 442.5,149.7 Q450,149.5 457.5,149.3 Q465,149.2 472.5,148.3 Q480,147.5 487.5,146.2 Q495,145.0 502.5,141.9 Q510,138.9 517.5,134.7 Q525,130.4 532.5,127.5 Q540,124.6 547.5,119.0 Q555,113.4 562.5,108.7 Q570,103.9 577.5,98.7 Q585,93.4 592.5,91.9 Q600,90.4 607.5,88.5 Q615,86.6 622.5,84.9 Q630,83.3 637.5,84.5 Q645,85.8 652.5,87.5 Q660,89.2 667.5,89.2 Q675,89.3 682.5,88.0 Q690,86.8 697.5,82.1 Q705,77.4 712.5,73.2 Q720,68.9 727.5,63.5 Q735,58.0 742.5,53.6 Q750,49.2 757.5,48.9 Q765,48.5 772.5,51.1 Q780,53.7 787.5,57.7 Q795,61.6 802.5,65.5 Q810,69.4 817.5,73.2 Q825,76.9 832.5,77.6 Q840,78.3 847.5,78.8 Q855,79.2 862.5,79.3 Q870,79.5 877.5,77.9 Q885,76.3 892.5,76.0 Q900,75.7 907.5,78.0 Q915,80.3 922.5,83.3 Q930,86.3 937.5,89.1 Q945,91.9 952.5,93.4 Q960,94.9 967.5,95.3 Q975,95.7 982.5,93.8 Q990,91.8 997.5,87.9 Q1005,84.1 1012.5,77.5 Q1020,71.0 1027.5,64.0 Q1035,57.1 1042.5,51.2 Q1050,45.3 1057.5,40.0 Q1065,34.6 1072.5,32.4 Q1080,30.2 1087.5,31.5 Q1095,32.7 1102.5,34.5 Q1110,36.4 1117.5,37.5 Q1125,38.7 1132.5,40.4 Q1140,42.1 1147.5,44.2 Q1155,46.2 1162.5,50.5 Q1170,54.9 1177.5,61.5 Q1185,68.1 1192.5,75.2 L1200,82.4 L1200,230 Z" fill="url(#iwF)"/><path d="M0,230 L0,191.8 Q0,191.8 7.5,191.2 Q15,190.6 22.5,187.5 Q30,184.4 37.5,183.5 Q45,182.6 52.5,183.5 Q60,184.4 67.5,183.4 Q75,182.3 82.5,181.7 Q90,181.0 97.5,180.1 Q105,179.1 112.5,180.1 Q120,181.2 127.5,181.9 Q135,182.6 142.5,183.4 Q150,184.3 157.5,184.2 Q165,184.2 172.5,185.8 Q180,187.4 187.5,188.0 Q195,188.6 202.5,189.8 Q210,191.0 217.5,191.7 Q225,192.3 232.5,191.8 Q240,191.3 247.5,189.6 Q255,187.8 262.5,186.6 Q270,185.4 277.5,183.9 Q285,182.5 292.5,181.0 Q300,179.5 307.5,178.8 Q315,178.2 322.5,179.0 Q330,179.8 337.5,179.6 Q345,179.4 352.5,180.1 Q360,180.7 367.5,182.8 Q375,184.9 382.5,184.9 Q390,185.0 397.5,186.1 Q405,187.2 412.5,187.2 Q420,187.2 427.5,187.2 Q435,187.3 442.5,188.2 Q450,189.1 457.5,188.4 Q465,187.7 472.5,188.1 Q480,188.4 487.5,188.8 Q495,189.1 502.5,187.3 Q510,185.5 517.5,183.3 Q525,181.1 532.5,182.1 Q540,183.1 547.5,182.3 Q555,181.5 562.5,181.2 Q570,180.8 577.5,181.2 Q585,181.5 592.5,180.8 Q600,180.2 607.5,179.4 Q615,178.6 622.5,175.4 Q630,172.3 637.5,170.4 Q645,168.6 652.5,164.0 Q660,159.4 667.5,152.8 Q675,146.2 682.5,144.3 Q690,142.5 697.5,141.3 Q705,140.2 712.5,141.1 Q720,141.9 727.5,144.9 Q735,148.0 742.5,150.4 Q750,152.8 757.5,154.1 Q765,155.3 772.5,150.8 Q780,146.2 787.5,140.1 Q795,134.0 802.5,124.2 Q810,114.5 817.5,108.8 Q825,103.2 832.5,100.9 Q840,98.6 847.5,100.9 Q855,103.2 862.5,111.1 Q870,119.0 877.5,128.3 Q885,137.6 892.5,143.1 Q900,148.7 907.5,150.1 Q915,151.4 922.5,148.9 Q930,146.3 937.5,142.4 Q945,138.5 952.5,135.0 Q960,131.5 967.5,127.2 Q975,122.8 982.5,123.9 Q990,125.0 997.5,124.8 Q1005,124.7 1012.5,128.9 Q1020,133.1 1027.5,133.6 Q1035,134.0 1042.5,135.3 Q1050,136.6 1057.5,132.4 Q1065,128.3 1072.5,121.8 Q1080,115.2 1087.5,108.7 Q1095,102.1 1102.5,98.2 Q1110,94.2 1117.5,94.3 Q1125,94.5 1132.5,99.0 Q1140,103.6 1147.5,112.2 Q1155,120.7 1162.5,131.2 Q1170,141.6 1177.5,150.9 Q1185,160.3 1192.5,165.2 L1200,170.2 L1200,230 Z" fill="url(#iwM)"/><path d="M0,230 L0,214.5 Q0,214.5 7.5,214.3 Q15,214.1 22.5,213.1 Q30,212.0 37.5,211.9 Q45,211.9 52.5,211.7 Q60,211.5 67.5,210.5 Q75,209.5 82.5,209.8 Q90,210.0 97.5,212.3 Q105,214.6 112.5,214.2 Q120,213.9 127.5,214.7 Q135,215.4 142.5,217.6 Q150,219.8 157.5,219.2 Q165,218.6 172.5,219.4 Q180,220.3 187.5,219.4 Q195,218.6 202.5,218.4 Q210,218.3 217.5,216.7 Q225,215.0 232.5,215.2 Q240,215.3 247.5,215.0 Q255,214.7 262.5,213.3 Q270,212.0 277.5,212.1 Q285,212.1 292.5,211.9 Q300,211.7 307.5,210.8 Q315,209.8 322.5,211.7 Q330,213.6 337.5,214.0 Q345,214.4 352.5,214.7 Q360,214.9 367.5,215.1 Q375,215.3 382.5,217.6 Q390,219.8 397.5,219.3 Q405,218.8 412.5,219.3 Q420,219.8 427.5,219.8 Q435,219.8 442.5,218.9 Q450,217.9 457.5,217.6 Q465,217.2 472.5,215.3 Q480,213.5 487.5,213.6 Q495,213.7 502.5,212.5 Q510,211.3 517.5,212.1 Q525,212.8 532.5,212.8 Q540,212.7 547.5,211.6 Q555,210.4 562.5,211.1 Q570,211.8 577.5,212.7 Q585,213.6 592.5,215.8 Q600,218.1 607.5,217.6 Q615,217.1 622.5,217.6 Q630,218.1 637.5,216.9 Q645,215.8 652.5,214.9 Q660,214.1 667.5,211.7 Q675,209.3 682.5,206.1 Q690,202.9 697.5,199.6 Q705,196.2 712.5,192.2 Q720,188.3 727.5,185.5 Q735,182.7 742.5,180.1 Q750,177.6 757.5,177.8 Q765,177.9 772.5,179.3 Q780,180.7 787.5,184.0 Q795,187.3 802.5,190.4 Q810,193.5 817.5,196.2 Q825,198.8 832.5,202.8 Q840,206.8 847.5,207.6 Q855,208.3 862.5,205.9 Q870,203.4 877.5,197.2 Q885,191.0 892.5,183.8 Q900,176.6 907.5,168.6 Q915,160.7 922.5,158.6 Q930,156.4 937.5,157.3 Q945,158.2 952.5,162.6 Q960,167.0 967.5,172.0 Q975,177.0 982.5,181.8 Q990,186.7 997.5,187.1 Q1005,187.4 1012.5,183.2 Q1020,179.1 1027.5,177.5 Q1035,175.9 1042.5,173.2 Q1050,170.5 1057.5,170.3 Q1065,170.2 1072.5,173.1 Q1080,176.1 1087.5,181.0 Q1095,185.9 1102.5,189.2 Q1110,192.6 1117.5,191.3 Q1125,190.0 1132.5,187.4 Q1140,184.8 1147.5,176.4 Q1155,168.0 1162.5,161.2 Q1170,154.4 1177.5,148.5 Q1185,142.6 1192.5,144.3 L1200,146.0 L1200,230 Z" fill="url(#iwN)"/><path d="M870 70q6-5 12 0q6-5 12 0M905 56q4-3 8 0q4-3 8 0" fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.6" stroke-linecap="round"/></g></svg>
   <div class="logo"><span class="seal kai" aria-hidden="true">汉语</span><div>
     <h1>HSK word tracker</h1>
@@ -236,6 +238,47 @@ claude-header{flex:1 1 100%}
   <div class="card pc" id="cotdCard"></div>
 </section>
 <dialog id="hwDlg" aria-label="Stroke order"></dialog>
+<style>
+#realm{position:fixed;inset:0;z-index:70;overflow:hidden;background:#0a2440;color:#f2ead9;clip-path:circle(0px at 50% 50%)}
+#realm[hidden]{display:none}
+#realm canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+#rmWater{background:radial-gradient(circle at 50% 50%,#2a6f9e,#0a2440 70%)}
+#rmCards{position:absolute;inset:0;z-index:1}
+.wcard{position:absolute;left:0;top:0;width:132px;padding:14px 10px 12px;border-radius:12px;background:#f8f1e2;color:#2b2925;text-align:center;cursor:pointer;border:1px solid rgba(160,120,70,.35);box-shadow:0 10px 30px -8px rgba(0,10,30,.6),0 0 24px rgba(255,210,140,.12);will-change:transform;user-select:none;transition:box-shadow .2s}
+.wcard:hover{box-shadow:0 12px 34px -6px rgba(0,10,30,.7),0 0 30px rgba(255,214,150,.45)}
+.wcard .strip{position:absolute;left:0;right:0;top:0;height:5px;border-radius:12px 12px 0 0}
+.wcard .w{font-size:34px;line-height:1.2;font-family:"Noto Serif SC","Songti SC","STKaiti","KaiTi",serif}
+.wcard .p{font-size:13px;color:#77705f;margin-top:2px}
+.rmTop{position:absolute;left:0;right:0;top:0;display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;padding:14px max(3vw,14px);background:linear-gradient(rgba(5,20,40,.65),transparent);z-index:3}
+.rmTop button,.rmTop select{background:rgba(248,241,226,.12);color:#f2ead9;border:1px solid rgba(248,241,226,.35);backdrop-filter:blur(4px)}
+.rmTop .ttl{font-size:20px;font-weight:700;letter-spacing:.05em}.rmTop .ttl .kai{color:#f3c56b;margin-right:8px}
+#rmFocus{position:absolute;inset:0;z-index:5;display:grid;place-items:center;background:rgba(3,14,30,.45);perspective:1400px}
+#rmFocus[hidden]{display:none}
+.fcard{position:relative;width:min(360px,86vw);height:min(470px,74vh);transform-style:preserve-3d;transition:transform .75s cubic-bezier(.3,1.2,.4,1)}
+.fcard.flip{transform:rotateY(180deg)}
+.fcard .face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:18px;background:#f8f1e2;color:#2b2925;padding:26px 24px 20px;display:flex;flex-direction:column;box-shadow:0 30px 80px -20px rgba(0,0,0,.7),0 0 60px rgba(255,214,150,.25);overflow:auto}
+.fcard .back{transform:rotateY(180deg)}
+.fcard .front{align-items:center;justify-content:center;text-align:center}
+.fcard .big{font-size:clamp(56px,14vw,92px);line-height:1.1;font-family:"Noto Serif SC","Songti SC","STKaiti","KaiTi",serif}
+.fcard .py2{font-size:26px;font-weight:700;margin:6px 0}
+.fcard .acts{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:auto;padding-top:14px}
+.fcard .acts button{background:#efe5d0;color:#2b2925;border-color:#d8c8a8}
+.fcard .acts .pri{background:#a8402d;color:#fff;border-color:#a8402d}
+.fcard h4{margin:14px 0 4px;font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:#a8402d}
+.fcard .x{position:absolute;top:10px;right:12px;border:0;background:none;font-size:22px;color:#77705f;min-height:0;padding:4px 8px}
+.fcard .say{color:#2b2925}
+@media(max-width:600px){.wcard{width:100px;padding:10px 6px 8px}.wcard .w{font-size:26px}.wcard .p{font-size:11px}}
+#rpl{position:fixed;inset:0;z-index:69;pointer-events:none}
+body.wavy > header,body.wavy > nav,body.wavy > section,body.wavy > main,body.wavy > .band,body.wavy > .tabs,body.wavy > div:not(.side):not(#realm):not(#toast){filter:url(#wavy)}
+</style>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="wavy" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence id="wvT" type="fractalNoise" baseFrequency=".006 .02" numOctaves="2" seed="4"/><feDisplacementMap id="wvD" in="SourceGraphic" scale="0" xChannelSelector="R" yChannelSelector="G"/></filter></svg>
+<div id="realm" hidden aria-label="Sea of words" role="dialog">
+  <canvas id="rmWater"></canvas><canvas id="rmLant"></canvas><div id="rmCards"></div>
+  <div class="rmTop"><button type="button" id="rmBack">← Back through the gate</button><div class="ttl"><span class="kai" lang="zh">词海</span>Sea of words</div>
+    <div style="display:flex;gap:8px;align-items:center"><select id="rmLv" aria-label="Which words"></select><button type="button" id="rmShuffle">↻ Other words</button></div></div>
+  <div id="rmFocus" hidden><div class="fcard" id="rmCard"><div class="face front"></div><div class="face back"></div></div></div>
+</div>
+
 <div class="cloud" aria-hidden="true"></div>
 
 <style>
@@ -11532,7 +11575,7 @@ var HanziWriter=function(){"use strict";var t,e,r;const i="undefined"==typeof wi
 </script>
 <script>
 {
-const APP_BUILD='25';
+const APP_BUILD='26';
 const LV=['HSK 1','HSK 2','HSK 3','HSK 4','HSK 5','HSK 6','HSK 7–9'];
 const SIZE=[300,200,500,1000,1600,1800,5600];
 const LVC=[['藤黄','gamboge yellow'],['石青','azurite blue'],['橘红','tangerine'],['朱砂','cinnabar red'],['靛青','indigo'],['绛紫','plum purple'],['翡翠','jade green']];const NUMZ=['一','二','三','四','五','六','高'];
@@ -11893,7 +11936,7 @@ function renderCotd(){const el=$('#cotdCard');if(!el)return;const pk=cotdPick();
   const t=today();const ago=v.d&&/^\d{4}-/.test(v.d)?Math.round((parseD(t)-parseD(v.d))/864e5):null;
   const when=ago==null?'Known before tracking':ago===0?'Learned today':`Learned ${parseD(v.d).toLocaleDateString(undefined,{month:'short',day:'numeric'})} · ${ago} day${ago>1?'s':''} ago`;
   const rel=[...learned.values()].filter(o=>!isIdiomRec(o)&&o.w!==v.w&&chars.some(c=>baseOf(o.w).includes(c))).slice(0,8).map(o=>baseOf(o.w));
-  el.innerHTML=`<div class="chead"><h2><span class="kai" lang="zh">今日一词</span>Word of the day</h2><button type="button" class="link" data-cotd="next">↻ Another</button></div>
+  el.innerHTML=`<div class="chead"><h2><span class="kai" lang="zh">今日一词</span>Word of the day</h2><div><button type="button" class="link" data-realm="1" title="Your words floating in the sea of words">🌊 Sea of words</button><button type="button" class="link" data-cotd="next">↻ Another</button></div></div>
     <div class="cotd"><div style="display:flex;gap:6px" id="cotdBox" data-hwt="${esc(word)}" title="Tap to watch the strokes again">${chars.map((c,i)=>`<div class="mzg" id="cotdB${i}" style="width:${s}px;height:${s}px"></div>`).join('')}</div>
     <div><div><span class="py">${esc(py||word)}</span> ${sayBtn(word)} ${lvChip(x?x[2]:-1)}</div><div style="margin:4px 0 2px">${esc(mn)}</div><div class="small mute" style="margin-bottom:6px">${esc(when)}</div>
     ${rel.length?`<div class="small mute">Your words that share a character:</div><div class="wl">${rel.map(w=>`<span class="chip zh" data-hwt>${esc(w)}</span>`).join('')}</div>`:''}
@@ -12043,6 +12086,99 @@ $('#thBtn').addEventListener('click',()=>{theme=THEMES[(THEMES.indexOf(theme)+1)
       c.strokeStyle=dk?'rgba(255,230,190,.9)':'rgba(120,50,30,.85)';c.lineWidth=1.6;c.beginPath();c.arc(x,y,10,0,7);c.stroke();c.beginPath();for(let k=0;k<30;k++){const a=k/29*Math.PI*3+t*.05,r=7*(1-k/34);k?c.lineTo(x+Math.cos(a)*r,y+Math.sin(a)*r):c.moveTo(x+Math.cos(a)*r,y+Math.sin(a)*r)}c.stroke();
       c.lineWidth=1.3;for(let k=0;k<9;k++){const a=k/9*Math.PI*2+t*.03,L=8+Math.sin(t*.3+k*2)*4;c.beginPath();c.moveTo(x+Math.cos(a)*13,y+Math.sin(a)*13);c.quadraticCurveTo(x+Math.cos(a+.3)*(15+L*.5),y+Math.sin(a+.3)*(15+L*.5),x+Math.cos(a+.15)*(14+L),y+Math.sin(a+.15)*(14+L)-3);c.stroke()}}
     c.globalAlpha=1}
+})();
+
+
+// ================= 词海 Sea of words: a gate from the pavilion into a world of floating word cards =================
+(()=>{const realm=$('#realm');if(!realm)return;let open=false,busy=false,raf=0,gl=null,glp=null,uT,uR,t0=0,cards=[],lants=[],focusK=null,focusEl=null,origin={x:innerWidth/2,y:innerHeight/2};
+  const hut=document.querySelector('.hutHit');
+  if(hut)hut.addEventListener('dblclick',e=>{e.preventDefault();e.stopPropagation();const r=hut.getBoundingClientRect();enter(r.left+r.width/2,r.top+r.height/2)});
+  document.addEventListener('click',e=>{if(e.target.closest('[data-realm]'))enter(innerWidth/2,innerHeight/2)});
+  // ---- ripple + round gate transition ----
+  function ripple(x,y,ms,done){const c=document.createElement('canvas');c.id='rpl';const d=devicePixelRatio||1;c.width=innerWidth*d;c.height=innerHeight*d;document.body.appendChild(c);const g=c.getContext('2d');g.scale(d,d);
+    document.body.classList.add('wavy');const D=$('#wvD'),Tb=$('#wvT');const s=performance.now();
+    (function f(){const k=(performance.now()-s)/ms;if(k>=1){c.remove();document.body.classList.remove('wavy');D.setAttribute('scale',0);done&&done();return}
+      const amp=Math.sin(Math.PI*k);D.setAttribute('scale',(amp*38).toFixed(1));Tb.setAttribute('baseFrequency',`${(.006+.004*k).toFixed(4)} ${(.02+.01*Math.sin(k*9)).toFixed(4)}`);
+      g.clearRect(0,0,innerWidth,innerHeight);for(let i=0;i<6;i++){const r=(k*1.25-i*.12)*Math.hypot(innerWidth,innerHeight);if(r<=0)continue;const a=Math.max(0,(1-k)*(1-i*.14))*.55;
+        g.strokeStyle=`rgba(140,200,240,${a})`;g.lineWidth=10-i;g.beginPath();g.arc(x,y,r,0,7);g.stroke();g.strokeStyle=`rgba(255,255,255,${a*.6})`;g.lineWidth=2;if(r>7){g.beginPath();g.arc(x,y,r-6,0,7);g.stroke()}}
+      requestAnimationFrame(f)})()}
+  function gate(opening,x,y,ms,done){const s=performance.now();const R=Math.hypot(Math.max(x,innerWidth-x),Math.max(y,innerHeight-y))+40;
+    (function f(){let k=Math.min(1,(performance.now()-s)/ms);const e=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2;const r=(opening?e:1-e)*R;realm.style.clipPath=`circle(${r.toFixed(1)}px at ${x}px ${y}px)`;if(k<1)requestAnimationFrame(f);else done&&done()})()}
+  function enter(x,y){if(open||busy)return;if(!learned.size){toast('Add some words first — then they will float in the sea of words.');return}busy=true;origin={x,y};
+    ripple(x,y,1100);setTimeout(()=>{realm.hidden=false;realm.style.clipPath=`circle(0px at ${x}px ${y}px)`;start();gate(true,x,y,900,()=>{busy=false;open=true;realm.style.clipPath='none';document.documentElement.style.overflow='hidden'})},450)}
+  function leave(){if(!open||busy)return;busy=true;closeFocus(true);let {x,y}=origin;if(hut){const r=hut.getBoundingClientRect();if(r.width){x=r.left+r.width/2;y=r.top+r.height/2}}
+    document.documentElement.style.overflow='';gate(false,x,y,800,()=>{realm.hidden=true;stop();ripple(x,y,900,()=>{busy=false});open=false})}
+  $('#rmBack').addEventListener('click',leave);
+  addEventListener('keydown',e=>{if(!open)return;if(e.key==='Escape'){e.preventDefault();e.stopPropagation();if(focusK)closeFocus();else leave()}else if(focusK&&(e.key===' '||e.key==='f')){e.preventDefault();$('#rmCard').classList.toggle('flip')}},true);
+  // ---- swirling water (WebGL) ----
+  function initGL(){const c=$('#rmWater');gl=c.getContext('webgl',{antialias:false,premultipliedAlpha:false});if(!gl)return;
+    const vs='attribute vec2 a;void main(){gl_Position=vec4(a,0.,1.);}';
+    const fs=`precision mediump float;uniform vec2 R;uniform float T;
+      void main(){vec2 p=(gl_FragCoord.xy-.5*R)/min(R.x,R.y);float r=length(p);float a=atan(p.y,p.x);
+      float sw=a+2.4/(r+.38)-T*.12;
+      float n=sin(sw*3.+r*13.-T*.7)+.55*sin(sw*7.-r*21.+T*1.05)+.3*sin(sw*12.+r*33.-T*.4)+.2*sin(p.x*9.+T*.3)*sin(p.y*7.-T*.2);
+      float ridge=pow(.5+.5*sin(n*2.3),7.);float ridge2=pow(.5+.5*sin(n*1.3+1.7),12.);
+      vec3 deep=vec3(.03,.12,.25),mid=vec3(.10,.33,.53),hi=vec3(.78,.9,.98);
+      vec3 col=mix(deep,mid,.5+.5*sin(n*.9));col+=hi*(ridge*.5+ridge2*.35);
+      col*=.72+.4*smoothstep(1.35,.0,r);col+=vec3(.05,.08,.1)*smoothstep(.25,.0,r);
+      gl_FragColor=vec4(col,1.);}`;
+    const sh=(t,s)=>{const o=gl.createShader(t);gl.shaderSource(o,s);gl.compileShader(o);return o};glp=gl.createProgram();gl.attachShader(glp,sh(gl.VERTEX_SHADER,vs));gl.attachShader(glp,sh(gl.FRAGMENT_SHADER,fs));gl.linkProgram(glp);
+    if(!gl.getProgramParameter(glp,gl.LINK_STATUS)){gl=null;return}gl.useProgram(glp);const b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,-1,1,1,1]),gl.STATIC_DRAW);
+    const loc=gl.getAttribLocation(glp,'a');gl.enableVertexAttribArray(loc);gl.vertexAttribPointer(loc,2,gl.FLOAT,false,0,0);uT=gl.getUniformLocation(glp,'T');uR=gl.getUniformLocation(glp,'R')}
+  function sizeCanvases(){const c=$('#rmWater');const q=.5*(devicePixelRatio||1);c.width=Math.ceil(innerWidth*q);c.height=Math.ceil(innerHeight*q);if(gl)gl.viewport(0,0,c.width,c.height);
+    const l=$('#rmLant');const d=devicePixelRatio||1;l.width=innerWidth*d;l.height=innerHeight*d;l.getContext('2d').setTransform(d,0,0,d,0,0)}
+  // ---- lanterns ----
+  function makeLanterns(){lants=Array.from({length:16},(_,i)=>{const s=.5+Math.random()*.9;return {x:Math.random()*innerWidth,y:Math.random()*innerHeight,s,vy:.15+s*.25,ph:Math.random()*6,hue:Math.random()<.75?0:1}})}
+  function drawLanterns(t){const g=$('#rmLant').getContext('2d');g.clearRect(0,0,innerWidth,innerHeight);
+    for(const L of lants){L.y-=L.vy;if(L.y<-80){L.y=innerHeight+60;L.x=Math.random()*innerWidth}const x=L.x+Math.sin(t*.0006+L.ph)*18*L.s,y=L.y,s=L.s;const fl=.85+.15*Math.sin(t*.008+L.ph*3);
+      const gr=g.createRadialGradient(x,y,0,x,y,70*s);gr.addColorStop(0,`rgba(255,200,110,${.42*fl})`);gr.addColorStop(.4,`rgba(255,150,60,${.16*fl})`);gr.addColorStop(1,'rgba(255,140,60,0)');g.fillStyle=gr;g.beginPath();g.arc(x,y,70*s,0,7);g.fill();
+      const body=g.createRadialGradient(x,y-3*s,1,x,y,18*s);body.addColorStop(0,'#fff1c4');body.addColorStop(.45,L.hue?'#ffb347':'#ff6b3d');body.addColorStop(1,L.hue?'#c46a1c':'#a8261c');
+      g.fillStyle=body;g.beginPath();g.ellipse(x,y,14*s,17*s,0,0,7);g.fill();g.fillStyle='#e0b45a';g.fillRect(x-7*s,y-20*s,14*s,4*s);g.fillRect(x-7*s,y+16*s,14*s,4*s);
+      g.strokeStyle='rgba(120,30,20,.35)';g.lineWidth=1;g.beginPath();g.ellipse(x,y,7*s,17*s,0,0,7);g.stroke();g.strokeStyle='#e0b45a';g.beginPath();g.moveTo(x,y+20*s);g.lineTo(x,y+30*s);g.stroke()}}
+  // ---- floating cards ----
+  function pool(){const lv=$('#rmLv').value;let all=[...learned.entries()].filter(([k,v])=>/[\u3400-\u9fff]/.test(v.w));
+    if(lv!=='all')all=all.filter(([k,v])=>lv==='own'?v.i<0:v.i>=0&&String(W[v.i][2])===lv);return all}
+  function fillLv(){const c=counts().per;const own=[...learned.values()].filter(v=>v.i<0).length;$('#rmLv').innerHTML=`<option value="all">All my words (${learned.size})</option>`+LV.map((n,L)=>c[L]?`<option value="${L}">${n} (${c[L]})</option>`:'').join('')+(own?`<option value="own">My own words (${own})</option>`:'')}
+  function layout(){const box=$('#rmCards');box.innerHTML='';const all=pool();for(let i=all.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[all[i],all[j]]=[all[j],all[i]]}
+    const n=Math.min(all.length,innerWidth<700?10:32);const top=($('.rmTop').offsetHeight||60)+8,cw=innerWidth<600?104:140;const cols=Math.ceil(Math.sqrt(n*innerWidth/innerHeight)),rows=Math.ceil(n/cols);cards=[];
+    for(let i=0;i<n;i++){const [k,v]=all[i];const x=v.i>=0?W[v.i]:null;const el=document.createElement('div');el.className='wcard';el.dataset.k=k;el.tabIndex=0;
+      el.innerHTML=`<span class="strip" style="background:${x?`var(--l${x[2]})`:'#8a8273'}"></span><div class="w">${esc(baseOf(v.w))}</div><div class="p">${esc(x?x[1]:v.py||'')}</div>`;
+      const z=.62+Math.random()*.5;el.style.opacity=(.55+z*.4).toFixed(2);el.style.zIndex=Math.round(z*100);box.appendChild(el);
+      const cx=(i%cols+.5)/cols,cy=(Math.floor(i/cols)+.5)/rows;cards.push({el,k,z,bx:Math.max(4,Math.min(innerWidth-cw-4,cx*innerWidth-cw/2+(Math.random()-.5)*50)),by:top+(cy-.5/rows)*(innerHeight-top-110)+(Math.random()-.3)*30,ax:innerWidth<600?10:20+Math.random()*30,ay:innerWidth<600?8:14+Math.random()*24,sp:.00025+Math.random()*.0003,ph:Math.random()*6,rot:(Math.random()-.5)*10})}}
+  function moveCards(t){for(const c of cards){if(c.el===focusEl)continue;const x=c.bx+Math.sin(t*c.sp+c.ph)*c.ax,y=c.by+Math.cos(t*c.sp*1.3+c.ph)*c.ay,r=c.rot+Math.sin(t*c.sp*.8+c.ph)*4;
+    c.el.style.transform=`translate3d(${x.toFixed(1)}px,${y.toFixed(1)}px,0) rotate(${r.toFixed(2)}deg) scale(${c.z.toFixed(3)})`}}
+  $('#rmCards').addEventListener('click',e=>{const el=e.target.closest('.wcard');if(el)openFocus(el)});
+  $('#rmCards').addEventListener('keydown',e=>{if(e.key==='Enter'){const el=e.target.closest('.wcard');if(el)openFocus(el)}});
+  $('#rmShuffle').addEventListener('click',()=>{closeFocus(true);layout()});$('#rmLv').addEventListener('change',()=>{closeFocus(true);layout()});
+  // ---- a card comes close, and flips ----
+  function openFocus(el){const k=el.dataset.k,v=learned.get(k);if(!v)return;focusK=k;focusEl=el;const x=v.i>=0?W[v.i]:null;const word=baseOf(v.w);const py=x?x[1]:v.py||'',mn=x?x[3]:v.m||'';
+    const note=noteFor('w:'+k);const ex=(exCache[k]||[])[0];const chars=[...word];
+    const rel=[...learned.values()].filter(o=>o.w!==v.w&&chars.some(c=>/[\u3400-\u9fff]/.test(c)&&baseOf(o.w).includes(c))).slice(0,8).map(o=>baseOf(o.w));
+    const when=v.d&&/^\d{4}-/.test(v.d)?'Learned '+parseD(v.d).toLocaleDateString(undefined,{month:'long',day:'numeric',year:'numeric'}):'Known before tracking';
+    const card=$('#rmCard');card.classList.remove('flip');
+    card.querySelector('.front').innerHTML=`<button type="button" class="x" data-rm="close" aria-label="Close">✕</button>${x?lvChip(x[2]):'<span class="chip">My word</span>'}<div class="big zh" style="margin-top:16px">${esc(word)}</div><div class="py2">${esc(py)} ${sayBtn(word)}</div><div class="small" style="color:#77705f">${esc(when)}</div>
+      <div class="acts"><button type="button" class="pri" data-rm="flip">↻ Flip</button><button type="button" data-rm="write">✍ Write it</button></div>`;
+    card.querySelector('.back').innerHTML=`<button type="button" class="x" data-rm="close" aria-label="Close">✕</button><div><span class="zh" style="font-size:34px">${esc(word)}</span> <span style="font-size:18px;font-weight:700">${esc(py)}</span></div>
+      <h4>Meaning</h4><div>${mn?esc(mn):'<span style="color:#77705f">No meaning saved yet.</span>'}</div>
+      ${note?`<h4>My notes</h4><div style="white-space:pre-wrap">${esc(note.text)}</div>`:''}
+      ${ex?`<h4>Example</h4><div class="zh" style="font-size:18px">${esc(ex.zh)} ${sayBtn(ex.zh)}</div><div class="small" style="color:#77705f">${esc(ex.py||'')}</div><div class="small">${esc(ex.en||'')}</div>`:''}
+      ${rel.length?`<h4>Your words with the same character</h4><div class="zh" style="font-size:18px;line-height:1.8">${rel.map(esc).join('　')}</div>`:''}
+      <div class="acts"><button type="button" class="pri" data-rm="flip">↻ Flip back</button></div>`;
+    const f=$('#rmFocus');f.hidden=false;const from=el.getBoundingClientRect(),to=card.getBoundingClientRect();el.style.visibility='hidden';
+    const dx=from.left+from.width/2-(to.left+to.width/2),dy=from.top+from.height/2-(to.top+to.height/2),sc=from.width/to.width;
+    card.animate([{transform:`translate(${dx}px,${dy}px) scale(${sc})`,opacity:.6},{transform:'translate(0,0) scale(1)',opacity:1}],{duration:520,easing:'cubic-bezier(.2,1.1,.3,1)'});
+    f.animate([{background:'rgba(3,14,30,0)'},{background:'rgba(3,14,30,.45)'}],{duration:400})}
+  function closeFocus(instant){if(!focusK)return;const f=$('#rmFocus'),card=$('#rmCard'),el=focusEl;focusK=null;focusEl=null;
+    const done=()=>{f.hidden=true;card.classList.remove('flip');if(el)el.style.visibility=''};if(instant||!el){done();return}
+    const from=card.getBoundingClientRect(),to=el.getBoundingClientRect();const dx=to.left+to.width/2-(from.left+from.width/2),dy=to.top+to.height/2-(from.top+from.height/2),sc=to.width/from.width;
+    card.classList.remove('flip');const a=card.animate([{transform:'translate(0,0) scale(1)',opacity:1},{transform:`translate(${dx}px,${dy}px) scale(${sc})`,opacity:.5}],{duration:420,easing:'ease-in'});a.onfinish=done}
+  $('#rmFocus').addEventListener('click',e=>{const b=e.target.closest('[data-rm]');if(e.target.id==='rmFocus'){closeFocus();return}if(!b)return;const a=b.dataset.rm;
+    if(a==='close')closeFocus();else if(a==='flip')$('#rmCard').classList.toggle('flip');else if(a==='write'){const v=learned.get(focusK||'');if(v)openWriter(baseOf(v.w))}});
+  // ---- run loop ----
+  function start(){if(!gl)initGL();sizeCanvases();fillLv();makeLanterns();layout();t0=performance.now();cancelAnimationFrame(raf);
+    const loop=(now)=>{raf=requestAnimationFrame(loop);const t=now-t0;if(gl){gl.uniform1f(uT,t/1000);gl.uniform2f(uR,gl.canvas.width,gl.canvas.height);gl.drawArrays(gl.TRIANGLE_STRIP,0,4)}drawLanterns(t);moveCards(t)};raf=requestAnimationFrame(loop)}
+  function stop(){cancelAnimationFrame(raf)}
+  addEventListener('resize',()=>{if(open){sizeCanvases();layout()}});
 })();
 
 // ---------- ChatGPT ----------
