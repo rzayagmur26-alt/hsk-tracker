@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="theme-color" content="#fbf8f5" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#16130f" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#f4ecdd" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#1b0e0b" media="(prefers-color-scheme: dark)">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
 <meta name="mobile-web-app-capable" content="yes">
@@ -16,8 +16,8 @@
    PICTURE: the level grid itself, large, coloured tile by tile.
    COLOUR and TYPE: warm paper ground, seven level colours from the HSK chart; Manrope + Noto Sans SC.
    LAYOUT: add-words bar on top, numbers and daily chart, then the full grid, then your word list. */
-:root{color-scheme:light dark;--bg:light-dark(#fbf8f5,#16130f);--card:light-dark(#ffffff,#211d18);--ink:light-dark(#231d18,#f1ebe4);--mute:light-dark(#7a6e65,#a99d92);--line:light-dark(#e9e1d9,#3a332c);--off:light-dark(#eadfd8,#302924);--offtx:light-dark(#b9a89d,#5d5249);--acc:#c8402a;
---l0:#e9ab2e;--l1:#3b7d9a;--l2:#e2602c;--l3:#b02d27;--l4:#243f7e;--l5:#6a3f7a;--l6:#2f6e58;--lx:#8b7e76}
+:root{color-scheme:light dark;--bg:light-dark(#f4ecdd,#1b0e0b);--card:light-dark(#fffaf1,#2a1612);--ink:light-dark(#2a2019,#f6ead8);--mute:light-dark(#7c6a59,#c4a98c);--line:light-dark(#e4d6bf,#4a2b22);--off:light-dark(#ebdfca,#3b231c);--offtx:light-dark(#b5a189,#76574a);--acc:light-dark(#c23b26,#e05a3e);--gold:light-dark(#b8862c,#d9ac55);--wash:light-dark(#2a2019,#d9ac55);--paper:#fff6e8;
+--l0:#dc9d1f;--l1:#2f7fa3;--l2:#e0612e;--l3:#b8322a;--l4:#2c4088;--l5:#74406f;--l6:#2e7d5b;--lx:#8b7a6c}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,"PingFang SC","Microsoft YaHei","Noto Sans SC",sans-serif;overflow-x:clip}
@@ -34,23 +34,51 @@ button.link{border:0;background:none;min-height:32px;padding:0 6px;color:var(--a
 input,select,textarea{border:1px solid var(--line);background:var(--card);border-radius:10px;min-height:44px;padding:8px 12px;font-size:16px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px}
 .lv{display:inline-block;padding:1px 8px;border-radius:99px;color:#fff;font-size:12px;font-weight:700;white-space:nowrap}
+body{background-color:var(--bg);background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='420' height='420'%3E%3Cfilter id='f'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.004 .09' numOctaves='3' seed='4'/%3E%3CfeColorMatrix values='0 0 0 0 .5 0 0 0 0 .38 0 0 0 0 .2 0 0 0 .09 -.02'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23f)'/%3E%3C/svg%3E"),url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='260' height='260'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .42 0 0 0 0 .32 0 0 0 0 .18 0 0 0 .07 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");background-attachment:fixed}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) body{background-image:radial-gradient(ellipse 120% 60% at 50% -10%,#3d1813 0%,transparent 70%),url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='260' height='260'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .42 0 0 0 0 .32 0 0 0 0 .18 0 0 0 .07 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}}
+:root[data-theme=dark] body{background-image:radial-gradient(ellipse 120% 60% at 50% -10%,#3d1813 0%,transparent 70%),url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='260' height='260'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .42 0 0 0 0 .32 0 0 0 0 .18 0 0 0 .07 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+.card{box-shadow:0 1px 0 rgba(120,80,40,.06),0 6px 18px -12px rgba(90,50,20,.25)}
+.pc{position:relative}
+.pc::before,.pc::after{content:"";position:absolute;width:30px;height:30px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cg fill='none' stroke='%23c23b26' stroke-width='2.2' stroke-linecap='square'%3E%3Cpath d='M2 38V2h36'/%3E%3Cpath d='M8 30V8h22'/%3E%3Cpath d='M14 22V14h8v6h-4'/%3E%3C/g%3E%3C/svg%3E") center/contain no-repeat;opacity:.55;pointer-events:none}
+.pc::before{top:5px;left:5px}.pc::after{bottom:5px;right:5px;transform:rotate(180deg)}
+.cloud{height:34px;max-width:1320px;margin:0 auto;padding:0 max(4vw,16px);background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 140 34'%3E%3Cg fill='none' stroke='%23c23b26' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M18 26h104'/%3E%3Cpath d='M30 26c-9 0-12-11-4-14 6-2 10 4 6 7-3 2-5-1-3-2'/%3E%3Cpath d='M50 26c-4-12 8-20 16-14 3-9 18-8 19 2 8-3 15 4 11 12'/%3E%3Cpath d='M66 12c-4 3-1 8 3 6 3-1 2-5-1-4'/%3E%3Cpath d='M110 26c9 0 12-11 4-14-6-2-10 4-6 7 3 2 5-1 3-2'/%3E%3C/g%3E%3C/svg%3E") center/140px 34px no-repeat;opacity:.7;position:relative}
+.cloud::before,.cloud::after{content:"";position:absolute;top:26px;height:1px;width:calc(50% - 70px - max(4vw,16px));background:linear-gradient(90deg,transparent,var(--line))}
+.cloud::before{left:max(4vw,16px)}.cloud::after{right:max(4vw,16px);transform:scaleX(-1)}
+.kai{font-family:"STKaiti","KaiTi","Kaiti SC","BiauKai","Noto Serif SC","Songti SC","SimSun",serif}
+.mzg{position:relative;border:2px solid color-mix(in srgb,var(--acc) 45%,transparent);border-radius:6px;background:var(--card) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'%3E%3Cg stroke='%23c23b26' stroke-opacity='.28' stroke-width='.6' stroke-dasharray='2.5 2.5' vector-effect='non-scaling-stroke'%3E%3Cpath d='M0 0L100 100M100 0L0 100M50 0V100M0 50H100'/%3E%3C/g%3E%3C/svg%3E") center/100% 100% no-repeat}
+.seal{display:inline-grid;place-items:center;flex:none;width:40px;height:40px;background:#c23b26;color:var(--paper);border-radius:4px;font-weight:700;font-size:15px;line-height:1;writing-mode:vertical-rl;letter-spacing:1px;box-shadow:inset 0 0 0 2.5px #c23b26,inset 0 0 0 4px var(--paper);transform:rotate(-7deg);filter:url(#roughen)}
+.item{position:relative}
+.item .seal,.cal .seal,.cotd .seal{filter:url(#roughen2)}
+.item .seal{width:38px;height:38px;font-size:15px}
+.seal.stamp{animation:stamp .6s cubic-bezier(.2,1.5,.45,1) both}
+@keyframes stamp{0%{transform:scale(2.8) rotate(-24deg);opacity:0}55%{transform:scale(.9) rotate(-5deg);opacity:1}100%{transform:scale(1) rotate(-7deg);opacity:1}}
+.item.thud{animation:thud .32s .32s ease-out}
+@keyframes thud{35%{transform:translateY(2px) scale(.995)}70%{transform:translateY(-1px)}}
+[data-hwt]{cursor:pointer}[data-hwt]:hover{color:var(--acc)}
+button{transition:transform .12s,box-shadow .12s}button:not(:disabled):hover{transform:translateY(-1px);box-shadow:0 3px 10px -6px rgba(90,40,20,.5)}button:not(:disabled):active{transform:translateY(0)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
 
 <style>
-header.band{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:end;justify-content:space-between;padding-bottom:8px}
+header.band{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:end;justify-content:space-between;padding-bottom:14px;position:relative;isolation:isolate;min-height:150px}
+.inkwash{position:absolute;inset:0;width:100%;height:100%;z-index:-1;color:var(--wash);pointer-events:none}
+.logo{display:flex;gap:14px;align-items:center}.logo .seal{width:54px;height:54px;font-size:21px;transform:rotate(-5deg)}
+.sub-zh{font-size:15px;color:var(--acc);letter-spacing:.3em;margin-top:2px}
+@media(max-width:600px){header.band{min-height:120px}.inkwash{opacity:.6}.logo .seal{width:44px;height:44px;font-size:17px}}
 #installBox:empty{display:none}
 #store{font-size:13px}
 claude-header{flex:1 1 100%}
 </style>
-<header class="band">
-  <div>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="roughen"><feTurbulence type="fractalNoise" baseFrequency=".55" numOctaves="2" seed="5"/><feDisplacementMap in="SourceGraphic" scale="2.4"/></filter><filter id="roughen2"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="1" seed="2"/><feDisplacementMap in="SourceGraphic" scale="1"/></filter></svg>
+<header class="band"><svg class="inkwash" viewBox="0 0 1200 230" preserveAspectRatio="xMaxYMax meet" aria-hidden="true"><defs><linearGradient id="iwF" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="currentColor" stop-opacity=".22"/><stop offset=".55" stop-color="currentColor" stop-opacity=".05"/><stop offset="1" stop-color="currentColor" stop-opacity="0"/></linearGradient><linearGradient id="iwM" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="currentColor" stop-opacity=".34"/><stop offset=".6" stop-color="currentColor" stop-opacity=".06"/><stop offset="1" stop-color="currentColor" stop-opacity="0"/></linearGradient><linearGradient id="iwN" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="currentColor" stop-opacity=".5"/><stop offset="1" stop-color="currentColor" stop-opacity=".04"/></linearGradient><linearGradient id="iwFade" x1="0" y1="0" x2="1" y2="0"><stop offset=".25" stop-color="#fff" stop-opacity="0"/><stop offset=".6" stop-color="#fff" stop-opacity="1"/></linearGradient><mask id="iwMask"><rect width="1200" height="230" fill="url(#iwFade)"/></mask></defs><g mask="url(#iwMask)"><circle cx="1010" cy="62" r="30" fill="#c8402a" opacity=".75"/><path d="M0,230 L0,151.9 Q0,151.9 7.5,153.6 Q15,155.3 22.5,155.1 Q30,154.9 37.5,153.6 Q45,152.2 52.5,152.1 Q60,152.0 67.5,151.2 Q75,150.3 82.5,149.9 Q90,149.5 97.5,149.1 Q105,148.6 112.5,146.7 Q120,144.8 127.5,144.4 Q135,144.1 142.5,145.8 Q150,147.6 157.5,147.2 Q165,146.8 172.5,148.1 Q180,149.4 187.5,148.7 Q195,148.0 202.5,149.7 Q210,151.3 217.5,152.5 Q225,153.7 232.5,153.1 Q240,152.6 247.5,154.2 Q255,155.8 262.5,155.5 Q270,155.2 277.5,153.0 Q285,150.8 292.5,150.1 Q300,149.3 307.5,149.6 Q315,149.8 322.5,149.9 Q330,149.9 337.5,148.2 Q345,146.4 352.5,145.7 Q360,145.0 367.5,145.3 Q375,145.7 382.5,145.1 Q390,144.6 397.5,145.5 Q405,146.4 412.5,147.4 Q420,148.5 427.5,149.2 Q435,149.9 442.5,149.7 Q450,149.5 457.5,149.3 Q465,149.2 472.5,148.3 Q480,147.5 487.5,146.2 Q495,145.0 502.5,141.9 Q510,138.9 517.5,134.7 Q525,130.4 532.5,127.5 Q540,124.6 547.5,119.0 Q555,113.4 562.5,108.7 Q570,103.9 577.5,98.7 Q585,93.4 592.5,91.9 Q600,90.4 607.5,88.5 Q615,86.6 622.5,84.9 Q630,83.3 637.5,84.5 Q645,85.8 652.5,87.5 Q660,89.2 667.5,89.2 Q675,89.3 682.5,88.0 Q690,86.8 697.5,82.1 Q705,77.4 712.5,73.2 Q720,68.9 727.5,63.5 Q735,58.0 742.5,53.6 Q750,49.2 757.5,48.9 Q765,48.5 772.5,51.1 Q780,53.7 787.5,57.7 Q795,61.6 802.5,65.5 Q810,69.4 817.5,73.2 Q825,76.9 832.5,77.6 Q840,78.3 847.5,78.8 Q855,79.2 862.5,79.3 Q870,79.5 877.5,77.9 Q885,76.3 892.5,76.0 Q900,75.7 907.5,78.0 Q915,80.3 922.5,83.3 Q930,86.3 937.5,89.1 Q945,91.9 952.5,93.4 Q960,94.9 967.5,95.3 Q975,95.7 982.5,93.8 Q990,91.8 997.5,87.9 Q1005,84.1 1012.5,77.5 Q1020,71.0 1027.5,64.0 Q1035,57.1 1042.5,51.2 Q1050,45.3 1057.5,40.0 Q1065,34.6 1072.5,32.4 Q1080,30.2 1087.5,31.5 Q1095,32.7 1102.5,34.5 Q1110,36.4 1117.5,37.5 Q1125,38.7 1132.5,40.4 Q1140,42.1 1147.5,44.2 Q1155,46.2 1162.5,50.5 Q1170,54.9 1177.5,61.5 Q1185,68.1 1192.5,75.2 L1200,82.4 L1200,230 Z" fill="url(#iwF)"/><path d="M0,230 L0,191.8 Q0,191.8 7.5,191.2 Q15,190.6 22.5,187.5 Q30,184.4 37.5,183.5 Q45,182.6 52.5,183.5 Q60,184.4 67.5,183.4 Q75,182.3 82.5,181.7 Q90,181.0 97.5,180.1 Q105,179.1 112.5,180.1 Q120,181.2 127.5,181.9 Q135,182.6 142.5,183.4 Q150,184.3 157.5,184.2 Q165,184.2 172.5,185.8 Q180,187.4 187.5,188.0 Q195,188.6 202.5,189.8 Q210,191.0 217.5,191.7 Q225,192.3 232.5,191.8 Q240,191.3 247.5,189.6 Q255,187.8 262.5,186.6 Q270,185.4 277.5,183.9 Q285,182.5 292.5,181.0 Q300,179.5 307.5,178.8 Q315,178.2 322.5,179.0 Q330,179.8 337.5,179.6 Q345,179.4 352.5,180.1 Q360,180.7 367.5,182.8 Q375,184.9 382.5,184.9 Q390,185.0 397.5,186.1 Q405,187.2 412.5,187.2 Q420,187.2 427.5,187.2 Q435,187.3 442.5,188.2 Q450,189.1 457.5,188.4 Q465,187.7 472.5,188.1 Q480,188.4 487.5,188.8 Q495,189.1 502.5,187.3 Q510,185.5 517.5,183.3 Q525,181.1 532.5,182.1 Q540,183.1 547.5,182.3 Q555,181.5 562.5,181.2 Q570,180.8 577.5,181.2 Q585,181.5 592.5,180.8 Q600,180.2 607.5,179.4 Q615,178.6 622.5,175.4 Q630,172.3 637.5,170.4 Q645,168.6 652.5,164.0 Q660,159.4 667.5,152.8 Q675,146.2 682.5,144.3 Q690,142.5 697.5,141.3 Q705,140.2 712.5,141.1 Q720,141.9 727.5,144.9 Q735,148.0 742.5,150.4 Q750,152.8 757.5,154.1 Q765,155.3 772.5,150.8 Q780,146.2 787.5,140.1 Q795,134.0 802.5,124.2 Q810,114.5 817.5,108.8 Q825,103.2 832.5,100.9 Q840,98.6 847.5,100.9 Q855,103.2 862.5,111.1 Q870,119.0 877.5,128.3 Q885,137.6 892.5,143.1 Q900,148.7 907.5,150.1 Q915,151.4 922.5,148.9 Q930,146.3 937.5,142.4 Q945,138.5 952.5,135.0 Q960,131.5 967.5,127.2 Q975,122.8 982.5,123.9 Q990,125.0 997.5,124.8 Q1005,124.7 1012.5,128.9 Q1020,133.1 1027.5,133.6 Q1035,134.0 1042.5,135.3 Q1050,136.6 1057.5,132.4 Q1065,128.3 1072.5,121.8 Q1080,115.2 1087.5,108.7 Q1095,102.1 1102.5,98.2 Q1110,94.2 1117.5,94.3 Q1125,94.5 1132.5,99.0 Q1140,103.6 1147.5,112.2 Q1155,120.7 1162.5,131.2 Q1170,141.6 1177.5,150.9 Q1185,160.3 1192.5,165.2 L1200,170.2 L1200,230 Z" fill="url(#iwM)"/><path d="M0,230 L0,214.5 Q0,214.5 7.5,214.3 Q15,214.1 22.5,213.1 Q30,212.0 37.5,211.9 Q45,211.9 52.5,211.7 Q60,211.5 67.5,210.5 Q75,209.5 82.5,209.8 Q90,210.0 97.5,212.3 Q105,214.6 112.5,214.2 Q120,213.9 127.5,214.7 Q135,215.4 142.5,217.6 Q150,219.8 157.5,219.2 Q165,218.6 172.5,219.4 Q180,220.3 187.5,219.4 Q195,218.6 202.5,218.4 Q210,218.3 217.5,216.7 Q225,215.0 232.5,215.2 Q240,215.3 247.5,215.0 Q255,214.7 262.5,213.3 Q270,212.0 277.5,212.1 Q285,212.1 292.5,211.9 Q300,211.7 307.5,210.8 Q315,209.8 322.5,211.7 Q330,213.6 337.5,214.0 Q345,214.4 352.5,214.7 Q360,214.9 367.5,215.1 Q375,215.3 382.5,217.6 Q390,219.8 397.5,219.3 Q405,218.8 412.5,219.3 Q420,219.8 427.5,219.8 Q435,219.8 442.5,218.9 Q450,217.9 457.5,217.6 Q465,217.2 472.5,215.3 Q480,213.5 487.5,213.6 Q495,213.7 502.5,212.5 Q510,211.3 517.5,212.1 Q525,212.8 532.5,212.8 Q540,212.7 547.5,211.6 Q555,210.4 562.5,211.1 Q570,211.8 577.5,212.7 Q585,213.6 592.5,215.8 Q600,218.1 607.5,217.6 Q615,217.1 622.5,217.6 Q630,218.1 637.5,216.9 Q645,215.8 652.5,214.9 Q660,214.1 667.5,211.7 Q675,209.3 682.5,206.1 Q690,202.9 697.5,199.6 Q705,196.2 712.5,192.2 Q720,188.3 727.5,185.5 Q735,182.7 742.5,180.1 Q750,177.6 757.5,177.8 Q765,177.9 772.5,179.3 Q780,180.7 787.5,184.0 Q795,187.3 802.5,190.4 Q810,193.5 817.5,196.2 Q825,198.8 832.5,202.8 Q840,206.8 847.5,207.6 Q855,208.3 862.5,205.9 Q870,203.4 877.5,197.2 Q885,191.0 892.5,183.8 Q900,176.6 907.5,168.6 Q915,160.7 922.5,158.6 Q930,156.4 937.5,157.3 Q945,158.2 952.5,162.6 Q960,167.0 967.5,172.0 Q975,177.0 982.5,181.8 Q990,186.7 997.5,187.1 Q1005,187.4 1012.5,183.2 Q1020,179.1 1027.5,177.5 Q1035,175.9 1042.5,173.2 Q1050,170.5 1057.5,170.3 Q1065,170.2 1072.5,173.1 Q1080,176.1 1087.5,181.0 Q1095,185.9 1102.5,189.2 Q1110,192.6 1117.5,191.3 Q1125,190.0 1132.5,187.4 Q1140,184.8 1147.5,176.4 Q1155,168.0 1162.5,161.2 Q1170,154.4 1177.5,148.5 Q1185,142.6 1192.5,144.3 L1200,146.0 L1200,230 Z" fill="url(#iwN)"/><path d="M870 70q6-5 12 0q6-5 12 0M905 56q4-3 8 0q4-3 8 0" fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.6" stroke-linecap="round"/></g></svg>
+  <div class="logo"><span class="seal kai" aria-hidden="true">汉语</span><div>
     <h1>HSK word tracker</h1>
-    <div class="mute">Official HSK 3.0 word list · 2025 exam syllabus · 11,000 words</div>
-  </div>
-  <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><span id="store" class="mute">Loading…</span><button type="button" id="syBtn">Sync: off</button><button type="button" id="aiBtn">AI: off</button></div>
+    <div class="sub-zh kai" lang="zh">学而时习之</div>
+    <div class="mute small">Official HSK 3.0 word list · 2025 exam syllabus · 11,000 words</div>
+  </div></div>
+  <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><span id="store" class="mute">Loading…</span><button type="button" id="thBtn" title="Light / dark theme">Theme: Auto</button><button type="button" id="syBtn">Sync: off</button><button type="button" id="aiBtn">AI: off</button></div>
 </header>
 
 <style>
@@ -92,7 +120,7 @@ claude-header{flex:1 1 100%}
 <div id="findBox" hidden></div>
 <div class="view" id="viewW">
 <section class="band" style="padding-top:8px">
-  <form id="add" class="card" autocomplete="off">
+  <form id="add" class="card pc" autocomplete="off">
     <label for="inp" style="font-weight:700">Add words you've learned <span class="mute small" style="font-weight:400">— one or many, separated by spaces, commas or new lines</span></label>
     <div class="addrow">
       <input id="inp" placeholder="例如：红色 学习 电脑" lang="zh">
@@ -127,7 +155,7 @@ claude-header{flex:1 1 100%}
 .seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
 </style>
 <section class="band stats" style="padding-top:0">
-  <div class="card">
+  <div class="card pc">
     <div class="mute small" style="font-weight:700">Words learned (HSK + your own)</div>
     <div><span class="big" id="tot">0</span> <span class="mute" id="totOf">of 11,000 HSK words</span></div>
     <div class="kpis">
@@ -147,6 +175,47 @@ claude-header{flex:1 1 100%}
     <div class="small mute" id="dnote" style="margin-top:6px"></div><div class="small mute" style="margin-top:2px">Point at a bar (or tap it) to see the date and the words.</div>
   </div>
 </section>
+<style>
+.duo{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
+@media(max-width:860px){.duo{grid-template-columns:minmax(0,1fr)}}
+.chead{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.chead h2{margin:0}.chead h2 .kai{color:var(--acc);font-weight:700;margin-right:8px}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}
+.cal .wd{font-size:12px;color:var(--mute);text-align:center;font-weight:700}
+.cal .dd{aspect-ratio:1;border-radius:8px;border:1px solid var(--line);position:relative;display:grid;place-items:center;font-size:12px;color:var(--mute);background:var(--card);min-height:0;padding:0;font-weight:600}
+.cal .dd.fut{opacity:.45}.cal .dd.out{visibility:hidden}
+.cal .dd.td{border:2px solid var(--acc);color:var(--ink)}
+.cal .dd .n{position:absolute;top:2px;left:5px;font-size:10px}
+.cal .dd .seal{width:62%;height:62%;font-size:clamp(9px,1.5vw,14px);writing-mode:horizontal-tb;box-shadow:inset 0 0 0 1.5px #c23b26,inset 0 0 0 2.5px var(--paper)}
+.cal .dd.on{border-color:transparent;background:transparent}
+.cal .dd.sel{outline:2px solid var(--gold);outline-offset:1px}
+.streak{display:flex;gap:16px;align-items:baseline;flex-wrap:wrap;margin:2px 0 10px}.streak b{font-size:28px;color:var(--acc)}
+#calDay{min-height:22px;margin-top:10px;font-size:14px}
+.cotd{display:grid;grid-template-columns:auto minmax(0,1fr);gap:16px;align-items:start}
+.cotd .box{width:150px;height:150px}
+@media(max-width:420px){.cotd{grid-template-columns:minmax(0,1fr)}.cotd .box{margin:0 auto}}
+.cotd .py{font-size:28px;font-weight:700}.cotd .wl{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.lanterns{display:flex;justify-content:space-between;gap:4px;margin:4px 0 12px}
+.lant{flex:1 1 0;display:flex;flex-direction:column;align-items:center;font-size:12px;font-weight:700;line-height:1.2;text-align:center}
+.lant svg{width:100%;max-width:48px;height:auto;overflow:visible;transform-origin:50% 0}
+.lant.full svg{animation:sway 3.2s ease-in-out infinite}
+@keyframes sway{0%,100%{transform:rotate(-3deg)}50%{transform:rotate(3deg)}}
+.lant .pc2{color:var(--mute);font-weight:600}
+#hwDlg{border:1px solid var(--line);border-radius:18px;background:var(--card);color:var(--ink);padding:18px;width:min(620px,94vw);max-height:92vh}
+#hwDlg::backdrop{background:rgba(30,12,8,.45);backdrop-filter:blur(2px)}
+#hwBoxes{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin:12px 0}
+#celebrate{position:fixed;inset:0;z-index:60;display:grid;place-items:center;background:rgba(28,10,6,.55);backdrop-filter:blur(2px)}
+#celebrate canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#celebrate .cbox{position:relative;background:var(--card);border:2px solid var(--gold);border-radius:20px;padding:26px 30px;text-align:center;max-width:min(420px,90vw);box-shadow:0 20px 60px rgba(0,0,0,.4);animation:pop .5s cubic-bezier(.2,1.4,.4,1)}
+#celebrate .cbox .seal{width:76px;height:76px;font-size:28px;margin-bottom:10px}
+@keyframes pop{0%{transform:scale(.6);opacity:0}100%{transform:scale(1);opacity:1}}
+</style>
+<section class="band duo" style="padding-top:0">
+  <div class="card pc" id="calCard"></div>
+  <div class="card pc" id="cotdCard"></div>
+</section>
+<dialog id="hwDlg" aria-label="Stroke order"></dialog>
+<div class="cloud" aria-hidden="true"></div>
 
 <style>
 .gridhead{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;justify-content:space-between;margin-bottom:14px}
@@ -188,8 +257,9 @@ td.d{white-space:nowrap;color:var(--mute);font-size:14px}
 details summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center}
 textarea{width:100%;min-height:120px;font-size:13px;font-family:ui-monospace,monospace}
 </style>
+<div class="cloud" aria-hidden="true"></div>
 <section class="band">
-  <div class="card">
+  <div class="card pc">
     <div class="listhead">
       <h2 style="margin:0">My words <span class="mute" id="listCount" style="font-weight:600;font-size:15px"></span></h2>
       <div style="display:flex;gap:8px;flex-wrap:wrap">
@@ -11437,9 +11507,10 @@ var HanziWriter=function(){"use strict";var t,e,r;const i="undefined"==typeof wi
 </script>
 <script>
 {
-const APP_BUILD='19';
+const APP_BUILD='20';
 const LV=['HSK 1','HSK 2','HSK 3','HSK 4','HSK 5','HSK 6','HSK 7–9'];
 const SIZE=[300,200,500,1000,1600,1800,5600];
+const LVC=[['藤黄','gamboge yellow'],['石青','azurite blue'],['橘红','tangerine'],['朱砂','cinnabar red'],['靛青','indigo'],['绛紫','plum purple'],['翡翠','jade green']];const NUMZ=['一','二','三','四','五','六','高'];
 const probe=document.createElement('i');probe.style.display='none';document.documentElement.appendChild(probe);
 const css=n=>{probe.style.color='var('+n+')';return getComputedStyle(probe).color};
 const COL=()=>[0,1,2,3,4,5,6].map(i=>css('--l'+i));
@@ -11583,9 +11654,9 @@ function showResults(res){
   $('#results').innerHTML=res.map((r,n)=>{
     if(r.type==='hsk'){const x=W[r.i];
       const sug=[...r.others.map(j=>sugChip(j)),...r.rel.map(j=>sugChip(j))];
-      return `<div class="item"><span class="w">${esc(x[0])}</span>${sayBtn(x[0])}<span>${esc(x[1])}</span>${lvChip(x[2])}<span class="m">${esc(x[3])}${r.already?' · already in your list':''}</span><button type="button" class="chip" data-ex="${esc(keyH(r.i))}">Example sentences</button>${lists.length?`<button type="button" class="chip" data-tolist="${esc(keyH(r.i))}">+ List</button>`:''}${sug.length?`<div class="sug"><span class="mute">Related HSK words:</span>${sug.join('')}</div>`:''}</div>`}
+      return `<div class="item${r.already?'':' thud'}">${r.already?'':'<span class="seal kai stamp" aria-label="learned">已学</span>'}<span class="w" data-hwt>${esc(x[0])}</span>${sayBtn(x[0])}<span>${esc(x[1])}</span>${lvChip(x[2])}<span class="m">${esc(x[3])}${r.already?' · already in your list':''}</span><button type="button" class="chip" data-ex="${esc(keyH(r.i))}">Example sentences</button>${lists.length?`<button type="button" class="chip" data-tolist="${esc(keyH(r.i))}">+ List</button>`:''}${sug.length?`<div class="sug"><span class="mute">Related HSK words:</span>${sug.join('')}</div>`:''}</div>`}
     const v=learned.get(keyX(r.w));
-    return `<div class="item" data-x="${esc(r.w)}"><span class="w">${esc(r.w)}</span>${v?.py?`<span>${esc(v.py)}</span>`:''}${lvChip(-1)}<span class="m">${v?.m?esc(v.m):'Saved as your own word (it’s not on the HSK list).'}${r.already?' · already in your list':''}</span>
+    return `<div class="item${r.already?'':' thud'}" data-x="${esc(r.w)}">${r.already?'':'<span class="seal kai stamp" aria-label="learned">已学</span>'}<span class="w" data-hwt>${esc(r.w)}</span>${v?.py?`<span>${esc(v.py)}</span>`:''}${lvChip(-1)}<span class="m">${v?.m?esc(v.m):'Saved as your own word (it’s not on the HSK list).'}${r.already?' · already in your list':''}</span>
       <div class="sug"><button type="button" class="chip pri" data-edit="${esc(keyX(r.w))}" style="background:var(--acc);color:#fff;border-color:var(--acc)">✎ ${v?.m?'Edit pinyin &amp; meaning':'Add pinyin &amp; meaning'}</button>${r.sug.length?`<span class="mute">Did you mean:</span>${r.sug.map(s=>sugChip(s.i)).join('')}`:''}${aiOn()?`<button type="button" class="chip" data-ask="${esc(r.w)}">${copyMode()?'Ask AI (copy & paste)':'Ask AI what this matches'}</button>`:`<button type="button" class="chip" data-setup="1">Set up AI to check this word</button>`}</div><div class="sug ai"></div></div>`;
   }).join('');
 }
@@ -11629,8 +11700,8 @@ function renderStats(){
   let wk=0,st=0;const d=new Date();for(let k=0;k<7;k++){wk+=days.get(dstr(d))||0;d.setDate(d.getDate()-1)}
   const s=new Date();if(!days.get(dstr(s)))s.setDate(s.getDate()-1);while(days.get(dstr(s))){st++;s.setDate(s.getDate()-1)}
   $('#kWeek').textContent=wk;$('#kStreak').textContent=st;$('#kX').textContent=c.x;
-    $('#levels').innerHTML=c.per.map((n,L)=>{const tot=SIZE[L];const p=n/tot*100;return `<div class="lvrow"><span style="font-weight:700">${LV[L]}</span><div class="bar"><i style="width:${p.toFixed(2)}%;background:var(--l${L})"></i></div><span class="n">${n.toLocaleString()} / ${tot.toLocaleString()} <span class="mute">${p<1&&p>0?'<1':Math.round(p)}%</span></span></div>`}).join('');
-  drawDaily();
+    $('#levels').innerHTML=`<div class="lanterns">${c.per.map((n,L)=>lanternHTML(L,n/SIZE[L])).join('')}</div>`+c.per.map((n,L)=>{const tot=SIZE[L];const p=n/tot*100;return `<div class="lvrow"><span style="font-weight:700">${LV[L]}</span><div class="bar"><i style="width:${p.toFixed(2)}%;background:var(--l${L})"></i></div><span class="n">${n.toLocaleString()} / ${tot.toLocaleString()} <span class="mute">${p<1&&p>0?'<1':Math.round(p)}%</span></span></div>`}).join('');
+  drawDaily();checkMilestones(c);
 }
 function drawDaily(){
   const s=$('#dchart');const Wd=s.clientWidth,H=s.clientHeight;if(!Wd)return;
@@ -11679,7 +11750,7 @@ function buildPanels(){
     cv.addEventListener('mousemove',e=>hover(L,e));cv.addEventListener('mouseleave',()=>{$('#tip').style.display='none'});
     cv.addEventListener('click',e=>clickTile(L,e));}
   const op=document.createElement('div');op.className='panel';op.innerHTML='<h3><span>Your own words (not in HSK)</span><span class="mute" id="ownN"></span></h3><div id="ownBox" style="display:flex;flex-wrap:wrap;gap:4px"></div>';A.appendChild(op);
-  $('#legend').innerHTML=LV.map((n,L)=>`<span><i class="dot" style="background:var(--l${L})"></i>${n}</span>`).join('')+`<span><i class="dot" style="background:var(--lx)"></i>Own words</span><span><i class="dot" style="background:var(--off)"></i>Not learned yet</span>`;
+  $('#legend').innerHTML=LV.map((n,L)=>`<span title="${LVC[L][1]}"><i class="dot" style="background:var(--l${L})"></i>${n} <span class="kai mute" lang="zh">${LVC[L][0]}</span></span>`).join('')+`<span><i class="dot" style="background:var(--lx)"></i>Own words</span><span><i class="dot" style="background:var(--off)"></i>Not learned yet</span>`;
 }
 function drawPanel(P){
   const ids=levelIdx[P.L];const gap=tile>=30?2:1;const s=tile;
@@ -11705,7 +11776,7 @@ function hover(L,e){const i=tileAt(L,e);const tip=$('#tip');if(i==null){tip.styl
   tip.innerHTML=`<span class="zh">${esc(x[0])}</span> ${esc(x[1])}<br>${esc(x[3])}<br><span style="opacity:.75">${LV[x[2]]}${v?' · learned '+(v.d||'before tracking'):''}</span>`;tip.style.display='block';
   const tx=Math.min(e.clientX+14,innerWidth-tip.offsetWidth-8),ty=e.clientY+18+tip.offsetHeight>innerHeight?e.clientY-tip.offsetHeight-10:e.clientY+18;tip.style.left=tx+'px';tip.style.top=ty+'px'}
 function clickTile(L,e){const i=tileAt(L,e);const pop=$('#pop');if(i==null){pop.style.display='none';return}$('#tip').style.display='none';const x=W[i];const on=learned.has(keyH(i));
-  pop.innerHTML=`<div class="zh">${esc(x[0])}${sayBtn(x[0])}</div><div>${esc(x[1])} ${lvChip(x[2])}</div><p class="small mute" style="margin:6px 0 12px">${esc(x[3])}</p><div style="display:flex;gap:8px"><button type="button" class="${on?'':'pri'}" id="popAct">${on?'Remove from my words':'Mark as learned today'}</button><button type="button" id="popEx">Examples</button><button type="button" id="popList">List</button><button type="button" id="popClose">Close</button></div>`;
+  pop.innerHTML=`<div class="zh"><span data-hwt>${esc(x[0])}</span>${sayBtn(x[0])}</div><div>${esc(x[1])} ${lvChip(x[2])}</div><p class="small mute" style="margin:6px 0 12px">${esc(x[3])}</p><div style="display:flex;gap:8px"><button type="button" class="${on?'':'pri'}" id="popAct">${on?'Remove from my words':'Mark as learned today'}</button><button type="button" id="popEx">Examples</button><button type="button" id="popList">List</button><button type="button" id="popClose">Close</button></div>`;
   pop.style.display='block';pop.style.left=Math.max(8,Math.min(e.clientX-20,innerWidth-pop.offsetWidth-8))+'px';pop.style.top=Math.max(8,Math.min(e.clientY+12,innerHeight-pop.offsetHeight-8))+'px';
   $('#popClose').onclick=()=>pop.style.display='none';$('#popEx').onclick=()=>{pop.style.display='none';openExamples(keyH(i))};$('#popList').onclick=()=>{pop.style.display='none';openToList([keyH(i)])};
   $('#popAct').onclick=()=>{if(on){const k=keyH(i);const v=learned.get(k);removeKeys([k]);toast('Removed '+x[0]);}else{lastAdded=[];addHSK(i,today());const k=lastAdded.slice();commit();toast('Added '+x[0],k)}pop.style.display='none'};
@@ -11725,7 +11796,7 @@ function renderList(){
   rows=rows.filter(([k,v])=>{const L=v.i>=0?W[v.i][2]:-1;if(f!==''&&+f!==L)return false;if(!q)return true;const x=v.i>=0?W[v.i]:null;return (v.w+' '+(x?x[1]+' '+x[3]:(v.py||'')+' '+(v.m||''))).toLowerCase().includes(q)});
   $('#listCount').textContent=`(${learned.size.toLocaleString()})`;
   lastRows=rows;
-  $('#tb').innerHTML=rows.slice(0,shown).map(([k,v])=>{const x=v.i>=0?W[v.i]:null;return `<tr><td><input type="checkbox" data-sel="${esc(k)}" ${sel.has(k)?'checked':''} aria-label="Select ${esc(v.w)}" style="width:20px;height:20px;min-height:0"></td><td class="zh">${esc(v.w)}${sayBtn(v.w)}</td><td>${esc(x?x[1]:v.py||'')}</td><td>${lvChip(x?x[2]:-1)}</td><td>${x?esc(x[3]):v.m?esc(v.m):`<button type="button" class="link" data-edit="${esc(k)}" style="padding:0">+ Add pinyin &amp; meaning</button>`}${noteFor('w:'+k)?`<div class="small" style="margin-top:4px;color:var(--acc)">✎ ${esc(noteFor('w:'+k).text.slice(0,140))}</div>`:''}</td><td class="d">${v.d?esc(parseD(v.d).toLocaleDateString(undefined,{month:'short',day:'numeric',year:'numeric'})):'before tracking'}</td><td style="white-space:nowrap"><button class="link" data-edit="${esc(k)}">Edit</button><button class="link" data-tolist="${esc(k)}">List</button><button class="link" data-ex="${esc(k)}">Examples</button><button class="link" data-del="${esc(k)}" aria-label="Delete ${esc(v.w)}" style="color:#c8402a">Delete</button></td></tr>`}).join('')||`<tr><td colspan="7" class="mute">${learned.size?'No words match.':'No words yet — add your first ones above.'}</td></tr>`;
+  $('#tb').innerHTML=rows.slice(0,shown).map(([k,v])=>{const x=v.i>=0?W[v.i]:null;return `<tr><td><input type="checkbox" data-sel="${esc(k)}" ${sel.has(k)?'checked':''} aria-label="Select ${esc(v.w)}" style="width:20px;height:20px;min-height:0"></td><td class="zh"><span data-hwt>${esc(v.w)}</span>${sayBtn(v.w)}</td><td>${esc(x?x[1]:v.py||'')}</td><td>${lvChip(x?x[2]:-1)}</td><td>${x?esc(x[3]):v.m?esc(v.m):`<button type="button" class="link" data-edit="${esc(k)}" style="padding:0">+ Add pinyin &amp; meaning</button>`}${noteFor('w:'+k)?`<div class="small" style="margin-top:4px;color:var(--acc)">✎ ${esc(noteFor('w:'+k).text.slice(0,140))}</div>`:''}</td><td class="d">${v.d?esc(parseD(v.d).toLocaleDateString(undefined,{month:'short',day:'numeric',year:'numeric'})):'before tracking'}</td><td style="white-space:nowrap"><button class="link" data-edit="${esc(k)}">Edit</button><button class="link" data-tolist="${esc(k)}">List</button><button class="link" data-ex="${esc(k)}">Examples</button><button class="link" data-del="${esc(k)}" aria-label="Delete ${esc(v.w)}" style="color:#c8402a">Delete</button></td></tr>`}).join('')||`<tr><td colspan="7" class="mute">${learned.size?'No words match.':'No words yet — add your first ones above.'}</td></tr>`;
   $('#more').innerHTML=rows.length>shown?`<button type="button" id="moreBtn">Show more (${(rows.length-shown).toLocaleString()} left)</button>`:'';
   const mb=$('#moreBtn');if(mb)mb.onclick=()=>{shown+=200;renderList()};selUI();
 }
@@ -11747,7 +11818,119 @@ $('#restoreBk').addEventListener('click',()=>{try{const o=JSON.parse($('#bk').va
 
 new MutationObserver(()=>renderAll()).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
 try{matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>renderAll())}catch(e){}
-function renderAll(){if(!W.length)return;renderStats();drawGrid();renderList();bkAge();fillAddList();if($('#find')?.value.trim())runFind();if(typeof refreshIdioms==='function'&&!$('#viewI').hidden)refreshIdioms()}
+function renderAll(){if(!W.length)return;renderStats();renderCal();renderCotd();drawGrid();renderList();bkAge();fillAddList();if($('#find')?.value.trim())runFind();if(typeof refreshIdioms==='function'&&!$('#viewI').hidden)refreshIdioms()}
+
+
+// ================= design: lanterns, calendar, character of the day, stroke-order viewer, milestones, theme =================
+function lanternHTML(L,p){p=Math.max(0,Math.min(1,p));const col=`var(--l${L})`;const top=12,bot=58,h=bot-top;const y=bot-h*p;const pct=p>0&&p<.01?'<1':Math.round(p*100);
+  const glow=p>0?`filter:drop-shadow(0 0 ${(2+p*12).toFixed(1)}px color-mix(in srgb,${col} ${Math.round(35+p*55)}%,transparent))`:'';
+  return `<div class="lant${p>=1?' full':''}" title="${LV[L]} · ${LVC[L][0]} · ${pct}%"><svg viewBox="0 0 48 92" aria-hidden="true" style="${glow}"><defs><clipPath id="lcp${L}"><rect x="0" y="${y.toFixed(1)}" width="48" height="${(bot-y+2).toFixed(1)}"/></clipPath></defs>
+    <line x1="24" y1="0" x2="24" y2="8" stroke="var(--gold)" stroke-width="1.5"/><rect x="14" y="7" width="20" height="6" rx="2" fill="var(--gold)"/>
+    <ellipse cx="24" cy="35" rx="20" ry="23" fill="var(--off)" stroke="color-mix(in srgb,var(--ink) 15%,transparent)" stroke-width=".8"/>
+    <ellipse cx="24" cy="35" rx="20" ry="23" fill="${col}" clip-path="url(#lcp${L})"/>
+    <g fill="none" stroke="rgba(0,0,0,.22)" stroke-width=".9"><ellipse cx="24" cy="35" rx="12" ry="23"/><ellipse cx="24" cy="35" rx="4.5" ry="23"/></g>
+    <text x="24" y="40" text-anchor="middle" font-size="14" font-weight="700" class="kai" fill="${p>=.45?'#fff6e8':'var(--offtx)'}">${NUMZ[L]}</text>
+    <rect x="14" y="57" width="20" height="6" rx="2" fill="var(--gold)"/><line x1="24" y1="63" x2="24" y2="68" stroke="var(--gold)" stroke-width="1.5"/>
+    <g stroke="${p>0?col:'var(--offtx)'}" stroke-width="1.4" stroke-linecap="round"><path d="M20 68v20M22 68v22M24 68v23M26 68v22M28 68v20"/></g></svg>
+    <span>${LV[L].replace('HSK ','')}</span><span class="pc2">${pct}%</span></div>`}
+
+// ---- study calendar ----
+let calM=null,calSel=null;
+function streaks(days){let cur=0;const s=new Date();if(!days.get(dstr(s)))s.setDate(s.getDate()-1);while(days.get(dstr(s))){cur++;s.setDate(s.getDate()-1)}
+  const ds=[...days.keys()].filter(k=>/^\d{4}-\d\d-\d\d$/.test(k)).sort();let best=0,run=0,prev=null;for(const k of ds){const d=parseD(k);if(prev&&(d-prev)/864e5<1.5)run++;else run=1;if(run>best)best=run;prev=d}return {cur,best,total:ds.length}}
+function renderCal(){const el=$('#calCard');if(!el)return;const days=byDay();if(!calM){const n=new Date();calM=new Date(n.getFullYear(),n.getMonth(),1)}
+  const S=streaks(days);const y=calM.getFullYear(),m=calM.getMonth();const first=new Date(y,m,1);const off=(first.getDay()+6)%7;const nd=new Date(y,m+1,0).getDate();const t=today();
+  const name=calM.toLocaleDateString(undefined,{month:'long',year:'numeric'});let cells='';
+  for(let k=0;k<off;k++)cells+='<span class="dd out"></span>';
+  for(let d=1;d<=nd;d++){const ds=dstr(new Date(y,m,d));const n=days.get(ds)||0;const fut=ds>t;const rot=((d*37)%13)-6;
+    cells+=`<button type="button" class="dd${n?' on':''}${ds===t?' td':''}${fut?' fut':''}${calSel===ds?' sel':''}" data-cal="${ds}" title="${ds}${n?` · ${n} new word${n>1?'s':''}`:''}" ${fut?'disabled':''}><span class="n">${d}</span>${n?`<span class="seal kai" style="transform:rotate(${rot}deg)">学</span>`:''}</button>`}
+  el.innerHTML=`<div class="chead"><h2><span class="kai" lang="zh">学习日历</span>Study calendar</h2><div style="display:flex;gap:4px;align-items:center"><button type="button" class="link" data-calnav="-1" aria-label="Previous month">‹</button><b style="min-width:120px;text-align:center">${esc(name)}</b><button type="button" class="link" data-calnav="1" aria-label="Next month">›</button></div></div>
+    <div class="streak"><span><b>${S.cur}</b> day streak</span><span class="mute">Best: ${S.best} · Study days: ${S.total}</span>${S.cur&&!days.get(t)?'<span class="small" style="color:var(--acc)">Add a word today to keep your streak!</span>':''}</div>
+    <div class="cal">${['Mon','Tue','Wed','Thu','Fri','Sat','Sun'].map(w=>`<span class="wd">${w}</span>`).join('')}${cells}</div><div id="calDay" class="mute"></div>`;
+  if(calSel)showCalDay(calSel)}
+function showCalDay(ds){const ws=[...learned.values()].filter(v=>v.d===ds&&!isIdiomRec(v)).sort((a,b)=>a.t-b.t);const box=$('#calDay');if(!box)return;
+  box.innerHTML=ws.length?`<b style="color:var(--ink)">${parseD(ds).toLocaleDateString(undefined,{weekday:'short',month:'short',day:'numeric'})}:</b> ${ws.map(v=>`<span class="zh" data-hwt style="font-size:18px;color:var(--ink);margin-right:8px">${esc(v.w)}</span>`).join('')}`:'No new words that day.'}
+document.addEventListener('click',e=>{const nv=e.target.closest('[data-calnav]');if(nv){calM=new Date(calM.getFullYear(),calM.getMonth()+ +nv.dataset.calnav,1);renderCal();return}
+  const c=e.target.closest('[data-cal]');if(c){calSel=calSel===c.dataset.cal?null:c.dataset.cal;renderCal()}});
+
+// ---- character of the day ----
+let cotdOff=0,cotdKey='',cotdWriter=null;
+function cotdPick(){const per=counts().per;let maxL=0;per.forEach((n,L)=>{if(n)maxL=L});maxL=Math.min(6,maxL+1);
+  const c=[];for(let L=0;L<=maxL;L++)for(const i of levelIdx[L]){const b=baseOf(W[i][0]);if([...b].length===1&&/[\u3400-\u9fff]/.test(b))c.push(i)}
+  if(!c.length)return null;const t=today();let h=0;for(const ch of t)h=(h*31+ch.charCodeAt(0))>>>0;return c[(h+cotdOff*7919)%c.length]}
+function renderCotd(){const el=$('#cotdCard');if(!el)return;const i=cotdPick();if(i==null){el.innerHTML='';return}const x=W[i];const ch=baseOf(x[0]);const on=learned.has(keyH(i));
+  const key=today()+'|'+cotdOff+'|'+on+'|'+learned.size+'|'+css('--ink');if(key===cotdKey)return;cotdKey=key;
+  const mine=[...learned.values()].filter(v=>!isIdiomRec(v)&&v.w!==ch&&baseOf(v.w).includes(ch)).slice(0,8).map(v=>v.w);
+  const hsk=(byChar.get(ch)||[]).filter(j=>baseOf(W[j][0])!==ch&&!mine.includes(baseOf(W[j][0]))).sort((a,b)=>W[a][2]-W[b][2]).slice(0,mine.length?4:6).map(j=>baseOf(W[j][0]));
+  el.innerHTML=`<div class="chead"><h2><span class="kai" lang="zh">今日一字</span>Character of the day</h2><button type="button" class="link" data-cotd="next">↻ Another</button></div>
+    <div class="cotd"><div class="box mzg" id="cotdBox" data-hwt="${esc(ch)}" title="Tap to watch the strokes again"></div>
+    <div><div><span class="py">${esc(x[1])}</span> ${sayBtn(ch)} ${lvChip(x[2])}</div><div style="margin:4px 0 6px">${esc(x[3])}</div>
+    ${mine.length?`<div class="small mute">Words you know with ${esc(ch)}:</div><div class="wl">${mine.map(w=>`<span class="chip zh" data-hwt>${esc(w)}</span>`).join('')}</div>`:''}
+    ${hsk.length?`<div class="small mute">${mine.length?'More':'HSK'} words with ${esc(ch)}:</div><div class="wl">${hsk.map(w=>`<span class="chip zh" data-hwt>${esc(w)}</span>`).join('')}</div>`:''}
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:6px"><button type="button" data-cotd="write">✍ Practise writing</button>${on?'<span class="seal kai" style="width:38px;height:38px;font-size:14px" title="Already learned">已学</span>':`<button type="button" class="pri" data-cotd="learn" data-i="${i}">Mark as learned</button>`}</div></div></div>`;
+  const box=$('#cotdBox');cotdWriter=null;const k0=cotdKey;const plain=()=>{box.innerHTML=`<div class="zh" style="font-size:110px;line-height:146px;text-align:center">${esc(ch)}</div>`};
+  loadStroke(ch).then(data=>{if(cotdKey!==k0||!document.contains(box))return;cotdWriter=HanziWriter.create(box,ch,{width:150,height:150,padding:10,showOutline:true,strokeColor:css('--ink'),outlineColor:css('--off'),strokeAnimationSpeed:1,delayBetweenStrokes:220,charDataLoader:(c,ok)=>ok(data)});setTimeout(()=>{try{const r=cotdWriter&&cotdWriter.animateCharacter();if(r&&r.catch)r.catch(()=>{})}catch(e){}},400)}).catch(plain)}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-cotd]');if(!b)return;const a=b.dataset.cotd;
+  if(a==='next'){cotdOff++;cotdKey='';renderCotd()}
+  else if(a==='write'){const i=cotdPick();if(i!=null)openWriter(baseOf(W[i][0]),{quiz:true})}
+  else if(a==='learn'){lastAdded=[];addHSK(+b.dataset.i);const added=lastAdded.slice();commit();toast('Added '+W[+b.dataset.i][0],added)}});
+
+// ---- stroke-order viewer (tap any Chinese word) ----
+let hwRun=0,hwWriters=[],hwSlow=false;
+function openWriter(text,opt={}){const chars=[...String(text)].filter(c=>/[\u3400-\u9fff]/.test(c)).slice(0,8);if(!chars.length)return;const word=chars.join('');
+  const ix=(byBase.get(word)||[])[0];const own=learned.get(keyX(word));const py=ix!=null?W[ix][1]:own?.py||'';const mn=ix!=null?W[ix][3]:own?.m||'';
+  const d=$('#hwDlg');const s=Math.max(90,Math.min(150,Math.floor((Math.min(620,innerWidth*.94)-60-(chars.length-1)*10)/chars.length)));
+  d.innerHTML=`<div style="display:flex;justify-content:space-between;gap:10px;align-items:start"><div><span class="zh" style="font-size:30px">${esc(word)}</span> ${sayBtn(word)} <span style="font-size:18px">${esc(py)}</span><div class="small mute">${esc(mn)}</div></div><button type="button" class="link" data-hw="close" aria-label="Close" style="font-size:22px">✕</button></div>
+    <div id="hwBoxes">${chars.map((c,k)=>`<div class="mzg" id="hwb${k}" style="width:${s}px;height:${s}px"></div>`).join('')}</div>
+    <div id="hwMsg" class="small mute" style="text-align:center;min-height:20px"></div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:8px"><button type="button" class="pri" data-hw="play">▶ Play strokes</button><button type="button" data-hw="slow" aria-pressed="${hwSlow}">${hwSlow?'🐢 Slow':'Normal speed'}</button><button type="button" data-hw="quiz">✍ Try writing it</button></div>`;
+  if(!d.open)d.showModal();
+  const run0=++hwRun;$('#hwMsg').textContent='Loading strokes…';
+  Promise.all(chars.map(c=>loadStroke(c))).then(datas=>{if(run0!==hwRun||!d.open)return;$('#hwMsg').textContent='';
+  hwWriters=chars.map((c,k)=>HanziWriter.create('hwb'+k,c,{width:s,height:s,padding:Math.round(s*.07),showOutline:true,showCharacter:!opt.quiz,strokeColor:css('--ink'),outlineColor:css('--off'),highlightColor:css('--acc'),drawingColor:css('--ink'),drawingWidth:Math.max(12,s/9),leniency:1.6,acceptBackwardsStrokes:true,showHintAfterMisses:3,strokeAnimationSpeed:hwSlow?.55:1.1,delayBetweenStrokes:hwSlow?500:200,
+    charDataLoader:(ch,ok)=>ok(datas[k])}));
+  if(opt.quiz)hwQuiz();else hwPlay()}).catch(()=>{if(run0===hwRun)$('#hwMsg').textContent='Couldn’t load the strokes (no internet?).'});
+  d.dataset.word=word}
+async function hwPlay(){const run=++hwRun;$('#hwMsg').textContent='';for(const w of hwWriters){try{w.cancelQuiz()}catch(e){}w.hideCharacter()}
+  for(const w of hwWriters){if(run!==hwRun)return;await new Promise(res=>{try{const r=w.animateCharacter({onComplete:res});if(r&&r.catch)r.catch(res)}catch(e){res()}})}}
+function hwQuiz(k=0,miss=0){const run=++hwRun;if(k===0){for(const w of hwWriters){try{w.cancelQuiz()}catch(e){}w.hideCharacter()}}
+  const w=hwWriters[k];if(!w){$('#hwMsg').innerHTML=miss?`Done — ${miss} slip${miss>1?'s':''}. <b>Keep practising!</b>`:'<b style="color:#2f8a57">Perfect! 很好！</b>';return}
+  $('#hwMsg').textContent=`Write character ${k+1} of ${hwWriters.length} — stroke by stroke`;
+  w.quiz({onComplete:s=>{if(run===hwRun)setTimeout(()=>{if(run===hwRun)hwQuiz(k+1,miss+s.totalMistakes)},350)}})}
+$('#hwDlg').addEventListener('click',e=>{const d=$('#hwDlg');if(e.target===d){d.close();return}const b=e.target.closest('[data-hw]');if(!b)return;const a=b.dataset.hw;
+  if(a==='close')d.close();else if(a==='play')hwPlay();else if(a==='quiz')hwQuiz();else if(a==='slow'){hwSlow=!hwSlow;openWriter(d.dataset.word)}});
+$('#hwDlg').addEventListener('close',()=>{hwRun++;hwWriters=[]});
+document.addEventListener('click',e=>{if(e.target.closest('[data-say],button:not([data-hwt]),input,select,textarea,a'))return;const t=e.target.closest('[data-hwt]');if(!t)return;
+  const text=t.dataset.hwt||t.textContent;if(t.id==='cotdBox'&&cotdWriter){try{cotdWriter.animateCharacter()}catch(err){}return}e.stopPropagation();openWriter(text)});
+
+// ---- milestone celebrations ----
+const MS=[10,25,50,100,200,300,500,750,1000,1500,2000,2500,3000,4000,5000,6000,7000,8000,9000,10000,11000];let msPrev=null;
+function checkMilestones(c){const tot=c.tot+c.x;let st;try{st=JSON.parse(localStorage.getItem('hsk-tracker-ms')||'null')}catch(e){st=null}
+  const lvDone=c.per.map((n,L)=>n>=SIZE[L]);
+  if(!st){st={top:MS.filter(m=>m<=tot).pop()||0,lv:lvDone};try{localStorage.setItem('hsk-tracker-ms',JSON.stringify(st))}catch(e){}msPrev=tot;return}
+  const jump=msPrev==null?Infinity:tot-msPrev;msPrev=tot;const reached=MS.filter(m=>m<=tot).pop()||0;let show=null;
+  const newLv=lvDone.map((d,L)=>d&&!st.lv[L]?L:-1).filter(L=>L>=0);
+  if(jump>0&&jump<=60){if(newLv.length)show={big:LV[newLv[0]]+' complete!',sub:`You know every ${LV[newLv[0]]} word. 太棒了！`,seal:'圆满'};else if(reached>st.top)show={big:reached.toLocaleString()+' words!',sub:`恭喜！gōngxǐ — congratulations!${MS.find(m=>m>reached)?` Next goal: ${MS.find(m=>m>reached).toLocaleString()}.`:''}`,seal:'恭喜'}}
+  if(reached!==st.top||newLv.length){st.top=Math.max(st.top,reached);st.lv=lvDone.map((d,L)=>d||st.lv[L]);try{localStorage.setItem('hsk-tracker-ms',JSON.stringify(st))}catch(e){}}
+  if(show)celebrate(show)}
+function celebrate({big,sub,seal}){$('#celebrate')?.remove();const o=document.createElement('div');o.id='celebrate';o.innerHTML=`<canvas></canvas><div class="cbox" role="dialog" aria-label="${esc(big)}"><span class="seal kai stamp" style="writing-mode:horizontal-tb">${esc(seal)}</span><div style="font-size:30px;font-weight:800">${esc(big)}</div><p class="mute" style="margin:8px 0 16px">${esc(sub)}</p><button type="button" class="pri">谢谢 · Thanks</button></div>`;
+  document.body.appendChild(o);const close=()=>{o.remove();cancelAnimationFrame(raf)};o.addEventListener('click',e=>{if(e.target===o||e.target.closest('button'))close()});
+  let raf=0;if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;const cv=o.querySelector('canvas');const dpr=devicePixelRatio||1;cv.width=innerWidth*dpr;cv.height=innerHeight*dpr;const g=cv.getContext('2d');g.scale(dpr,dpr);
+  const cols=['#e8423a','#f5c04a','#ff8a3d','#ffe7a8','#d9302c'];const P=[];const L=[];const W2=innerWidth,H2=innerHeight;
+  const burst=(x,y)=>{const n=70;for(let k=0;k<n;k++){const a=Math.PI*2*k/n+Math.random()*.1,v=2+Math.random()*4.5;P.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,l:60+Math.random()*30,c:cols[k%cols.length]})}};
+  for(let k=0;k<6;k++)L.push({x:W2*(.1+.8*Math.random()),y:H2+40+Math.random()*200,v:.8+Math.random()*.8,s:.7+Math.random()*.5,ph:Math.random()*6});
+  const times=[0,22,45,70,95];let f=0;
+  const step=()=>{f++;g.clearRect(0,0,W2,H2);if(times.includes(f))burst(W2*(.2+.6*Math.random()),H2*(.15+.3*Math.random()));
+    for(const l of L){l.y-=l.v;const x=l.x+Math.sin(f/30+l.ph)*8;g.save();g.translate(x,l.y);g.scale(l.s,l.s);g.shadowColor='#ff9a3d';g.shadowBlur=22;g.fillStyle='#d9302c';g.beginPath();g.ellipse(0,0,16,19,0,0,7);g.fill();g.shadowBlur=0;g.fillStyle='#f5c04a';g.fillRect(-8,-22,16,4);g.fillRect(-8,18,16,4);g.restore()}
+    for(let k=P.length-1;k>=0;k--){const q=P[k];q.x+=q.vx;q.y+=q.vy;q.vy+=.06;q.vx*=.985;q.vy*=.985;q.l--;if(q.l<=0){P.splice(k,1);continue}g.globalAlpha=Math.min(1,q.l/30);g.fillStyle=q.c;g.beginPath();g.arc(q.x,q.y,2.2,0,7);g.fill()}
+    g.globalAlpha=1;if(f<260)raf=requestAnimationFrame(step);else g.clearRect(0,0,W2,H2)};raf=requestAnimationFrame(step)}
+
+// ---- theme: auto / light / dark ----
+const THEMES=['auto','light','dark'];let theme='auto';try{theme=localStorage.getItem('hsk-tracker-theme')||'auto'}catch(e){}
+function applyTheme(){const r=document.documentElement;if(theme==='auto')r.removeAttribute('data-theme');else r.setAttribute('data-theme',theme);
+  $('#thBtn').textContent='Theme: '+(theme==='auto'?'Auto':theme==='light'?'Light':'Dark');
+  document.querySelectorAll('meta[name=theme-color]').forEach(m=>{const dark=theme==='dark'||(theme==='auto'&&m.media.includes('dark'));m.content=theme==='auto'?(m.media.includes('dark')?'#1b0e0b':'#f4ecdd'):(dark?'#1b0e0b':'#f4ecdd')});cotdKey=''}
+$('#thBtn').addEventListener('click',()=>{theme=THEMES[(THEMES.indexOf(theme)+1)%3];try{localStorage.setItem('hsk-tracker-theme',theme)}catch(e){}applyTheme()});applyTheme();
 
 // ---------- ChatGPT ----------
 async function aiAsk(prompt){return aiChat([{role:'user',content:prompt}])}
@@ -12099,7 +12282,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')$('#lsDlg').style.di
 const IDI=new Set();let IDILIT={};let iShown=40;let iFilter={q:'',st:'',lv:''};
 function isIdiomKey(k){if(k.startsWith('h'))return IDI.has(+k.slice(1));const v=learned.get(k);return !!(v&&v.idm)}
 const cleanM=m=>String(m||'').replace(/\s*\(idiom\)/g,'').replace(/^lit\.[^;]*;\s*/,'');
-function idiomCard(k,w,py,m,L,lit,zh){const ie=iex.get(k)||{};if(ie.m)m=ie.m;const on=learned.has(k);return `<div class="icard ${on?'on':''}" data-card="${esc(k)}" style="--c:var(--${L>=0?'l'+L:'lx'})"><div><div class="iz">${hlw(w,zh)}${sayBtn(w)}</div><div><b>${esc(py)}</b> ${lvChip(L)}${on&&k.startsWith('h')?' <span class="small" style="color:#2f8a57;font-weight:700">✓ learned</span>':''}</div><div style="margin-top:4px">${esc(cleanM(m))||'<span class="mute">No meaning yet</span>'}</div>${ie.literal||ie.story||ie.usage||(ie.sentences||[]).length?iexHTML(ie,w,L):''}${lit&&!ie.literal?`<div class="small mute" style="margin-top:2px">Literally: ${esc(lit)}</div>`:''}${noteFor('w:'+k)?`<div class="small" style="margin-top:6px;color:var(--acc)">✎ ${esc(noteFor('w:'+k).text)}</div>`:''}<div class="gx"></div></div>
+function idiomCard(k,w,py,m,L,lit,zh){const ie=iex.get(k)||{};if(ie.m)m=ie.m;const on=learned.has(k);return `<div class="icard ${on?'on':''}" data-card="${esc(k)}" style="--c:var(--${L>=0?'l'+L:'lx'})"><div><div class="iz"><span data-hwt="${esc(w)}">${hlw(w,zh)}</span>${sayBtn(w)}</div><div><b>${esc(py)}</b> ${lvChip(L)}${on&&k.startsWith('h')?' <span class="small" style="color:#2f8a57;font-weight:700">✓ learned</span>':''}</div><div style="margin-top:4px">${esc(cleanM(m))||'<span class="mute">No meaning yet</span>'}</div>${ie.literal||ie.story||ie.usage||(ie.sentences||[]).length?iexHTML(ie,w,L):''}${lit&&!ie.literal?`<div class="small mute" style="margin-top:2px">Literally: ${esc(lit)}</div>`:''}${noteFor('w:'+k)?`<div class="small" style="margin-top:6px;color:var(--acc)">✎ ${esc(noteFor('w:'+k).text)}</div>`:''}<div class="gx"></div></div>
     <div class="ga">${k.startsWith('h')?`<button type="button" class="${on?'':'pri'}" data-it="${esc(k)}">${on?'Learned ✓ (undo)':'Mark learned'}</button>`:''}<button type="button" data-iedit="${esc(k)}">Edit</button><button type="button" data-iai="${esc(k)}">${copyMode()?'Explain (copy for ChatGPT)':aiOn()?(ie.story||(ie.sentences||[]).length?'Ask AI for more':'Story + examples'):'Explain with AI'}</button>${on?`<button type="button" data-tolist="${esc(k)}">List</button>`:''}${k.startsWith('x')?`<button type="button" data-idel="${esc(k)}">Delete</button>`:''}</div></div>`}
 function renderIdioms(){const box=$('#iBox');
   if(!$('#iList')){
@@ -12407,7 +12590,7 @@ function promptHTML(q){const x=q.x;
   if(q.type==='zm'||q.type==='zp'||q.type==='self')return `<div class="zh">${esc(x.w)}</div><div class="hint">${q.type==='zp'?'Choose the right pinyin and tones':q.type==='zm'?'What does it mean?':'Do you know the meaning and pinyin?'}</div>`;
   if(q.type==='mz')return `<div class="en">${esc(x.m)}</div><div class="hint">Which word means this?</div>`;
   return `<div class="en" style="font-size:30px">${esc(x.py)}</div><div class="hint">Which word is this?</div>`}
-function fbHTML(x,ok){const s=qs.get(x.k);return `<div class="qfb"><div><span class="zh">${esc(x.w)}</span>${sayBtn(x.w)} <b>${esc(x.py)}</b> ${lvChip(x.L<7?x.L:-1)}</div><div style="margin-top:4px">${esc(x.m||'')}</div>${noteFor('w:'+x.k)?`<div class="small" style="margin-top:6px;color:var(--acc)">✎ ${esc(noteFor('w:'+x.k).text)}</div>`:''}<div class="small mute" style="margin-top:6px">${ok?'Correct':'Not this time'}${s?` · before this test: ${s.c} right, ${s.w} wrong`:''}</div></div>`}
+function fbHTML(x,ok){const s=qs.get(x.k);return `<div class="qfb"><div><span class="zh" data-hwt>${esc(x.w)}</span>${sayBtn(x.w)} <b>${esc(x.py)}</b> ${lvChip(x.L<7?x.L:-1)}</div><div style="margin-top:4px">${esc(x.m||'')}</div>${noteFor('w:'+x.k)?`<div class="small" style="margin-top:6px;color:var(--acc)">✎ ${esc(noteFor('w:'+x.k).text)}</div>`:''}<div class="small mute" style="margin-top:6px">${ok?'Correct':'Not this time'}${s?` · before this test: ${s.c} right, ${s.w} wrong`:''}</div></div>`}
 function renderQ(){WR=null;BD=null;const st=tState;const q=st.qs[st.i];const n=st.qs.length;st.answered=false;
   const head=`<div class="qhead"><span class="mute">Question <b style="color:var(--ink)">${st.i+1}</b> of ${n}</span><span><b>${st.c}</b> right · <button type="button" class="link" data-tquit="1">End test</button></span></div><div class="qprog"><i style="width:${st.i/n*100}%"></i></div>`;
   let body='';
@@ -12466,7 +12649,7 @@ function finishTest(early){const st=tState;const res=st.results||[];if(!res.leng
     <div class="qbtns" style="justify-content:flex-start">${wrong.length?`<button type="button" class="pri" data-again="1">Test the ${wrong.length} missed word${wrong.length>1?'s':''} again</button>`:''}<button type="button" data-newt="1">New test</button></div>
     ${wrong.length?`<h3 style="margin:18px 0 8px">Missed words</h3><table class="stack"><thead><tr><th>Word</th><th>Pinyin</th><th>Meaning</th><th></th></tr></thead><tbody>${wrong.map(x=>`<tr><td class="zh">${esc(x.w)}</td><td>${esc(x.py)}</td><td>${esc(x.m||'')}</td><td><button type="button" class="link" data-ex="${esc(x.k)}">Examples</button></td></tr>`).join('')}</tbody></table>`:''}</div>`}
 document.addEventListener('keydown',e=>{if(!tState||tState.done||$('#viewT').hidden)return;if(['INPUT','TEXTAREA','SELECT'].includes(document.activeElement?.tagName))return;if($('#exDlg').style.display==='block')return;
-  const st=tState;if(BD&&!BD.done){if(e.key==='Enter'){e.preventDefault();bdCheck();return}if((e.ctrlKey||e.metaKey)&&e.key==='z'){e.preventDefault();bdUndo();return}}if((e.key==='r'||e.key==='R')&&['lz','lm','wr'].includes(st.qs[st.i]?.type)){e.preventDefault();speak(st.qs[st.i].x.w);return}
+  if($('#hwDlg').open)return;const st=tState;if(BD&&!BD.done){if(e.key==='Enter'){e.preventDefault();bdCheck();return}if((e.ctrlKey||e.metaKey)&&e.key==='z'){e.preventDefault();bdUndo();return}}if((e.key==='r'||e.key==='R')&&['lz','lm','wr'].includes(st.qs[st.i]?.type)){e.preventDefault();speak(st.qs[st.i].x.w);return}
   if(!st.answered){if(/^[1-4]$/.test(e.key)){const b=document.querySelector(`[data-opt="${+e.key-1}"]`)||document.querySelector(`[data-self="${e.key==='1'?1:e.key==='2'?0:'x'}"]`);if(b){e.preventDefault();b.click()}}
     else if(e.key===' '){const b=$('[data-show]');if(b){e.preventDefault();b.click()}}}
   else if(e.key==='Enter'){const b=$('[data-next]');if(b&&document.activeElement!==b){e.preventDefault();b.click()}}});
