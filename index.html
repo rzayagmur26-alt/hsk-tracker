@@ -11518,7 +11518,7 @@ var HanziWriter=function(){"use strict";var t,e,r;const i="undefined"==typeof wi
 </script>
 <script>
 {
-const APP_BUILD='21';
+const APP_BUILD='22';
 const LV=['HSK 1','HSK 2','HSK 3','HSK 4','HSK 5','HSK 6','HSK 7–9'];
 const SIZE=[300,200,500,1000,1600,1800,5600];
 const LVC=[['藤黄','gamboge yellow'],['石青','azurite blue'],['橘红','tangerine'],['朱砂','cinnabar red'],['靛青','indigo'],['绛紫','plum purple'],['翡翠','jade green']];const NUMZ=['一','二','三','四','五','六','高'];
@@ -11865,26 +11865,35 @@ document.addEventListener('click',e=>{const nv=e.target.closest('[data-calnav]')
   const c=e.target.closest('[data-cal]');if(c){calSel=calSel===c.dataset.cal?null:c.dataset.cal;renderCal()}});
 
 // ---- character of the day ----
-let cotdOff=0,cotdKey='',cotdWriter=null;
-function cotdPick(){const per=counts().per;let maxL=0;per.forEach((n,L)=>{if(n)maxL=L});maxL=Math.min(6,maxL+1);
-  const c=[];for(let L=0;L<=maxL;L++)for(const i of levelIdx[L]){const b=baseOf(W[i][0]);if([...b].length===1&&/[\u3400-\u9fff]/.test(b))c.push(i)}
-  if(!c.length)return null;const t=today();let h=0;for(const ch of t)h=(h*31+ch.charCodeAt(0))>>>0;return c[(h+cotdOff*7919)%c.length]}
-function renderCotd(){const el=$('#cotdCard');if(!el)return;const i=cotdPick();if(i==null){el.innerHTML='';return}const x=W[i];const ch=baseOf(x[0]);const on=learned.has(keyH(i));
-  const key=today()+'|'+cotdOff+'|'+on+'|'+learned.size+'|'+css('--ink');if(key===cotdKey)return;cotdKey=key;
-  const mine=[...learned.values()].filter(v=>!isIdiomRec(v)&&v.w!==ch&&baseOf(v.w).includes(ch)).slice(0,8).map(v=>v.w);
-  const hsk=(byChar.get(ch)||[]).filter(j=>baseOf(W[j][0])!==ch&&!mine.includes(baseOf(W[j][0]))).sort((a,b)=>W[a][2]-W[b][2]).slice(0,mine.length?4:6).map(j=>baseOf(W[j][0]));
-  el.innerHTML=`<div class="chead"><h2><span class="kai" lang="zh">今日一字</span>Character of the day</h2><button type="button" class="link" data-cotd="next">↻ Another</button></div>
-    <div class="cotd"><div class="box mzg" id="cotdBox" data-hwt="${esc(ch)}" title="Tap to watch the strokes again"></div>
-    <div><div><span class="py">${esc(x[1])}</span> ${sayBtn(ch)} ${lvChip(x[2])}</div><div style="margin:4px 0 6px">${esc(x[3])}</div>
-    ${mine.length?`<div class="small mute">Words you know with ${esc(ch)}:</div><div class="wl">${mine.map(w=>`<span class="chip zh" data-hwt>${esc(w)}</span>`).join('')}</div>`:''}
-    ${hsk.length?`<div class="small mute">${mine.length?'More':'HSK'} words with ${esc(ch)}:</div><div class="wl">${hsk.map(w=>`<span class="chip zh" data-hwt>${esc(w)}</span>`).join('')}</div>`:''}
-    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:6px"><button type="button" data-cotd="write">✍ Practise writing</button>${on?'<span class="seal kai" style="width:38px;height:38px;font-size:14px" title="Already learned">已学</span>':`<button type="button" class="pri" data-cotd="learn" data-i="${i}">Mark as learned</button>`}</div></div></div>`;
-  const box=$('#cotdBox');cotdWriter=null;const k0=cotdKey;const plain=()=>{box.innerHTML=`<div class="zh" style="font-size:110px;line-height:146px;text-align:center">${esc(ch)}</div>`};
-  loadStroke(ch).then(data=>{if(cotdKey!==k0||!document.contains(box))return;cotdWriter=HanziWriter.create(box,ch,{width:150,height:150,padding:10,showOutline:true,strokeColor:css('--ink'),outlineColor:css('--off'),strokeAnimationSpeed:1,delayBetweenStrokes:220,charDataLoader:(c,ok)=>ok(data)});setTimeout(()=>{try{const r=cotdWriter&&cotdWriter.animateCharacter();if(r&&r.catch)r.catch(()=>{})}catch(e){}},400)}).catch(plain)}
+let cotdOff=0,cotdKey='',cotdWriter=null,cotdRun=0;
+// word of the day: one of YOUR learned words, preferring ones learned 3+ days ago (review)
+function cotdPick(){const t=today();const all=[...learned.entries()].filter(([k,v])=>!isIdiomRec(v)&&/[\u3400-\u9fff]/.test(v.w)&&[...baseOf(v.w)].filter(c=>/[\u3400-\u9fff]/.test(c)).length<=4);
+  if(!all.length)return null;const ago=v=>v.d&&/^\d{4}-/.test(v.d)?(parseD(t)-parseD(v.d))/864e5:99;
+  let pool=all.filter(([k,v])=>ago(v)>=3);if(pool.length<5)pool=all.filter(([k,v])=>ago(v)>=1);if(pool.length<3)pool=all;
+  pool.sort((x,y)=>x[0]<y[0]?-1:1);let h=0;for(const ch of t)h=(h*31+ch.charCodeAt(0))>>>0;return pool[(h+cotdOff*7919)%pool.length]}
+function renderCotd(){const el=$('#cotdCard');if(!el)return;const pk=cotdPick();
+  if(!pk){if(cotdKey!=='none'){cotdKey='none';el.innerHTML=`<div class="chead"><h2><span class="kai" lang="zh">今日一词</span>Word of the day</h2></div><p class="mute">Add some words you’ve learned, and each day one of them will come back here for review.</p>`}return}
+  const [k,v]=pk;const word=baseOf(v.w);const x=v.i>=0?W[v.i]:null;const py=x?x[1]:v.py||'';const mn=x?x[3]:v.m||'';
+  const key=today()+'|'+cotdOff+'|'+k+'|'+css('--ink');if(key===cotdKey)return;cotdKey=key;
+  const chars=[...word].filter(c=>/[\u3400-\u9fff]/.test(c));const n=chars.length;const s=n===1?150:n===2?112:n===3?84:68;
+  const t=today();const ago=v.d&&/^\d{4}-/.test(v.d)?Math.round((parseD(t)-parseD(v.d))/864e5):null;
+  const when=ago==null?'Known before tracking':ago===0?'Learned today':`Learned ${parseD(v.d).toLocaleDateString(undefined,{month:'short',day:'numeric'})} · ${ago} day${ago>1?'s':''} ago`;
+  const rel=[...learned.values()].filter(o=>!isIdiomRec(o)&&o.w!==v.w&&chars.some(c=>baseOf(o.w).includes(c))).slice(0,8).map(o=>baseOf(o.w));
+  el.innerHTML=`<div class="chead"><h2><span class="kai" lang="zh">今日一词</span>Word of the day</h2><button type="button" class="link" data-cotd="next">↻ Another</button></div>
+    <div class="cotd"><div style="display:flex;gap:6px" id="cotdBox" data-hwt="${esc(word)}" title="Tap to watch the strokes again">${chars.map((c,i)=>`<div class="mzg" id="cotdB${i}" style="width:${s}px;height:${s}px"></div>`).join('')}</div>
+    <div><div><span class="py">${esc(py||word)}</span> ${sayBtn(word)} ${lvChip(x?x[2]:-1)}</div><div style="margin:4px 0 2px">${esc(mn)}</div><div class="small mute" style="margin-bottom:6px">${esc(when)}</div>
+    ${rel.length?`<div class="small mute">Your words that share a character:</div><div class="wl">${rel.map(w=>`<span class="chip zh" data-hwt>${esc(w)}</span>`).join('')}</div>`:''}
+    <div class="small mute" style="margin:4px 0 6px">Do you still remember it? Say it aloud, use it in a sentence, then write it.</div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" data-cotd="write">✍ Practise writing</button><button type="button" data-cotd="edit" data-k="${esc(k)}">Notes &amp; details</button></div></div></div>`;
+  if(n>2)$('#cotdCard .cotd').style.gridTemplateColumns='minmax(0,1fr)';
+  const run=++cotdRun;Promise.all(chars.map(c=>loadStroke(c))).then(ds=>{if(run!==cotdRun)return;
+    const ws=chars.map((c,i)=>HanziWriter.create('cotdB'+i,c,{width:s,height:s,padding:Math.round(s*.07),showOutline:true,showCharacter:false,strokeColor:css('--ink'),outlineColor:css('--off'),strokeAnimationSpeed:1.1,delayBetweenStrokes:200,charDataLoader:(ch,ok)=>ok(ds[i])}));
+    const play=async()=>{const r=++cotdRun;for(const w of ws)w.hideCharacter();for(const w of ws){if(r!==cotdRun)return;await new Promise(res=>{try{const q=w.animateCharacter({onComplete:res});if(q&&q.catch)q.catch(res)}catch(e){res()}})}cotdRun=r};
+    cotdWriter={animateCharacter:play};setTimeout(play,400)}).catch(()=>{if(run!==cotdRun)return;$('#cotdBox').innerHTML=`<div class="zh" style="font-size:${Math.round(s*.75)}px">${esc(word)}</div>`})}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-cotd]');if(!b)return;const a=b.dataset.cotd;
   if(a==='next'){cotdOff++;cotdKey='';renderCotd()}
-  else if(a==='write'){const i=cotdPick();if(i!=null)openWriter(baseOf(W[i][0]),{quiz:true})}
-  else if(a==='learn'){lastAdded=[];addHSK(+b.dataset.i);const added=lastAdded.slice();commit();toast('Added '+W[+b.dataset.i][0],added)}});
+  else if(a==='write'){const pk=cotdPick();if(pk)openWriter(baseOf(pk[1].w),{quiz:true})}
+  else if(a==='edit'){if(typeof openEdit==='function')openEdit(b.dataset.k)}});
 
 // ---- stroke-order viewer (tap any Chinese word) ----
 let hwRun=0,hwWriters=[],hwSlow=false;
