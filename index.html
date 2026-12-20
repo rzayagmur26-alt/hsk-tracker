@@ -238,10 +238,18 @@ claude-header{flex:1 1 100%}
   <div class="card pc" id="cotdCard"></div>
 </section>
 <dialog id="hwDlg" aria-label="Stroke order"></dialog>
-<div id="chTip" role="tooltip" hidden></div>
+<div id="chTip" role="tooltip" hidden></div><div id="chHi" aria-hidden="true" hidden></div>
 <style>
 #chTip{position:fixed;z-index:95;left:0;top:0;max-width:320px;min-width:180px;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:10px 12px 8px;box-shadow:0 14px 34px -10px rgba(0,0,0,.45);font-size:14px;line-height:1.45}
 #chTip[hidden]{display:none}
+#chHi{position:fixed;z-index:94;pointer-events:none;display:grid;place-items:center;border-radius:8px;background:color-mix(in srgb,var(--acc) 16%,var(--card));box-shadow:0 0 0 2px color-mix(in srgb,var(--acc) 55%,transparent),0 6px 18px -6px rgba(0,0,0,.45);line-height:1;transform:scale(1.4);transform-origin:50% 60%}
+#chHi[hidden]{display:none}
+#chHi.pop{animation:chpop .5s cubic-bezier(.3,1.6,.5,1)}
+@keyframes chpop{0%{transform:scale(1) rotate(0)}35%{transform:scale(1.55) rotate(-7deg)}60%{transform:scale(1.35) rotate(5deg)}80%{transform:scale(1.42) rotate(-2deg)}100%{transform:scale(1.4) rotate(0)}}
+.chline{flex-basis:100%;font-size:13px;color:var(--mute);margin-top:3px;line-height:1.6}
+.chline:empty{display:none}
+.chline .zh{font-size:15px;color:var(--ink)}.chline b{color:var(--acc);font-weight:600;margin:0 3px}
+.chline .src{font-size:10.5px;opacity:.7;margin-left:6px;white-space:nowrap}
 #chTip .ct-h{display:flex;gap:12px;align-items:flex-start}
 #chTip .ct-c{font-size:44px;line-height:1;font-family:"Noto Serif SC","Songti SC","STKaiti","KaiTi",serif}
 #chTip .ct-r{margin:0 0 3px}#chTip .ct-r b{color:var(--acc);margin-right:6px}
@@ -11616,7 +11624,7 @@ var HanziWriter=function(){"use strict";var t,e,r;const i="undefined"==typeof wi
 </script>
 <script>
 {
-const APP_BUILD='29';
+const APP_BUILD='30';
 const LV=['HSK 1','HSK 2','HSK 3','HSK 4','HSK 5','HSK 6','HSK 7–9'];
 const SIZE=[300,200,500,1000,1600,1800,5600];
 const LVC=[['藤黄','gamboge yellow'],['石青','azurite blue'],['橘红','tangerine'],['朱砂','cinnabar red'],['靛青','indigo'],['绛紫','plum purple'],['翡翠','jade green']];const NUMZ=['一','二','三','四','五','六','高'];
@@ -11763,7 +11771,7 @@ function showResults(res){
   $('#results').innerHTML=res.map((r,n)=>{
     if(r.type==='hsk'){const x=W[r.i];
       const sug=[...r.others.map(j=>sugChip(j)),...r.rel.map(j=>sugChip(j))];
-      return `<div class="item${r.already?'':' thud'}">${r.already?'':'<span class="seal kai stamp" aria-label="learned">已学</span>'}<span class="w" data-hwt>${esc(x[0])}</span>${sayBtn(x[0])}<span>${esc(x[1])}</span>${lvChip(x[2])}<span class="m">${esc(x[3])}${r.already?' · already in your list':''}</span><button type="button" class="chip" data-ex="${esc(keyH(r.i))}">Example sentences</button>${lists.length?`<button type="button" class="chip" data-tolist="${esc(keyH(r.i))}">+ List</button>`:''}${sug.length?`<div class="sug"><span class="mute">Related HSK words:</span>${sug.join('')}</div>`:''}</div>`}
+      return `<div class="item${r.already?'':' thud'}">${r.already?'':'<span class="seal kai stamp" aria-label="learned">已学</span>'}<span class="w" data-hwt>${esc(x[0])}</span>${sayBtn(x[0])}<span>${esc(x[1])}</span>${lvChip(x[2])}<span class="m">${esc(x[3])}${r.already?' · already in your list':''}</span><button type="button" class="chip" data-ex="${esc(keyH(r.i))}">Example sentences</button>${lists.length?`<button type="button" class="chip" data-tolist="${esc(keyH(r.i))}">+ List</button>`:''}${chl(x[0])}${sug.length?`<div class="sug"><span class="mute">Related HSK words:</span>${sug.join('')}</div>`:''}</div>`}
     const v=learned.get(keyX(r.w));
     return `<div class="item${r.already?'':' thud'}" data-x="${esc(r.w)}">${r.already?'':'<span class="seal kai stamp" aria-label="learned">已学</span>'}<span class="w" data-hwt>${esc(r.w)}</span>${v?.py?`<span>${esc(v.py)}</span>`:''}${lvChip(-1)}<span class="m">${v?.m?esc(v.m):'Saved as your own word (it’s not on the HSK list).'}${r.already?' · already in your list':''}</span>
       <div class="sug"><button type="button" class="chip pri" data-edit="${esc(keyX(r.w))}" style="background:var(--acc);color:#fff;border-color:var(--acc)">✎ ${v?.m?'Edit pinyin &amp; meaning':'Add pinyin &amp; meaning'}</button>${r.sug.length?`<span class="mute">Did you mean:</span>${r.sug.map(s=>sugChip(s.i)).join('')}`:''}${aiOn()?`<button type="button" class="chip" data-ask="${esc(r.w)}">${copyMode()?'Ask AI (copy & paste)':'Ask AI what this matches'}</button>`:`<button type="button" class="chip" data-setup="1">Set up AI to check this word</button>`}</div><div class="sug ai"></div></div>`;
@@ -11905,7 +11913,7 @@ function renderList(){
   rows=rows.filter(([k,v])=>{const L=v.i>=0?W[v.i][2]:-1;if(f!==''&&+f!==L)return false;if(!q)return true;const x=v.i>=0?W[v.i]:null;return (v.w+' '+(x?x[1]+' '+x[3]:(v.py||'')+' '+(v.m||''))).toLowerCase().includes(q)});
   $('#listCount').textContent=`(${learned.size.toLocaleString()})`;
   lastRows=rows;
-  $('#tb').innerHTML=rows.slice(0,shown).map(([k,v])=>{const x=v.i>=0?W[v.i]:null;return `<tr><td><input type="checkbox" data-sel="${esc(k)}" ${sel.has(k)?'checked':''} aria-label="Select ${esc(v.w)}" style="width:20px;height:20px;min-height:0"></td><td class="zh"><span data-hwt>${esc(v.w)}</span>${sayBtn(v.w)}</td><td>${esc(x?x[1]:v.py||'')}</td><td>${lvChip(x?x[2]:-1)}</td><td>${x?esc(x[3]):v.m?esc(v.m):`<button type="button" class="link" data-edit="${esc(k)}" style="padding:0">+ Add pinyin &amp; meaning</button>`}${noteFor('w:'+k)?`<div class="small" style="margin-top:4px;color:var(--acc)">✎ ${esc(noteFor('w:'+k).text.slice(0,140))}</div>`:''}</td><td class="d">${v.d?esc(parseD(v.d).toLocaleDateString(undefined,{month:'short',day:'numeric',year:'numeric'})):'before tracking'}</td><td style="white-space:nowrap"><button class="link" data-edit="${esc(k)}">Edit</button><button class="link" data-tolist="${esc(k)}">List</button><button class="link" data-ex="${esc(k)}">Examples</button><button class="link" data-del="${esc(k)}" aria-label="Delete ${esc(v.w)}" style="color:#c8402a">Delete</button></td></tr>`}).join('')||`<tr><td colspan="7" class="mute">${learned.size?'No words match.':'No words yet — add your first ones above.'}</td></tr>`;
+  $('#tb').innerHTML=rows.slice(0,shown).map(([k,v])=>{const x=v.i>=0?W[v.i]:null;return `<tr><td><input type="checkbox" data-sel="${esc(k)}" ${sel.has(k)?'checked':''} aria-label="Select ${esc(v.w)}" style="width:20px;height:20px;min-height:0"></td><td class="zh"><span data-hwt>${esc(v.w)}</span>${sayBtn(v.w)}</td><td>${esc(x?x[1]:v.py||'')}</td><td>${lvChip(x?x[2]:-1)}</td><td>${x?esc(x[3]):v.m?esc(v.m):`<button type="button" class="link" data-edit="${esc(k)}" style="padding:0">+ Add pinyin &amp; meaning</button>`}${chl(v.w)}${noteFor('w:'+k)?`<div class="small" style="margin-top:4px;color:var(--acc)">✎ ${esc(noteFor('w:'+k).text.slice(0,140))}</div>`:''}</td><td class="d">${v.d?esc(parseD(v.d).toLocaleDateString(undefined,{month:'short',day:'numeric',year:'numeric'})):'before tracking'}</td><td style="white-space:nowrap"><button class="link" data-edit="${esc(k)}">Edit</button><button class="link" data-tolist="${esc(k)}">List</button><button class="link" data-ex="${esc(k)}">Examples</button><button class="link" data-del="${esc(k)}" aria-label="Delete ${esc(v.w)}" style="color:#c8402a">Delete</button></td></tr>`}).join('')||`<tr><td colspan="7" class="mute">${learned.size?'No words match.':'No words yet — add your first ones above.'}</td></tr>`;
   $('#more').innerHTML=rows.length>shown?`<button type="button" id="moreBtn">Show more (${(rows.length-shown).toLocaleString()} left)</button>`:'';
   const mb=$('#moreBtn');if(mb)mb.onclick=()=>{shown+=200;renderList()};selUI();
 }
@@ -12265,6 +12273,12 @@ $('#thBtn').addEventListener('click',()=>{theme=THEMES[(THEMES.indexOf(theme)+1)
 let CHD=null,chdP=null;
 function loadChars(){if(CHD)return Promise.resolve(CHD);if(!chdP)chdP=fetch('chars.json').then(r=>{if(!r.ok)throw new Error('HTTP '+r.status);return r.json()}).then(d=>(CHD=d)).catch(e=>{chdP=null;throw e});return chdP}
 const CH_SRC='Source: CC-CEDICT';
+const chl=w=>{const cs=[...String(w||'')].filter(c=>/[\u3400-\u9fff]/.test(c));return cs.length>1?`<div class="chline" data-chw="${esc(cs.join(''))}"></div>`:''};
+function fillChlines(){const els=document.querySelectorAll('.chline:not([data-done])');if(!els.length)return;
+  loadChars().then(()=>{for(const el of document.querySelectorAll('.chline:not([data-done])')){el.dataset.done='1';const cs=[...new Set([...el.dataset.chw])];
+    el.innerHTML=cs.map(c=>{const r=CHD[c];if(!r||!r.length)return `<span class="zh">${esc(c)}</span> —`;const [py,m]=r[0];let s=m.split(';').slice(0,2).join(';');if(s.length>34)s=s.slice(0,32).replace(/[ ,;]+[^ ,;]*$/,'')+'…';return `<span class="zh">${esc(c)}</span><b>${esc(py)}</b>${esc(s)}`}).join(' · ')+'<span class="src">CC-CEDICT</span>';
+    el.title='Meaning of each character — source: CC-CEDICT'}}).catch(()=>{})}
+{let q=false;new MutationObserver(()=>{if(q)return;q=true;requestAnimationFrame(()=>{q=false;fillChlines()})}).observe(document.body,{childList:true,subtree:true})}
 const hanziiURL=ch=>'https://hanzii.net/search/word/'+encodeURIComponent(ch)+'?hl=en';
 function charRows(ch){const r=CHD&&CHD[ch];return r&&r.length?r.map(([py,m])=>`<div class="ct-r"><b>${esc(py)}</b>${esc(m)}</div>`).join(''):'<div class="ct-r" style="color:var(--mute)">No entry for this character in CC-CEDICT.</div>'}
 function charListHTML(word){const cs=[...new Set([...String(word)].filter(c=>/[\u3400-\u9fff]/.test(c)))];if(cs.length<1)return '';
@@ -12280,6 +12294,10 @@ function fillCharList(el,word){if(!el)return;loadChars().then(()=>{el.innerHTML=
       const rg=document.createRange();rg.setStart(node,o);rg.setEnd(node,o+1);const rc=rg.getBoundingClientRect();
       if(x>=rc.left-1&&x<=rc.right+1&&y>=rc.top-1&&y<=rc.bottom+1)return {ch:c,rect:rc,node}}return null}
   function place(rc){tip.style.left='0px';tip.style.top='0px';const w=tip.offsetWidth,h=tip.offsetHeight;let l=rc.left+rc.width/2-w/2;l=Math.max(8,Math.min(innerWidth-w-8,l));let t=rc.top-h-10;if(t<8)t=rc.bottom+10;tip.style.left=l+'px';tip.style.top=t+'px'}
+  const hi=$('#chHi');let hiKey='';
+  function mark(hit){const k=hit.ch+'|'+Math.round(hit.rect.left)+'|'+Math.round(hit.rect.top);if(k===hiKey&&!hi.hidden)return;hiKey=k;const cs=getComputedStyle(hit.node.parentElement);const r=hit.rect;
+    hi.textContent=hit.ch;hi.style.cssText=`left:${r.left-2}px;top:${r.top-1}px;width:${r.width+4}px;height:${r.height+2}px;font-family:${cs.fontFamily};font-size:${cs.fontSize};font-weight:${cs.fontWeight};color:${cs.color}`;
+    hi.hidden=false;hi.classList.remove('pop');void hi.offsetWidth;hi.classList.add('pop')}
   function show(hit){cur=hit.ch;lastRect=hit.rect;const ch=hit.ch;
     const render=()=>{if(cur!==ch)return;const ix=(byBase.get(ch)||[])[0];const lv=ix!=null?W[ix][2]:null;const known=[...learned.values()].some(v=>baseOf(v.w)===ch);
       tip.innerHTML=`<div class="ct-h"><span class="ct-c">${esc(ch)}</span><div style="flex:1">${charRows(ch)}</div></div>
@@ -12288,14 +12306,14 @@ function fillCharList(el,word){if(!el)return;loadChars().then(()=>{el.innerHTML=
       tip.hidden=false;place(lastRect)};
     if(CHD)render();else{tip.innerHTML=`<div class="ct-h"><span class="ct-c">${esc(ch)}</span><div class="mute">Loading meaning…</div></div>`;tip.hidden=false;place(lastRect);
       loadChars().then(render).catch(()=>{if(cur!==ch)return;tip.innerHTML=`<div class="ct-h"><span class="ct-c">${esc(ch)}</span><div class="mute">Couldn’t load the character dictionary (chars.json). Check your internet.</div></div><div class="ct-src"><span>${CH_SRC}</span><a href="${hanziiURL(ch)}" target="_blank" rel="noopener">More on Hanzii ↗</a></div>`;place(lastRect)})}}
-  function hide(){clearTimeout(showT);tip.hidden=true;cur=''}
-  function later(){clearTimeout(hideT);hideT=setTimeout(hide,260)}
+  function hide(){clearTimeout(showT);tip.hidden=true;cur='';hi.hidden=true;hiKey=''}
+  function later(){clearTimeout(hideT);hi.hidden=true;hiKey='';hideT=setTimeout(hide,260)}
   let pend=false,lx=0,ly=0,tgt=null;
   document.addEventListener('mousemove',e=>{lx=e.clientX;ly=e.clientY;tgt=e.target;if(pend)return;pend=true;requestAnimationFrame(()=>{pend=false;
     if(tip.contains(tgt)){clearTimeout(hideT);return}
     if(!tgt||tgt.closest('input,textarea,select,[contenteditable],dialog,#rmGate')||(tgt.closest('#realm')&&!tgt.closest('.wcard,.fcard'))){later();return}
     const hit=charAt(lx,ly);if(!hit){later();return}
-    clearTimeout(hideT);if(hit.ch===cur&&!tip.hidden)return;clearTimeout(showT);showT=setTimeout(()=>show(hit),cur?60:200)})},{passive:true});
+    clearTimeout(hideT);mark(hit);if(hit.ch===cur&&!tip.hidden){lastRect=hit.rect;place(hit.rect);return}clearTimeout(showT);showT=setTimeout(()=>show(hit),cur?60:200)})},{passive:true});
   tip.addEventListener('mouseleave',later);addEventListener('scroll',hide,{passive:true});addEventListener('blur',hide);
   document.addEventListener('mousedown',e=>{if(!tip.contains(e.target))hide()},true)})();
 
@@ -12607,7 +12625,7 @@ function renderListDetail(){const l=lists.find(x=>x.id===lOpen);const box=$('#lB
    <div style="display:flex;gap:8px;flex-wrap:wrap"><input id="lAdd" placeholder="Add words: 红色 蓝色 绿色…" lang="zh" style="flex:1 1 260px;font-size:18px" aria-label="Words to add"><button type="button" class="pri" id="lAddBtn">Add to list</button></div>
    <p class="small mute" style="margin:-6px 0 0" id="lAddMsg">Separate words with spaces or commas. Words that aren’t on the HSK list are saved as your own words.</p>
    <div class="lwords">${l.words.map(k=>{const x=infoAny(k);if(!x)return '';return `<span class="lw ${learned.has(k)?'':'no'}" title="${esc(x.py+' — '+x.m)}"><span class="dot" style="background:var(--${x.L<7?'l'+x.L:'lx'})"></span><span class="zh" ${learned.has(k)?`data-edit="${esc(k)}" style="cursor:pointer"`:''}>${esc(x.w)}</span><span class="small mute">${esc(x.py)}</span><button type="button" class="x" data-lrm="${esc(k)}" aria-label="Remove ${esc(x.w)}">×</button></span>`}).join('')||'<span class="mute">Empty — add some words above.</span>'}</div>
-   ${l.words.length?`<table class="stack"><thead><tr><th>Word</th><th>Pinyin</th><th>Level</th><th>Meaning</th><th></th></tr></thead><tbody>${l.words.map(k=>{const x=infoAny(k);if(!x)return '';return `<tr><td class="zh">${esc(x.w)}</td><td>${esc(x.py)}</td><td>${lvChip(x.L<7?x.L:-1)}${learned.has(k)?'':' <span class="small mute">not learned</span>'}</td><td>${x.m?esc(x.m):(learned.has(k)?`<button type="button" class="link" data-edit="${esc(k)}" style="padding:0">+ Add pinyin &amp; meaning</button>`:'')}</td><td style="white-space:nowrap">${learned.has(k)?`<button type="button" class="link" data-edit="${esc(k)}">Edit</button>`:`<button type="button" class="link" data-lmark="${esc(k)}">Mark learned</button>`}<button type="button" class="link" data-ex="${esc(k)}">Examples</button><button type="button" class="link" data-lrm="${esc(k)}">Remove from list</button>${learned.has(k)?`<button type="button" class="link" data-ldelw="${esc(k)}" style="color:#c8402a">Delete word</button>`:''}</td></tr>`}).join('')}</tbody></table>`:''}
+   ${l.words.length?`<table class="stack"><thead><tr><th>Word</th><th>Pinyin</th><th>Level</th><th>Meaning</th><th></th></tr></thead><tbody>${l.words.map(k=>{const x=infoAny(k);if(!x)return '';return `<tr><td class="zh">${esc(x.w)}</td><td>${esc(x.py)}</td><td>${lvChip(x.L<7?x.L:-1)}${learned.has(k)?'':' <span class="small mute">not learned</span>'}</td><td>${x.m?esc(x.m):(learned.has(k)?`<button type="button" class="link" data-edit="${esc(k)}" style="padding:0">+ Add pinyin &amp; meaning</button>`:'')}${chl(x.w)}</td><td style="white-space:nowrap">${learned.has(k)?`<button type="button" class="link" data-edit="${esc(k)}">Edit</button>`:`<button type="button" class="link" data-lmark="${esc(k)}">Mark learned</button>`}<button type="button" class="link" data-ex="${esc(k)}">Examples</button><button type="button" class="link" data-lrm="${esc(k)}">Remove from list</button>${learned.has(k)?`<button type="button" class="link" data-ldelw="${esc(k)}" style="color:#c8402a">Delete word</button>`:''}</td></tr>`}).join('')}</tbody></table>`:''}
   </div>`;
   $('#lAdd').focus()}
 $('#lBox').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
