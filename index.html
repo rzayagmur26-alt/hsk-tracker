@@ -11712,7 +11712,7 @@ var HanziWriter=function(){"use strict";var t,e,r;const i="undefined"==typeof wi
 </script>
 <script>
 {
-const APP_BUILD='31';
+const APP_BUILD='32';
 const LV=['HSK 1','HSK 2','HSK 3','HSK 4','HSK 5','HSK 6','HSK 7–9'];
 const SIZE=[300,200,500,1000,1600,1800,5600];
 const LVC=[['藤黄','gamboge yellow'],['石青','azurite blue'],['橘红','tangerine'],['朱砂','cinnabar red'],['靛青','indigo'],['绛紫','plum purple'],['翡翠','jade green']];const NUMZ=['一','二','三','四','五','六','高'];
@@ -12357,6 +12357,7 @@ $('#thBtn').addEventListener('click',()=>{theme=THEMES[(THEMES.indexOf(theme)+1)
 })();
 
 
+for(const id of ['hwDlg','chTip','chHi','celebrate']){const el=document.getElementById(id);if(el&&el.parentElement!==document.body)document.body.appendChild(el)}
 // ---- character meanings: hover any Chinese character (source: CC-CEDICT, loaded from chars.json) ----
 let CHD=null,chdP=null;
 function loadChars(){if(CHD)return Promise.resolve(CHD);if(!chdP)chdP=fetch('chars.json').then(r=>{if(!r.ok)throw new Error('HTTP '+r.status);return r.json()}).then(d=>(CHD=d)).catch(e=>{chdP=null;throw e});return chdP}
