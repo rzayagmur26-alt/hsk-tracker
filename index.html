@@ -11768,7 +11768,7 @@ var HanziWriter=function(){"use strict";var t,e,r;const i="undefined"==typeof wi
 </script>
 <script>
 {
-const APP_BUILD='37';
+const APP_BUILD='38';
 const LV=['HSK 1','HSK 2','HSK 3','HSK 4','HSK 5','HSK 6','HSK 7–9'];
 const SIZE=[300,200,500,1000,1600,1800,5600];
 const LVC=[['藤黄','gamboge yellow'],['石青','azurite blue'],['橘红','tangerine'],['朱砂','cinnabar red'],['靛青','indigo'],['绛紫','plum purple'],['翡翠','jade green']];const NUMZ=['一','二','三','四','五','六','高'];
@@ -12432,13 +12432,16 @@ function charListHTML(word){const cs=[...new Set([...String(word)].filter(c=>/[\
 function fillCharList(el,word){if(!el)return;loadChars().then(()=>{el.innerHTML=charListHTML(word)}).catch(()=>{el.innerHTML='<div class="chsrc">Character meanings need internet the first time (chars.json).</div>'})}
 (()=>{const tip=$('#chTip');let cur='',showT=0,hideT=0,lastRect=null;
   if(!matchMedia('(hover: hover)').matches)return;
+  function chFallback(x,y){const el=document.elementFromPoint(x,y);if(!el||el.closest('#chTip')||(el.textContent||'').length>80)return null;
+    const w=document.createTreeWalker(el,NodeFilter.SHOW_TEXT);let t;while(t=w.nextNode()){for(let o=0;o<t.length;o++){if(!/[\u3400-\u9fff]/.test(t.data[o]))continue;const rg=document.createRange();rg.setStart(t,o);rg.setEnd(t,o+1);const rc=rg.getBoundingClientRect();
+      if(x>=rc.left&&x<=rc.right&&y>=rc.top&&y<=rc.bottom)return {ch:t.data[o],rect:rc,node:t}}}return null}
   function charAt(x,y){let node,off;
     if(document.caretPositionFromPoint){const q=document.caretPositionFromPoint(x,y);if(!q)return null;node=q.offsetNode;off=q.offset}
     else if(document.caretRangeFromPoint){const q=document.caretRangeFromPoint(x,y);if(!q)return null;node=q.startContainer;off=q.startOffset}
-    if(!node||node.nodeType!==3)return null;
+    if(!node||node.nodeType!==3)return chFallback(x,y);
     for(const o of [off,off-1]){if(o<0||o>=node.length)continue;const c=node.data[o];if(!/[\u3400-\u9fff]/.test(c))continue;
       const rg=document.createRange();rg.setStart(node,o);rg.setEnd(node,o+1);const rc=rg.getBoundingClientRect();
-      if(x>=rc.left-1&&x<=rc.right+1&&y>=rc.top-1&&y<=rc.bottom+1)return {ch:c,rect:rc,node}}return null}
+      if(x>=rc.left&&x<=rc.right&&y>=rc.top&&y<=rc.bottom){const top=document.elementFromPoint(x,y);const own=node.parentElement;if(!top||!own||!(top===own||top.contains(own)||own.contains(top)))return null;return {ch:c,rect:rc,node}}}return chFallback(x,y)}
   function place(rc){tip.style.left='0px';tip.style.top='0px';const w=tip.offsetWidth,h=tip.offsetHeight;let l=rc.left+rc.width/2-w/2;l=Math.max(8,Math.min(innerWidth-w-8,l));let t=rc.top-h-10;if(t<8)t=rc.bottom+10;tip.style.left=l+'px';tip.style.top=t+'px'}
   const hi=$('#chHi');let hiKey='';
   function mark(hit){const k=hit.ch+'|'+Math.round(hit.rect.left)+'|'+Math.round(hit.rect.top);if(k===hiKey&&!hi.hidden)return;hiKey=k;const cs=getComputedStyle(hit.node.parentElement);const r=hit.rect;
@@ -12454,14 +12457,19 @@ function fillCharList(el,word){if(!el)return;loadChars().then(()=>{el.innerHTML=
       tip.hidden=false;place(lastRect)};
     if(CHD)render();else{tip.innerHTML=`<div class="ct-h"><span class="ct-c">${esc(ch)}</span><div class="mute">Loading meaning…</div></div>`;tip.hidden=false;place(lastRect);
       loadChars().then(render).catch(()=>{if(cur!==ch)return;tip.innerHTML=`<div class="ct-h"><span class="ct-c">${esc(ch)}</span><div class="mute">Couldn’t load the character dictionary (chars.json). Check your internet.</div></div><div class="ct-src"><span>${CH_SRC}</span><a href="${hanziiURL(ch)}" target="_blank" rel="noopener">More on Hanzii ↗</a></div>`;place(lastRect)})}}
-  function hide(){clearTimeout(showT);tip.hidden=true;cur='';hi.hidden=true;hiKey=''}
+  function hide(){clearTimeout(showT);clearTimeout(dwT);dwK='';tip.hidden=true;cur='';hi.hidden=true;hiKey=''}
   function later(){clearTimeout(hideT);hi.hidden=true;hiKey='';hideT=setTimeout(hide,260)}
-  let pend=false,lx=0,ly=0,tgt=null;
+  let pend=false,lx=0,ly=0,tgt=null,dwT=0,dwK='';
+  const hkey=h=>h.ch+'|'+Math.round(h.rect.left)+'|'+Math.round(h.rect.top);
+  const NOHINT='.seal,.stamp,.sub-zh,.logo,header h1,nav,[role="tablist"],a[id^="tab"],button:not(.chip),.side,#world,#wFade,.boatHit,.pearlHit,.hutHit,#rmScene,.rmTop,select,option,label,#buildTag,svg,canvas';
   document.addEventListener('mousemove',e=>{lx=e.clientX;ly=e.clientY;tgt=e.target;if(pend)return;pend=true;requestAnimationFrame(()=>{pend=false;
     if(tip.contains(tgt)){clearTimeout(hideT);return}
     if(!tgt||tgt.closest('input,textarea,select,[contenteditable],dialog,#rmGate')||(tgt.closest('#realm')&&!tgt.closest('.wcard,.fcard'))){later();return}
-    const hit=charAt(lx,ly);if(!hit){later();return}
-    clearTimeout(hideT);mark(hit);if(hit.ch===cur&&!tip.hidden){lastRect=hit.rect;place(hit.rect);return}clearTimeout(showT);showT=setTimeout(()=>show(hit),cur?60:200)})},{passive:true});
+    let hit=charAt(lx,ly);if(hit&&hit.node.parentElement.closest(NOHINT))hit=null;
+    if(!hit){clearTimeout(dwT);dwK='';later();return}
+    clearTimeout(hideT);const k=hkey(hit);if(k===hiKey&&!hi.hidden){if(!tip.hidden&&hit.ch===cur){lastRect=hit.rect;place(hit.rect)}return}
+    if(k===dwK)return;dwK=k;clearTimeout(dwT);clearTimeout(showT);
+    dwT=setTimeout(()=>{const h2=charAt(lx,ly);if(!h2||hkey(h2)!==k||h2.node.parentElement.closest(NOHINT))return;mark(h2);show(h2)},tip.hidden?250:120)})},{passive:true});
   tip.addEventListener('mouseleave',later);addEventListener('scroll',hide,{passive:true});addEventListener('blur',hide);
   document.addEventListener('mousedown',e=>{if(!tip.contains(e.target))hide()},true)})();
 
