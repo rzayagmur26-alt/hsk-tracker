@@ -238,6 +238,20 @@ claude-header{flex:1 1 100%}
   <div class="card pc" id="cotdCard"></div>
 </section>
 <dialog id="hwDlg" aria-label="Stroke order"></dialog>
+<div id="chTip" role="tooltip" hidden></div>
+<style>
+#chTip{position:fixed;z-index:95;left:0;top:0;max-width:320px;min-width:180px;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:10px 12px 8px;box-shadow:0 14px 34px -10px rgba(0,0,0,.45);font-size:14px;line-height:1.45}
+#chTip[hidden]{display:none}
+#chTip .ct-h{display:flex;gap:12px;align-items:flex-start}
+#chTip .ct-c{font-size:44px;line-height:1;font-family:"Noto Serif SC","Songti SC","STKaiti","KaiTi",serif}
+#chTip .ct-r{margin:0 0 3px}#chTip .ct-r b{color:var(--acc);margin-right:6px}
+#chTip .ct-tags{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+#chTip .ct-src{display:flex;justify-content:space-between;gap:10px;margin-top:7px;padding-top:6px;border-top:1px solid var(--line);font-size:11.5px;color:var(--mute)}
+#chTip .ct-src a{color:var(--acc)}
+.chlist{display:grid;gap:4px;margin:6px 0 2px;font-size:14px;text-align:left}
+.chlist .zh{font-size:20px;margin-right:6px}.chlist b{margin-right:6px}
+.chsrc{font-size:11.5px;opacity:.75}
+</style>
 <style>
 #realm{position:fixed;inset:0;z-index:70;overflow:hidden;background:#18203e;color:#f2ead9}
 #realm[hidden]{display:none}
@@ -270,7 +284,7 @@ claude-header{flex:1 1 100%}
 #rmGate .beam{position:absolute;left:50%;top:0;bottom:0;width:4px;transform:translateX(-50%);background:linear-gradient(90deg,transparent,rgba(255,236,190,.95),transparent);opacity:0;transition:width 1.5s cubic-bezier(.55,0,.25,1),opacity .5s;filter:blur(3px)}
 #rmGate.glow .beam{opacity:1;width:26px}#rmGate.open .beam{width:120vw;opacity:0;transition:width 1.5s cubic-bezier(.55,0,.25,1),opacity 1.7s ease-in}
 #rmCards{position:absolute;inset:0;z-index:1}
-.wcard{position:absolute;left:0;top:0;width:132px;padding:14px 10px 12px;border-radius:12px;background:#f8f1e2;color:#2b2925;text-align:center;cursor:pointer;border:1px solid rgba(160,120,70,.35);box-shadow:0 10px 30px -8px rgba(0,10,30,.6),0 0 24px rgba(255,210,140,.12);will-change:transform;user-select:none;transition:box-shadow .2s}
+.wcard{position:absolute;left:0;top:0;min-width:132px;white-space:nowrap;padding:14px 10px 12px;border-radius:12px;background:#f8f1e2;color:#2b2925;text-align:center;cursor:pointer;border:1px solid rgba(160,120,70,.35);box-shadow:0 10px 30px -8px rgba(0,10,30,.6),0 0 24px rgba(255,210,140,.12);will-change:transform;user-select:none;transition:box-shadow .2s}
 .wcard:hover{box-shadow:0 12px 34px -6px rgba(0,10,30,.7),0 0 30px rgba(255,214,150,.45)}
 .wcard .strip{position:absolute;left:0;right:0;top:0;height:5px;border-radius:12px 12px 0 0}
 .wcard .w{font-size:34px;line-height:1.2;font-family:"Noto Serif SC","Songti SC","STKaiti","KaiTi",serif}
@@ -293,7 +307,7 @@ claude-header{flex:1 1 100%}
 .fcard h4{margin:14px 0 4px;font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:#a8402d}
 .fcard .x{position:absolute;top:10px;right:12px;border:0;background:none;font-size:22px;color:#77705f;min-height:0;padding:4px 8px}
 .fcard .say{color:#2b2925}
-@media(max-width:600px){.wcard{width:100px;padding:10px 6px 8px}.wcard .w{font-size:26px}.wcard .p{font-size:11px}}
+@media(max-width:600px){.wcard{min-width:100px;padding:10px 6px 8px}.wcard .w{font-size:26px}.wcard .p{font-size:11px}}
 #rpl{position:fixed;inset:0;z-index:69;pointer-events:none}
 body.wavy > header,body.wavy > nav,body.wavy > section,body.wavy > main,body.wavy > .band,body.wavy > .tabs,body.wavy > div:not(.side):not(#realm):not(#toast):not(#rmGate){filter:url(#wavy)}
 </style>
@@ -11602,7 +11616,7 @@ var HanziWriter=function(){"use strict";var t,e,r;const i="undefined"==typeof wi
 </script>
 <script>
 {
-const APP_BUILD='28';
+const APP_BUILD='29';
 const LV=['HSK 1','HSK 2','HSK 3','HSK 4','HSK 5','HSK 6','HSK 7–9'];
 const SIZE=[300,200,500,1000,1600,1800,5600];
 const LVC=[['藤黄','gamboge yellow'],['石青','azurite blue'],['橘红','tangerine'],['朱砂','cinnabar red'],['靛青','indigo'],['绛紫','plum purple'],['翡翠','jade green']];const NUMZ=['一','二','三','四','五','六','高'];
@@ -11986,9 +12000,9 @@ function openWriter(text,opt={}){const chars=[...String(text)].filter(c=>/[\u340
   const d=$('#hwDlg');const s=Math.max(90,Math.min(150,Math.floor((Math.min(620,innerWidth*.94)-60-(chars.length-1)*10)/chars.length)));
   d.innerHTML=`<div style="display:flex;justify-content:space-between;gap:10px;align-items:start"><div><span class="zh" style="font-size:30px">${esc(word)}</span> ${sayBtn(word)} <span style="font-size:18px">${esc(py)}</span><div class="small mute">${esc(mn)}</div></div><button type="button" class="link" data-hw="close" aria-label="Close" style="font-size:22px">✕</button></div>
     <div id="hwBoxes">${chars.map((c,k)=>`<div class="mzg" id="hwb${k}" style="width:${s}px;height:${s}px"></div>`).join('')}</div>
-    <div id="hwMsg" class="small mute" style="text-align:center;min-height:20px"></div>
+    <div id="hwMsg" class="small mute" style="text-align:center;min-height:20px"></div><div id="hwChars"></div>
     <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:8px"><button type="button" class="pri" data-hw="play">▶ Play strokes</button><button type="button" data-hw="slow" aria-pressed="${hwSlow}">${hwSlow?'🐢 Slow':'Normal speed'}</button><button type="button" data-hw="quiz">✍ Try writing it</button></div>`;
-  if(!d.open)d.showModal();
+  if(!d.open)d.showModal();fillCharList($('#hwChars'),word);
   const run0=++hwRun;$('#hwMsg').textContent='Loading strokes…';
   Promise.all(chars.map(c=>loadStroke(c))).then(datas=>{if(run0!==hwRun||!d.open)return;$('#hwMsg').textContent='';
   hwWriters=chars.map((c,k)=>HanziWriter.create('hwb'+k,c,{width:s,height:s,padding:Math.round(s*.07),showOutline:true,showCharacter:!opt.quiz,strokeColor:css('--ink'),outlineColor:css('--off'),highlightColor:css('--acc'),drawingColor:css('--ink'),drawingWidth:Math.max(12,s/9),leniency:1.6,acceptBackwardsStrokes:true,showHintAfterMisses:3,strokeAnimationSpeed:hwSlow?.55:1.1,delayBetweenStrokes:hwSlow?500:200,
@@ -12226,9 +12240,10 @@ $('#thBtn').addEventListener('click',()=>{theme=THEMES[(THEMES.indexOf(theme)+1)
       <h4>Meaning</h4><div>${mn?esc(mn):'<span style="color:#77705f">No meaning saved yet.</span>'}</div>
       ${note?`<h4>My notes</h4><div style="white-space:pre-wrap">${esc(note.text)}</div>`:''}
       ${ex?`<h4>Example</h4><div class="zh" style="font-size:18px">${esc(ex.zh)} ${sayBtn(ex.zh)}</div><div class="small" style="color:#77705f">${esc(ex.py||'')}</div><div class="small">${esc(ex.en||'')}</div>`:''}
+      ${[...word].filter(c=>/[\u3400-\u9fff]/.test(c)).length>1?`<h4>Each character</h4><div id="rmChars" class="small" style="color:#77705f">Loading…</div>`:''}
       ${rel.length?`<h4>Your words with the same character</h4><div class="zh" style="font-size:18px;line-height:1.8">${rel.map(esc).join('　')}</div>`:''}
       <div class="acts"><button type="button" class="pri" data-rm="flip">↻ Flip back</button></div>`;
-    const f=$('#rmFocus');f.hidden=false;const from=el.getBoundingClientRect(),to=card.getBoundingClientRect();el.style.visibility='hidden';
+    fillCharList($('#rmChars'),word);const f=$('#rmFocus');f.hidden=false;const from=el.getBoundingClientRect(),to=card.getBoundingClientRect();el.style.visibility='hidden';
     const dx=from.left+from.width/2-(to.left+to.width/2),dy=from.top+from.height/2-(to.top+to.height/2),sc=from.width/to.width;
     card.animate([{transform:`translate(${dx}px,${dy}px) scale(${sc})`,opacity:.6},{transform:'translate(0,0) scale(1)',opacity:1}],{duration:520,easing:'cubic-bezier(.2,1.1,.3,1)'});
     f.animate([{background:'rgba(3,14,30,0)'},{background:'rgba(3,14,30,.45)'}],{duration:400})}
@@ -12244,6 +12259,45 @@ $('#thBtn').addEventListener('click',()=>{theme=THEMES[(THEMES.indexOf(theme)+1)
   function stop(){cancelAnimationFrame(raf)}
   addEventListener('resize',()=>{if(open){sizeCanvases();layout();placeGlow()}});
 })();
+
+
+// ---- character meanings: hover any Chinese character (source: CC-CEDICT, loaded from chars.json) ----
+let CHD=null,chdP=null;
+function loadChars(){if(CHD)return Promise.resolve(CHD);if(!chdP)chdP=fetch('chars.json').then(r=>{if(!r.ok)throw new Error('HTTP '+r.status);return r.json()}).then(d=>(CHD=d)).catch(e=>{chdP=null;throw e});return chdP}
+const CH_SRC='Source: CC-CEDICT';
+const hanziiURL=ch=>'https://hanzii.net/search/word/'+encodeURIComponent(ch)+'?hl=en';
+function charRows(ch){const r=CHD&&CHD[ch];return r&&r.length?r.map(([py,m])=>`<div class="ct-r"><b>${esc(py)}</b>${esc(m)}</div>`).join(''):'<div class="ct-r" style="color:var(--mute)">No entry for this character in CC-CEDICT.</div>'}
+function charListHTML(word){const cs=[...new Set([...String(word)].filter(c=>/[\u3400-\u9fff]/.test(c)))];if(cs.length<1)return '';
+  return `<div class="chlist">${cs.map(c=>{const r=CHD&&CHD[c];return `<div><span class="zh">${esc(c)}</span>${r&&r.length?r.map(([py,m])=>`<b>${esc(py)}</b>${esc(m)}`).join(' · '):'<span style="opacity:.7">—</span>'}</div>`}).join('')}<div class="chsrc">Character meanings: CC-CEDICT</div></div>`}
+function fillCharList(el,word){if(!el)return;loadChars().then(()=>{el.innerHTML=charListHTML(word)}).catch(()=>{el.innerHTML='<div class="chsrc">Character meanings need internet the first time (chars.json).</div>'})}
+(()=>{const tip=$('#chTip');let cur='',showT=0,hideT=0,lastRect=null;
+  if(!matchMedia('(hover: hover)').matches)return;
+  function charAt(x,y){let node,off;
+    if(document.caretPositionFromPoint){const q=document.caretPositionFromPoint(x,y);if(!q)return null;node=q.offsetNode;off=q.offset}
+    else if(document.caretRangeFromPoint){const q=document.caretRangeFromPoint(x,y);if(!q)return null;node=q.startContainer;off=q.startOffset}
+    if(!node||node.nodeType!==3)return null;
+    for(const o of [off,off-1]){if(o<0||o>=node.length)continue;const c=node.data[o];if(!/[\u3400-\u9fff]/.test(c))continue;
+      const rg=document.createRange();rg.setStart(node,o);rg.setEnd(node,o+1);const rc=rg.getBoundingClientRect();
+      if(x>=rc.left-1&&x<=rc.right+1&&y>=rc.top-1&&y<=rc.bottom+1)return {ch:c,rect:rc,node}}return null}
+  function place(rc){tip.style.left='0px';tip.style.top='0px';const w=tip.offsetWidth,h=tip.offsetHeight;let l=rc.left+rc.width/2-w/2;l=Math.max(8,Math.min(innerWidth-w-8,l));let t=rc.top-h-10;if(t<8)t=rc.bottom+10;tip.style.left=l+'px';tip.style.top=t+'px'}
+  function show(hit){cur=hit.ch;lastRect=hit.rect;const ch=hit.ch;
+    const render=()=>{if(cur!==ch)return;const ix=(byBase.get(ch)||[])[0];const lv=ix!=null?W[ix][2]:null;const known=[...learned.values()].some(v=>baseOf(v.w)===ch);
+      tip.innerHTML=`<div class="ct-h"><span class="ct-c">${esc(ch)}</span><div style="flex:1">${charRows(ch)}</div></div>
+        ${lv!=null||known?`<div class="ct-tags">${lv!=null?lvChip(lv):''}${known?'<span class="chip">✓ in your words</span>':''}</div>`:''}
+        <div class="ct-src"><span>${CH_SRC}</span><a href="${hanziiURL(ch)}" target="_blank" rel="noopener">More on Hanzii ↗</a></div>`;
+      tip.hidden=false;place(lastRect)};
+    if(CHD)render();else{tip.innerHTML=`<div class="ct-h"><span class="ct-c">${esc(ch)}</span><div class="mute">Loading meaning…</div></div>`;tip.hidden=false;place(lastRect);
+      loadChars().then(render).catch(()=>{if(cur!==ch)return;tip.innerHTML=`<div class="ct-h"><span class="ct-c">${esc(ch)}</span><div class="mute">Couldn’t load the character dictionary (chars.json). Check your internet.</div></div><div class="ct-src"><span>${CH_SRC}</span><a href="${hanziiURL(ch)}" target="_blank" rel="noopener">More on Hanzii ↗</a></div>`;place(lastRect)})}}
+  function hide(){clearTimeout(showT);tip.hidden=true;cur=''}
+  function later(){clearTimeout(hideT);hideT=setTimeout(hide,260)}
+  let pend=false,lx=0,ly=0,tgt=null;
+  document.addEventListener('mousemove',e=>{lx=e.clientX;ly=e.clientY;tgt=e.target;if(pend)return;pend=true;requestAnimationFrame(()=>{pend=false;
+    if(tip.contains(tgt)){clearTimeout(hideT);return}
+    if(!tgt||tgt.closest('input,textarea,select,[contenteditable],dialog,#rmGate')||(tgt.closest('#realm')&&!tgt.closest('.wcard,.fcard'))){later();return}
+    const hit=charAt(lx,ly);if(!hit){later();return}
+    clearTimeout(hideT);if(hit.ch===cur&&!tip.hidden)return;clearTimeout(showT);showT=setTimeout(()=>show(hit),cur?60:200)})},{passive:true});
+  tip.addEventListener('mouseleave',later);addEventListener('scroll',hide,{passive:true});addEventListener('blur',hide);
+  document.addEventListener('mousedown',e=>{if(!tip.contains(e.target))hide()},true)})();
 
 // ---------- ChatGPT ----------
 async function aiAsk(prompt){return aiChat([{role:'user',content:prompt}])}
