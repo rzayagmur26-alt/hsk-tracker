@@ -250,6 +250,13 @@ claude-header{flex:1 1 100%}
   <div class="wmapwrap"><svg id="wMap" viewBox="0 0 2000 1040" aria-label="World map"><defs><pattern id="wWav" width="60" height="22" patternUnits="userSpaceOnUse"><path d="M0 14 Q15 6 30 14 T60 14" fill="none" stroke="#7d9a96" stroke-opacity=".35" stroke-width="1.2"/></pattern></defs>
     <rect class="wocean" x="-4000" y="-4000" width="10000" height="10000"/><rect x="-4000" y="-4000" width="10000" height="10000" fill="url(#wWav)"/><g id="wC"></g><g id="wD"></g><g id="wL"></g><g id="wFx"></g></svg>
     <div class="wzoom"><button type="button" data-z="in" aria-label="Zoom in">＋</button><button type="button" data-z="out" aria-label="Zoom out">－</button><button type="button" data-z="reset" aria-label="Whole world">⟲</button></div>
+    <div class="wleg" aria-label="Map legend"><div class="lt">Legend 图例</div>
+      <div class="row"><span class="sw pv"></span><span><b class="lpv">浙江</b> Province / region 省</span></div>
+      <div class="row"><span class="sw cap"></span><span><b class="lct">杭州</b> Capital city 省会</span></div>
+      <div class="row"><span class="sw ct"></span><span><b class="lct">温州</b> Other city 城市</span></div>
+      <div class="row"><span class="sw mine"></span><span>In my list ✓</span></div>
+      <div class="tg"><label><input type="checkbox" data-lay="prov" checked> Province names</label><label><input type="checkbox" data-lay="city" checked> Cities</label></div>
+      <div class="regs"></div></div>
     <div id="wTip" hidden></div><div id="wInfo" hidden></div><div id="wQ" hidden></div>
     <div class="wsrc" id="wSrc">Map: Natural Earth (public domain) · Chinese names: standard Mainland usage · Drag to move, scroll or pinch to zoom</div></div>
   <div id="wPhoto" hidden role="dialog" aria-label="Photo"><figure><img alt=""><figcaption></figcaption></figure><button type="button" class="x" aria-label="Close photo">✕</button></div>
@@ -329,6 +336,34 @@ claude-header{flex:1 1 100%}
 #wPhoto figcaption{color:#efe6d4;margin-top:10px;font-size:15px}#wPhoto figcaption a{color:#f3c98b}
 #wPhoto .x{position:absolute;right:16px;top:12px;background:rgba(255,252,244,.9);color:#2b2925;border-color:#cdbf9f;font-size:20px;min-height:0;padding:6px 12px}
 @media(max-width:700px){#world .wmaps{order:3}#wInfo .wph img{max-height:160px}html #world .wtop{gap:6px;padding-top:8px;padding-bottom:6px}html #world .wtop button{padding:5px 10px;font-size:14px;min-height:34px}html #world .wmapwrap{top:196px}}
+#world .wleg{display:none;position:absolute;left:10px;top:10px;z-index:4;background:rgba(251,246,234,.94);border:1px solid #d8c8a8;border-radius:12px;padding:8px 12px;font-size:12.5px;line-height:1.35;box-shadow:0 8px 22px -12px rgba(40,30,20,.5);max-width:230px}
+#world.cn .wleg{display:block}#world.cn.testing .wleg{display:none}
+#world .wleg .lt{font-weight:700;margin-bottom:4px}#world .wleg .row{display:flex;align-items:center;gap:8px;margin:3px 0}
+#world .wleg .sw{flex:none;width:22px;height:14px;display:inline-block}
+#world .wleg .sw.pv{background:linear-gradient(90deg,#f3d6c2 50%,#d9e6d0 50%);border:1px solid #6d6253;border-radius:2px}
+#world .wleg .sw.cap{background:radial-gradient(circle,#c8553d 0 5px,#3b322a 5px 6px,transparent 6.5px)}
+#world .wleg .sw.ct{background:radial-gradient(circle,#fbf6ea 0 3px,#3b322a 3px 4px,transparent 4.5px)}
+#world .wleg .sw.mine{background:#e9a98c;border:1px solid #6d6253;border-radius:2px}
+#world .wleg .lpv{font-family:"STKaiti","KaiTi","Kaiti SC","Noto Serif SC",serif;color:#8a3a1f;font-size:15px;font-weight:700;margin-right:3px}
+#world .wleg .lct{color:#24524b;font-weight:700;margin-right:3px}
+#world .wleg .tg{display:flex;flex-direction:column;gap:2px;margin-top:6px;padding-top:6px;border-top:1px dashed #d8c8a8}
+#world .wleg .tg label{display:flex;gap:6px;align-items:center;cursor:pointer;margin:0;padding:1px 0;min-height:0;font-weight:500}#world .wleg .tg input{width:15px;height:15px;margin:0;padding:0;min-height:0;flex:none;accent-color:#2f5d55}#wInfo{z-index:6}#world.cn.card .wleg{display:none}#world .wleg .regs i{width:12px!important;height:12px!important;border-color:#6d6253!important}
+#world .wleg .regs{display:flex;flex-wrap:wrap;gap:3px 8px;margin-top:6px;padding-top:6px;border-top:1px dashed #d8c8a8;font-size:11.5px}
+#world .wleg .regs span{display:inline-flex;align-items:center;gap:4px}#world .wleg .regs i{width:10px;height:10px;border:1px solid #8a7e6b;display:inline-block;border-radius:2px}
+#world.cn #wC path{fill:var(--rf,#f4ecd8)}
+#world.cn #wC path.mine{fill:#e9a98c}
+#world.cn #wC path.hov{fill:#f6cf72}
+#world.cn.testing #wC path.mine,#world.cn.testing #wC path.lst{fill:var(--rf,#f4ecd8)}
+#world.cn.testing #wC path.hov{fill:#f3dc9f}
+#world.cn #wL text.pv{fill:#8a3a1f;font-weight:700}
+#world.cn #wL text.ct{fill:#24524b;font-family:system-ui,"PingFang SC","Microsoft YaHei",sans-serif;font-weight:600}
+#world.cn #wL text.ct.cp{font-weight:800}
+#world.cn #wD circle.city{fill:#fbf6ea;stroke:#3b322a;stroke-width:1.2}#world.cn #wD circle.city.cap{fill:#c8553d}
+#world.cn #wD circle.city.hov{fill:#f6cf72}#world.cn #wD circle.rdot{fill:#d3e6e4;stroke:#6d6253;stroke-width:1.5}
+#world.cn.testing #wD circle.city,#world.cn.testing #wD circle.city.cap{fill:#fbf6ea}
+#world.cn.noprov:not(.testing) #wL text.pv{display:none}
+#world.cn.nocity:not(.testing) #wD circle.city,#world.cn.nocity:not(.testing) #wL text.ct{display:none}
+@media(max-width:700px){#world .wleg{font-size:11px;padding:6px 8px;max-width:170px}#world .wleg .regs{display:none}#world .wleg .lpv{font-size:13px}}
 #world .wsrc{position:absolute;right:10px;bottom:6px;font-size:11px;color:#5d5449;background:rgba(244,237,222,.75);padding:2px 8px;border-radius:6px}
 #wFade{position:fixed;inset:0;z-index:96;background:#000;opacity:0;pointer-events:none;transition:opacity 1.2s ease}
 #wFade.on{opacity:1;pointer-events:auto}
@@ -11733,7 +11768,7 @@ var HanziWriter=function(){"use strict";var t,e,r;const i="undefined"==typeof wi
 </script>
 <script>
 {
-const APP_BUILD='36';
+const APP_BUILD='37';
 const LV=['HSK 1','HSK 2','HSK 3','HSK 4','HSK 5','HSK 6','HSK 7–9'];
 const SIZE=[300,200,500,1000,1600,1800,5600];
 const LVC=[['藤黄','gamboge yellow'],['石青','azurite blue'],['橘红','tangerine'],['朱砂','cinnabar red'],['靛青','indigo'],['绛紫','plum purple'],['翡翠','jade green']];const NUMZ=['一','二','三','四','五','六','高'];
@@ -12479,7 +12514,7 @@ const boatSVG=wave=>`<svg class="boatsvg" viewBox="0 0 200 130" aria-hidden="tru
       if(c.dot){const o=document.createElementNS(NS,'circle');o.setAttribute('cx',c.x);o.setAttribute('cy',c.y);o.setAttribute('r',5);o.dataset.i=i;o.setAttribute('class','cap');c.del=o;gD.appendChild(o);c.t.setAttribute('y',c.y-10);c.a=Math.max(c.a,600)}});
     W0.dots.forEach((c,i)=>{const el=document.createElementNS(NS,'circle');el.setAttribute('cx',c.x);el.setAttribute('cy',c.y);el.setAttribute('r',4);el.dataset.d=i;c.el=el;gD.appendChild(el);
       const t=document.createElementNS(NS,'text');t.setAttribute('x',c.x);t.setAttribute('y',c.y-9);t.textContent=c.zh;c.t=t;c.fs=6;c.a=c.k==='c'?(c.cap?700:260):40;if(c.cap)el.setAttribute('class','cap');t.setAttribute('font-size',6);gL.appendChild(t)});
-    paint()}
+    paint();try{styleChina()}catch(e){}}
   const all=()=>W0?W0.c.concat(W0.dots):[];
   // ---- connection with the word list named "Countries" (or 国家) ----
   function cList(create){const m=M();let l=lists.find(l=>m.re.test(l.name||''));if(!l&&create){l={id:newId(),name:m.LN,color:LCOL[(cur==='china'?2:LCOL.length-1)%LCOL.length],words:[],t:Date.now()};lists.push(l)}return l}
@@ -12516,16 +12551,27 @@ const boatSVG=wave=>`<svg class="boatsvg" viewBox="0 0 200 130" aria-hidden="tru
     if(b.dataset.z==='reset')resetView();else zoomAt(r.left+r.width/2,r.top+r.height/2,b.dataset.z==='in'?1.5:1/1.5)});
   const itemOf=t=>{if(!t||!W0)return null;if(t.dataset&&t.dataset.i!=null)return W0.c[+t.dataset.i];if(t.dataset&&t.dataset.d!=null)return W0.dots[+t.dataset.d];return null};
   function hover(e){const c=itemOf(e.target.closest&&e.target.closest('#wC path,#wD circle'));if(c!==hov){if(hov)hov.el.classList.remove('hov');hov=c;if(c)c.el.classList.add('hov')}
-    if(c&&mode==='explore'){const r=svg.parentElement.getBoundingClientRect();tip.textContent=c.k==='c'?`${c.en} · ${regionOf(c)?.en||''}`:c.en;tip.style.left=(e.clientX-r.left)+'px';tip.style.top=(e.clientY-r.top)+'px';tip.hidden=false}else tip.hidden=true}
+    if(c&&mode==='explore'){const r=svg.parentElement.getBoundingClientRect();tip.textContent=c.k==='c'?`● ${c.en} — ${c.cap?'capital':'city'} in ${regionOf(c)?.en||''}`:c.k==='p'?`${c.en} — ${{'省':'province','自治区':'autonomous region','直辖市':'municipality (city-province)','特别行政区':'special administrative region'}[c.ty]||'region'}`:c.en;tip.style.left=(e.clientX-r.left)+'px';tip.style.top=(e.clientY-r.top)+'px';tip.hidden=false}else tip.hidden=true}
   function nearDot(e,px){const s=scale();const p0=toSvg(e.clientX,e.clientY);let best=null,bd=1e9;for(const d of W0.dots){const dd=Math.hypot(d.x-p0.x,d.y-p0.y)*s;if(dd<bd){bd=dd;best=d}}return bd<=px?best:null}
   function pick(e){let c=itemOf(document.elementFromPoint(e.clientX,e.clientY)?.closest('#wC path,#wD circle'));
     if(mode==='test'&&T&&!T.done&&cur==='china'){const want=T.q[T.i];
       if(want.k==='c'){const p0=toSvg(e.clientX,e.clientY);if(Math.hypot(want.x-p0.x,want.y-p0.y)*scale()<=14)c=want;else{const d=nearDot(e,20);if(d)c=d}}
       else if(c&&c.k==='c')c=regionOf(c)}
+    if(c&&c.k==='c'&&mode==='explore'&&!lay.city)c=regionOf(c);
     if(!c){if(mode==='explore')hideInfo();return}
     if(mode==='explore')showInfo(c);else answer(c)}
   // ---- explore: a country's card ----
   const regionOf=c=>W0&&W0.c.find(r=>r.zh===c.p);
+  const RG={'华北':['North China','#f0e2bd','北京 天津 河北 山西 内蒙古'],'东北':['Northeast','#d9e6d0','辽宁 吉林 黑龙江'],'华东':['East China','#f3d6c2','上海 江苏 浙江 安徽 福建 江西 山东 台湾'],
+    '华中':['Central China','#e2dbee','河南 湖北 湖南'],'华南':['South China','#d3e6e4','广东 广西 海南 香港 澳门'],'西南':['Southwest','#ecd9e1','重庆 四川 贵州 云南 西藏'],'西北':['Northwest','#ebe3c8','陕西 甘肃 青海 宁夏 新疆']};
+  const rgOf=zh=>{for(const k in RG)if(RG[k][2].split(' ').includes(zh))return k;return ''};
+  function styleChina(){if(cur!=='china'||!W0)return;for(const c of W0.c){c.rg=rgOf(c.zh);if(c.rg)c.el.style.setProperty('--rf',RG[c.rg][1]);c.t.classList.add('pv');if(c.del)c.del.setAttribute('class','rdot')}
+    for(const c of W0.dots){c.el.classList.add('city');c.t.classList.add('ct');if(c.cap)c.t.classList.add('cp')}
+    const rg=world.querySelector('.wleg .regs');if(rg&&!rg.innerHTML)rg.innerHTML=Object.entries(RG).map(([k,v])=>`<span><i style="background:${v[1]}"></i>${k} ${v[0]}</span>`).join('')}
+  let lay={prov:true,city:true};try{Object.assign(lay,JSON.parse(localStorage.getItem('hsk-tracker-wlay')||'{}'))}catch(e){}
+  function applyLay(){world.classList.toggle('noprov',!lay.prov);world.classList.toggle('nocity',!lay.city);world.querySelectorAll('[data-lay]').forEach(i=>i.checked=!!lay[i.dataset.lay])}
+  world.querySelector('.wleg').addEventListener('change',e=>{const i=e.target.closest('[data-lay]');if(!i)return;lay[i.dataset.lay]=i.checked;try{localStorage.setItem('hsk-tracker-wlay',JSON.stringify(lay))}catch(err){}applyLay()});
+  applyLay();
   const cityOf=zh=>W0&&W0.dots.find(d=>d.zh===zh);
   const TY={'省':'Province 省','自治区':'Autonomous region 自治区','直辖市':'Municipality 直辖市','特别行政区':'Special administrative region 特别行政区'};
   const PH=new Map();
@@ -12546,19 +12592,20 @@ const boatSVG=wave=>`<svg class="boatsvg" viewBox="0 0 200 130" aria-hidden="tru
     ph.querySelector('figcaption').innerHTML=`<b style="font-size:20px">${esc(c.zh)}</b> ${esc(c.py)} · ${esc(c.en)} — <a href="${esc(v.url||'#')}" target="_blank" rel="noopener">Wikipedia: ${esc(v.title)}</a>`;ph.hidden=false}
   ph.addEventListener('click',e=>{if(e.target===ph||e.target.closest('.x'))ph.hidden=true});
   function cnCard(c,on){const r=c.k==='c'?regionOf(c):null;const capC=c.cap?cityOf(c.cap):null;
-    const sub=c.k==='p'?`${TY[c.ty]||c.ty} · short name 简称 <b>${esc(c.ab)}</b> ${esc(c.abpy)}${c.cap?`<br>Capital 省会: <a data-wi="city" data-z="${esc(c.cap)}"><b>${esc(c.cap)}</b> ${esc(capC?capC.en:'')}</a>`:''}`
-      :`${c.cap?'Capital 省会 of':'City 城市 in'} <a data-wi="region" data-z="${esc(c.p)}"><b>${esc(c.p)}</b> ${esc(r?r.en:'')}</a>`;
+    const rgk=c.k==='p'?rgOf(c.zh):rgOf(c.p);const rgl=rgk?` · <span style="background:${RG[rgk][1]};padding:0 5px;border-radius:4px">${rgk} ${RG[rgk][0]}</span>`:'';
+    const sub=c.k==='p'?`<span style="font-weight:700;color:#8a3a1f">${TY[c.ty]||c.ty}</span>${rgl}<br>short name 简称 <b>${esc(c.ab)}</b> ${esc(c.abpy)}${c.cap?`<br>Capital 省会: <a data-wi="city" data-z="${esc(c.cap)}"><b>${esc(c.cap)}</b> ${esc(capC?capC.en:'')}</a>`:''}`
+      :`<span style="font-weight:700;color:#24524b">● ${c.cap?'Capital city 省会':'City 城市'}</span>${rgl}<br>${c.cap?'Capital of':'In'} <a data-wi="region" data-z="${esc(c.p)}"><b>${esc(c.p)}</b> ${esc(r?r.en:'')}</a>`;
     return `<button type="button" class="x" data-wi="close" aria-label="Close">✕</button><div class="zh">${esc(c.zh)}</div><div><span class="py">${esc(c.py)}</span> ${sayBtn(c.zh)}</div><div style="font-size:16px;margin-top:2px">${esc(c.en)}</div>
       <div class="sub">${sub}</div><div class="fam"><div class="lab">Famous for 以…闻名</div>${esc(c.fam)}</div>
       <div class="wph"><div class="ld">Loading photo…</div></div><div class="cap">${morePics(c)}</div>
       <div class="acts">${on?'<span class="chip">✓ In your China places list</span>':`<button type="button" class="pri" data-wi="add">＋ Add to my China places list</button>`}<button type="button" data-wi="zoom">Zoom here</button></div>
       ${on?'':'<div class="small" style="color:#77705f;margin-top:6px">Adding it also counts it as a learned word.</div>'}`}
-  function showInfo(c){sel=c;const on=inList(c);if(c.k){info.innerHTML=cnCard(c,on);info.hidden=false;info.scrollTop=0;fillPhoto(c);return}
+  function showInfo(c){sel=c;const on=inList(c);world.classList.add('card');if(c.k){info.innerHTML=cnCard(c,on);info.hidden=false;info.scrollTop=0;fillPhoto(c);return}
     info.innerHTML=`<button type="button" class="x" data-wi="close" aria-label="Close">✕</button><div class="zh">${esc(c.zh)}</div><div><span class="py">${esc(c.py)}</span> ${sayBtn(c.zh)}</div><div style="font-size:16px;margin-top:2px">${esc(c.en)}</div>
       ${c.langs&&c.langs.length?`<div class="lg"><div style="color:#77705f;font-size:12px;text-transform:uppercase;letter-spacing:.05em">Language${c.langs.length>1?'s':''} 语言</div>${c.langs.map(l=>`<div><b>${esc(l[0])}</b> ${esc(l[1])} · ${esc(l[2])}</div>`).join('')}</div>`:''}
       <div class="acts">${on?'<span class="chip">✓ In your Countries list</span>':`<button type="button" class="pri" data-wi="add">＋ Add to my Countries list</button>`}<button type="button" data-wi="zoom">Zoom here</button>${c.zh==='中国'?'<button type="button" data-wi="china">🏮 Provinces and cities →</button>':''}</div>
       ${on?'':'<div class="small" style="color:#77705f;margin-top:6px">Adding it also counts it as a learned word.</div>'}`;info.hidden=false}
-  function hideInfo(){info.hidden=true;sel=null}
+  function hideInfo(){info.hidden=true;sel=null;world.classList.remove('card')}
   info.addEventListener('click',e=>{const b=e.target.closest('[data-wi]');if(!b||!sel)return;const a=b.dataset.wi;if(a==='close')hideInfo();else if(a==='add'){addCountry(sel);showInfo(sel)}else if(a==='zoom')zoomTo(sel,cur==='china'?300:420);else if(a==='china')switchMap('china');
     else if(a==='city'){const t=cityOf(b.dataset.z);if(t)showInfo(t)}else if(a==='region'){const t=W0.c.find(r=>r.zh===b.dataset.z);if(t)showInfo(t)}});
   // ---- test: find the country (no Chinese labels, no English hints) ----
