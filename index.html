@@ -426,7 +426,7 @@ claude-header{flex:1 1 100%}
 .fcard .say{color:#2b2925}
 @media(max-width:600px){.wcard{min-width:100px;padding:10px 6px 8px}.wcard .w{font-size:26px}.wcard .p{font-size:11px}}
 #rpl{position:fixed;inset:0;z-index:69;pointer-events:none}
-body.wavy > header,body.wavy > nav,body.wavy > section,body.wavy > main,body.wavy > .band,body.wavy > .tabs,body.wavy > div:not(.side):not(#realm):not(#toast):not(#rmGate){filter:url(#wavy)}
+#rmRip{position:fixed;inset:0;pointer-events:none;z-index:79;overflow:hidden}#rmRip i{position:absolute;width:240vmax;height:240vmax;margin:-120vmax 0 0 -120vmax;border-radius:50%;background:radial-gradient(circle,rgba(160,195,200,0) 55%,rgba(160,195,200,.45) 60%,rgba(255,255,255,.35) 62%,rgba(160,195,200,0) 68%);transform:scale(.01);opacity:0;animation:rmrip 1.4s cubic-bezier(.2,.6,.4,1) forwards;will-change:transform}@keyframes rmrip{0%{transform:scale(.01);opacity:0}15%{opacity:1}100%{transform:scale(1);opacity:0}}
 </style>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="wavy" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence id="wvT" type="fractalNoise" baseFrequency=".006 .02" numOctaves="2" seed="4"/><feDisplacementMap id="wvD" in="SourceGraphic" scale="0" xChannelSelector="R" yChannelSelector="G"/></filter></svg>
 <div id="realm" hidden aria-label="Sea of words" role="dialog">
@@ -11733,7 +11733,7 @@ var HanziWriter=function(){"use strict";var t,e,r;const i="undefined"==typeof wi
 </script>
 <script>
 {
-const APP_BUILD='35';
+const APP_BUILD='36';
 const LV=['HSK 1','HSK 2','HSK 3','HSK 4','HSK 5','HSK 6','HSK 7–9'];
 const SIZE=[300,200,500,1000,1600,1800,5600];
 const LVC=[['藤黄','gamboge yellow'],['石青','azurite blue'],['橘红','tangerine'],['朱砂','cinnabar red'],['靛青','indigo'],['绛紫','plum purple'],['翡翠','jade green']];const NUMZ=['一','二','三','四','五','六','高'];
@@ -12254,14 +12254,15 @@ $('#thBtn').addEventListener('click',()=>{theme=THEMES[(THEMES.indexOf(theme)+1)
   document.addEventListener('click',e=>{if(e.target.closest('[data-realm]'))enter(innerWidth/2,innerHeight/2)});
   // ---- transition: the page ripples and zooms into the pavilion, lacquer doors open ----
   const gateEl=$('#rmGate');
-  function wave(ms){const D=$('#wvD'),Tb=$('#wvT');document.body.classList.add('wavy');const s=performance.now();
-    (function f(){const k=(performance.now()-s)/ms;if(k>=1){document.body.classList.remove('wavy');D.setAttribute('scale',0);return}const amp=Math.sin(Math.PI*k);
-      D.setAttribute('scale',(amp*30).toFixed(1));Tb.setAttribute('baseFrequency',`${(.004+.006*k).toFixed(4)} ${(.012+.012*Math.sin(k*6)).toFixed(4)}`);requestAnimationFrame(f)})()}
+  function wave(ms){const o=origin||{x:innerWidth/2,y:innerHeight/2};let r=document.getElementById('rmRip');if(r)r.remove();r=document.createElement('div');r.id='rmRip';
+    r.innerHTML='<i></i><i></i><i></i>';r.querySelectorAll('i').forEach((i,n)=>{i.style.left=o.x+'px';i.style.top=o.y+'px';i.style.animationDelay=(n*ms/5)+'ms';i.style.animationDuration=ms+'ms'});document.body.appendChild(r);setTimeout(()=>r.remove(),ms*1.5)}
   const pageEls=()=>[...document.body.children].filter(el=>!/^(SCRIPT|STYLE|DIALOG|svg)$/i.test(el.tagName)&&el!==realm&&el!==gateEl&&el.id!=='toast'&&el.id!=='celebrate');
   const keep=el=>{if(!('zk' in el.dataset)){el.dataset.zk='1';el._z0={t:el.style.transform,o:el.style.transformOrigin,f:el.style.filter,tr:el.style.transition}}};
-  function zoomPage(x,y,s,ms,ease){for(const el of pageEls()){keep(el);if(s!==1||!el.style.transformOrigin){const r=el.getBoundingClientRect();el.style.transformOrigin=`${x-r.left}px ${y-r.top}px`}
-      el.style.transition=ms?`transform ${ms}ms ${ease},filter ${ms}ms ${ease}`:'none';el.style.transform=s===1?(el._z0.t||''):`scale(${s})`;el.style.filter=s===1?(el._z0.f||''):'blur(1.5px)'}}
-  function clearZoom(){for(const el of pageEls()){if(!el._z0)continue;const z=el._z0;el.style.transition='none';el.style.transform=z.t;el.style.filter=z.f;el.style.transformOrigin=z.o;void el.offsetWidth;el.style.transition=z.tr;delete el._z0;delete el.dataset.zk}}
+  function zoomPage(x,y,s,ms,ease){const zoom=s!==1;for(const el of pageEls()){if(el.id==='rmRip')continue;keep(el);if(el._z0.op===undefined)el._z0.op=el.style.opacity;
+      if(el.classList.contains('side')&&el.classList.contains('r')&&el.offsetWidth){if(zoom){const r=el.getBoundingClientRect();el.style.transformOrigin=`${x-r.left}px ${y-r.top}px`}
+        el.style.transition=ms?`transform ${ms}ms ${ease},opacity ${ms}ms ${ease}`:'none';el.style.transform=zoom?`scale(${s})`:(el._z0.t||'');el.style.opacity=zoom?'.9':(el._z0.op||'');continue}
+      el.style.transition=ms?`opacity ${Math.round(ms*.75)}ms ease`:'none';el.style.opacity=zoom?'0':(el._z0.op||'')}}
+  function clearZoom(){for(const el of pageEls()){if(!el._z0)continue;const z=el._z0;el.style.transition='none';el.style.transform=z.t;el.style.filter=z.f;el.style.transformOrigin=z.o;el.style.opacity=z.op||'';void el.offsetWidth;el.style.transition=z.tr;delete el._z0;delete el.dataset.zk}}
   function enter(x,y){if(open||busy)return;if(!learned.size){toast('Add some words first — then they will float in the sea of words.');return}busy=true;origin={x,y};
     wave(1500);zoomPage(x,y,5.5,1350,'cubic-bezier(.7,0,.85,.35)');
     setTimeout(()=>{gateEl.className='';gateEl.hidden=false;void gateEl.offsetWidth;gateEl.classList.add('show')},950);
@@ -13358,6 +13359,7 @@ async function boot(){
   if('serviceWorker' in navigator&&location.protocol!=='file:'){navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{try{r.update()}catch(e){}}).catch(e=>console.warn(e));navigator.serviceWorker.addEventListener('message',e=>{if(e.data&&e.data.type==='updated'){toast('A new version of the app is ready');toastAct('Reload now',()=>location.reload())}});
     setTimeout(async()=>{try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});const j=await r.json();if(j.build&&j.build!==APP_BUILD){toast('A new version of the app is ready');toastAct('Reload now',()=>location.reload())}}catch(e){}},2500)}
 }
+document.body.insertAdjacentHTML('beforeend',`<div id="buildTag" style="text-align:center;font-size:12px;opacity:.55;padding:18px 0 26px">HSK word tracker · build ${APP_BUILD}</div>`);
 boot().catch(e=>{console.error(e);$('#store').textContent='Couldn’t load the word list.'});
 }
 </script>
