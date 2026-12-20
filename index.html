@@ -332,10 +332,10 @@ claude-header{flex:1 1 100%}
 <style>
 #chTip{position:fixed;z-index:95;left:0;top:0;max-width:320px;min-width:180px;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:10px 12px 8px;box-shadow:0 14px 34px -10px rgba(0,0,0,.45);font-size:14px;line-height:1.45}
 #chTip[hidden]{display:none}
-#chHi{position:fixed;z-index:94;pointer-events:none;display:grid;place-items:center;border-radius:8px;background:color-mix(in srgb,var(--acc) 16%,var(--card));box-shadow:0 0 0 2px color-mix(in srgb,var(--acc) 55%,transparent),0 6px 18px -6px rgba(0,0,0,.45);line-height:1;transform:scale(1.4);transform-origin:50% 60%}
+#chHi{position:fixed;z-index:94;pointer-events:none;display:grid;place-items:center;border-radius:8px;box-shadow:0 0 0 2px rgba(200,80,55,.6),0 6px 18px -6px rgba(0,0,0,.4);line-height:1;transform:scale(var(--hs,1.4));transform-origin:50% 60%}
 #chHi[hidden]{display:none}
 #chHi.pop{animation:chpop .5s cubic-bezier(.3,1.6,.5,1)}
-@keyframes chpop{0%{transform:scale(1) rotate(0)}35%{transform:scale(1.55) rotate(-7deg)}60%{transform:scale(1.35) rotate(5deg)}80%{transform:scale(1.42) rotate(-2deg)}100%{transform:scale(1.4) rotate(0)}}
+@keyframes chpop{0%{transform:scale(1) rotate(0)}35%{transform:scale(calc(var(--hs,1.4) * 1.1)) rotate(-7deg)}60%{transform:scale(calc(var(--hs,1.4) * .97)) rotate(5deg)}80%{transform:scale(calc(var(--hs,1.4) * 1.02)) rotate(-2deg)}100%{transform:scale(var(--hs,1.4)) rotate(0)}}
 .chline{flex-basis:100%;font-size:13px;color:var(--mute);margin-top:3px;line-height:1.6}
 .chline:empty{display:none}
 .chline .zh{font-size:15px;color:var(--ink)}.chline b{color:var(--acc);font-weight:600;margin:0 3px}
@@ -11714,7 +11714,7 @@ var HanziWriter=function(){"use strict";var t,e,r;const i="undefined"==typeof wi
 </script>
 <script>
 {
-const APP_BUILD='33';
+const APP_BUILD='34';
 const LV=['HSK 1','HSK 2','HSK 3','HSK 4','HSK 5','HSK 6','HSK 7–9'];
 const SIZE=[300,200,500,1000,1600,1800,5600];
 const LVC=[['藤黄','gamboge yellow'],['石青','azurite blue'],['橘红','tangerine'],['朱砂','cinnabar red'],['靛青','indigo'],['绛紫','plum purple'],['翡翠','jade green']];const NUMZ=['一','二','三','四','五','六','高'];
@@ -12387,7 +12387,9 @@ function fillCharList(el,word){if(!el)return;loadChars().then(()=>{el.innerHTML=
   function place(rc){tip.style.left='0px';tip.style.top='0px';const w=tip.offsetWidth,h=tip.offsetHeight;let l=rc.left+rc.width/2-w/2;l=Math.max(8,Math.min(innerWidth-w-8,l));let t=rc.top-h-10;if(t<8)t=rc.bottom+10;tip.style.left=l+'px';tip.style.top=t+'px'}
   const hi=$('#chHi');let hiKey='';
   function mark(hit){const k=hit.ch+'|'+Math.round(hit.rect.left)+'|'+Math.round(hit.rect.top);if(k===hiKey&&!hi.hidden)return;hiKey=k;const cs=getComputedStyle(hit.node.parentElement);const r=hit.rect;
-    hi.textContent=hit.ch;hi.style.cssText=`left:${r.left-2}px;top:${r.top-1}px;width:${r.width+4}px;height:${r.height+2}px;font-family:${cs.fontFamily};font-size:${cs.fontSize};font-weight:${cs.fontWeight};color:${cs.color}`;
+    let bg='',el=hit.node.parentElement;while(el&&el!==document.documentElement){const c=getComputedStyle(el).backgroundColor;if(c&&c!=='transparent'&&!/rgba\([^)]*,\s*0\)$/.test(c)){bg=c;break}el=el.parentElement}if(!bg)bg=getComputedStyle(document.body).backgroundColor||'#fff';
+    const fs=parseFloat(cs.fontSize)||16;const hs=fs>60?1.1:fs>36?1.2:fs>24?1.3:1.4;
+    hi.textContent=hit.ch;hi.style.cssText=`left:${r.left-2}px;top:${r.top-1}px;width:${r.width+4}px;height:${r.height+2}px;font-family:${cs.fontFamily};font-size:${cs.fontSize};font-weight:${cs.fontWeight};color:${cs.color};background:color-mix(in srgb,#d9653f 14%,${bg});--hs:${hs}`;
     hi.hidden=false;hi.classList.remove('pop');void hi.offsetWidth;hi.classList.add('pop')}
   function show(hit){cur=hit.ch;lastRect=hit.rect;const ch=hit.ch;
     const render=()=>{if(cur!==ch)return;const ix=(byBase.get(ch)||[])[0];const lv=ix!=null?W[ix][2]:null;const known=[...learned.values()].some(v=>baseOf(v.w)===ch);
