@@ -11602,7 +11602,7 @@ var HanziWriter=function(){"use strict";var t,e,r;const i="undefined"==typeof wi
 </script>
 <script>
 {
-const APP_BUILD='27';
+const APP_BUILD='28';
 const LV=['HSK 1','HSK 2','HSK 3','HSK 4','HSK 5','HSK 6','HSK 7–9'];
 const SIZE=[300,200,500,1000,1600,1800,5600];
 const LVC=[['藤黄','gamboge yellow'],['石青','azurite blue'],['橘红','tangerine'],['朱砂','cinnabar red'],['靛青','indigo'],['绛紫','plum purple'],['翡翠','jade green']];const NUMZ=['一','二','三','四','五','六','高'];
@@ -12127,9 +12127,10 @@ $('#thBtn').addEventListener('click',()=>{theme=THEMES[(THEMES.indexOf(theme)+1)
     (function f(){const k=(performance.now()-s)/ms;if(k>=1){document.body.classList.remove('wavy');D.setAttribute('scale',0);return}const amp=Math.sin(Math.PI*k);
       D.setAttribute('scale',(amp*30).toFixed(1));Tb.setAttribute('baseFrequency',`${(.004+.006*k).toFixed(4)} ${(.012+.012*Math.sin(k*6)).toFixed(4)}`);requestAnimationFrame(f)})()}
   const pageEls=()=>[...document.body.children].filter(el=>!/^(SCRIPT|STYLE|DIALOG|svg)$/i.test(el.tagName)&&el!==realm&&el!==gateEl&&el.id!=='toast'&&el.id!=='celebrate');
-  function zoomPage(x,y,s,ms,ease){for(const el of pageEls()){if(s!==1||!el.style.transformOrigin){const r=el.getBoundingClientRect();el.style.transformOrigin=`${x-r.left}px ${y-r.top}px`}
-      el.style.transition=ms?`transform ${ms}ms ${ease},filter ${ms}ms ${ease}`:'none';el.style.transform=s===1?'':`scale(${s})`;el.style.filter=s===1?'':'blur(1.5px)'}}
-  function clearZoom(){for(const el of pageEls()){el.style.transition='none';el.style.transform='';el.style.filter='';el.style.transformOrigin=''}}
+  const keep=el=>{if(!('zk' in el.dataset)){el.dataset.zk='1';el._z0={t:el.style.transform,o:el.style.transformOrigin,f:el.style.filter,tr:el.style.transition}}};
+  function zoomPage(x,y,s,ms,ease){for(const el of pageEls()){keep(el);if(s!==1||!el.style.transformOrigin){const r=el.getBoundingClientRect();el.style.transformOrigin=`${x-r.left}px ${y-r.top}px`}
+      el.style.transition=ms?`transform ${ms}ms ${ease},filter ${ms}ms ${ease}`:'none';el.style.transform=s===1?(el._z0.t||''):`scale(${s})`;el.style.filter=s===1?(el._z0.f||''):'blur(1.5px)'}}
+  function clearZoom(){for(const el of pageEls()){if(!el._z0)continue;const z=el._z0;el.style.transition='none';el.style.transform=z.t;el.style.filter=z.f;el.style.transformOrigin=z.o;void el.offsetWidth;el.style.transition=z.tr;delete el._z0;delete el.dataset.zk}}
   function enter(x,y){if(open||busy)return;if(!learned.size){toast('Add some words first — then they will float in the sea of words.');return}busy=true;origin={x,y};
     wave(1500);zoomPage(x,y,5.5,1350,'cubic-bezier(.7,0,.85,.35)');
     setTimeout(()=>{gateEl.className='';gateEl.hidden=false;void gateEl.offsetWidth;gateEl.classList.add('show')},950);
