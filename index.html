@@ -244,13 +244,15 @@ claude-header{flex:1 1 100%}
   <div class="wsea"><div class="wave v1"></div><div class="wave v2"></div><div class="wave v3"></div></div>
   <div class="wboat" title="Your boat is waiting"></div>
   <div class="wtop"><button type="button" id="wBack">← Sail back</button>
-    <div class="ttl"><span class="kai" lang="zh">世界地图</span>World map</div>
+    <div class="ttl"><span class="kai" lang="zh" id="wTtlZh">世界地图</span><span id="wTtlEn">World map</span></div>
+    <div class="wmaps" role="group" aria-label="Map"><button type="button" data-map="world" class="on">🌏 World 世界</button><button type="button" data-map="china">🏮 China 中国</button></div>
     <div class="wmodes" role="group" aria-label="Mode"><button type="button" data-wm="explore" class="on">Explore 探索</button><button type="button" data-wm="test">Test 测验</button></div></div>
   <div class="wmapwrap"><svg id="wMap" viewBox="0 0 2000 1040" aria-label="World map"><defs><pattern id="wWav" width="60" height="22" patternUnits="userSpaceOnUse"><path d="M0 14 Q15 6 30 14 T60 14" fill="none" stroke="#7d9a96" stroke-opacity=".35" stroke-width="1.2"/></pattern></defs>
     <rect class="wocean" x="-4000" y="-4000" width="10000" height="10000"/><rect x="-4000" y="-4000" width="10000" height="10000" fill="url(#wWav)"/><g id="wC"></g><g id="wD"></g><g id="wL"></g><g id="wFx"></g></svg>
     <div class="wzoom"><button type="button" data-z="in" aria-label="Zoom in">＋</button><button type="button" data-z="out" aria-label="Zoom out">－</button><button type="button" data-z="reset" aria-label="Whole world">⟲</button></div>
     <div id="wTip" hidden></div><div id="wInfo" hidden></div><div id="wQ" hidden></div>
-    <div class="wsrc">Map: Natural Earth (public domain) · Chinese names: standard Mainland usage · Drag to move, scroll or pinch to zoom</div></div>
+    <div class="wsrc" id="wSrc">Map: Natural Earth (public domain) · Chinese names: standard Mainland usage · Drag to move, scroll or pinch to zoom</div></div>
+  <div id="wPhoto" hidden role="dialog" aria-label="Photo"><figure><img alt=""><figcaption></figcaption></figure><button type="button" class="x" aria-label="Close photo">✕</button></div>
 </div>
 <div id="wFade" aria-hidden="true"></div>
 <style>
@@ -310,6 +312,23 @@ claude-header{flex:1 1 100%}
 #wInfo button{background:#efe5d0;color:#2b2925;border-color:#d8c8a8}
 #world .chip{background:#e2f0e5;color:#2f6b46;border:1px solid #a9d2b4;border-radius:999px;padding:6px 12px;font-weight:600;font-size:14px;display:inline-flex;align-items:center}
 #wQ .nchips{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin-top:8px}#wQ .nchips button{min-height:34px;padding:4px 14px;border-radius:999px}#wQ .nchips button.on{background:#a8402d;color:#fff;border-color:#a8402d}#wQ .nchips button:disabled{opacity:.4;cursor:not-allowed}
+#world .wmaps{display:flex;gap:6px}#world .wmaps button.on{background:#2f5d55;color:#fff;border-color:#2f5d55}
+#wInfo{max-height:calc(100% - 50px);overflow:auto}
+#wInfo .sub{font-size:13px;color:#77705f;margin-top:4px;line-height:1.5}#wInfo .sub b{color:#2b2925;font-family:"Noto Serif SC","Songti SC",serif;font-size:15px}
+#wInfo .sub a,#wInfo .lnk{color:#a8402d;cursor:pointer;text-decoration:underline;text-underline-offset:2px}
+#wInfo .fam{margin-top:8px;font-size:14px;line-height:1.55}#wInfo .lab{color:#77705f;font-size:12px;text-transform:uppercase;letter-spacing:.05em;margin-bottom:2px}
+#wInfo .wph{margin-top:10px;border-radius:10px;overflow:hidden;background:#e9dfc9;min-height:60px;position:relative}
+#wInfo .wph img{display:block;width:100%;max-height:220px;object-fit:cover;cursor:zoom-in}
+#wInfo .wph .ld{padding:22px 10px;text-align:center;color:#77705f;font-size:13px}
+#wInfo .cap{font-size:11px;color:#77705f;margin-top:3px;line-height:1.5}#wInfo .cap a{color:#77705f}
+#wD circle.cap{fill:#c8553d}#wD circle.ok{fill:#8fc79e!important}#wD circle.bad{fill:#e58a7a!important}#wD circle.target{fill:#f6c453!important;animation:tpulse .6s ease-in-out infinite alternate}#world.testing #wD circle.cap{fill:#f4ecd8}
+#wPhoto{position:absolute;inset:0;z-index:20;background:rgba(20,16,12,.86);display:grid;place-items:center;padding:24px}
+#wPhoto[hidden]{display:none}
+#wPhoto figure{margin:0;max-width:min(1100px,94vw);text-align:center}
+#wPhoto img{max-width:100%;max-height:78vh;border-radius:10px;box-shadow:0 20px 60px rgba(0,0,0,.6);background:#222}
+#wPhoto figcaption{color:#efe6d4;margin-top:10px;font-size:15px}#wPhoto figcaption a{color:#f3c98b}
+#wPhoto .x{position:absolute;right:16px;top:12px;background:rgba(255,252,244,.9);color:#2b2925;border-color:#cdbf9f;font-size:20px;min-height:0;padding:6px 12px}
+@media(max-width:700px){#world .wmaps{order:3}#wInfo .wph img{max-height:160px}html #world .wtop{gap:6px;padding-top:8px;padding-bottom:6px}html #world .wtop button{padding:5px 10px;font-size:14px;min-height:34px}html #world .wmapwrap{top:196px}}
 #world .wsrc{position:absolute;right:10px;bottom:6px;font-size:11px;color:#5d5449;background:rgba(244,237,222,.75);padding:2px 8px;border-radius:6px}
 #wFade{position:fixed;inset:0;z-index:96;background:#000;opacity:0;pointer-events:none;transition:opacity 1.2s ease}
 #wFade.on{opacity:1;pointer-events:auto}
@@ -11714,7 +11733,7 @@ var HanziWriter=function(){"use strict";var t,e,r;const i="undefined"==typeof wi
 </script>
 <script>
 {
-const APP_BUILD='34';
+const APP_BUILD='35';
 const LV=['HSK 1','HSK 2','HSK 3','HSK 4','HSK 5','HSK 6','HSK 7–9'];
 const SIZE=[300,200,500,1000,1600,1800,5600];
 const LVC=[['藤黄','gamboge yellow'],['石青','azurite blue'],['橘红','tangerine'],['朱砂','cinnabar red'],['靛青','indigo'],['绛紫','plum purple'],['翡翠','jade green']];const NUMZ=['一','二','三','四','五','六','高'];
@@ -12430,44 +12449,54 @@ const boatSVG=wave=>`<svg class="boatsvg" viewBox="0 0 200 130" aria-hidden="tru
   world.querySelector('.wboat').innerHTML=boatSVG(true);
   document.addEventListener('click',e=>{if(e.target.closest('[data-world]'))go(true)});
   let open=false,busy=false,W0=null,mode='explore',vb={x:0,y:0,w:2000,h:1040},sel=null,hov=null;
+  const MAPS={world:{url:'world.json',D:null,zh:'世界地图',en:'World map',re:/countr|国家/i,LN:'Countries',one:'country',many:'countries',src:'Map: Natural Earth (public domain) · Chinese names: standard Mainland usage · Drag to move, scroll or pinch to zoom'},
+    china:{url:'china.json',D:null,zh:'中国地图',en:'China map',re:/china|中国地名|省份|province/i,LN:'China places',one:'place',many:'places',src:'Map: Apache ECharts China map (Apache-2.0) · Photos: Wikipedia · Drag to move, scroll or pinch to zoom'}};
+  let cur='world';try{const m=localStorage.getItem('hsk-tracker-wmap');if(MAPS[m])cur=m}catch(e){}
+  const M=()=>MAPS[cur];
   const svg=$('#wMap'),gC=$('#wC'),gD=$('#wD'),gL=$('#wL'),gFx=$('#wFx'),tip=$('#wTip'),info=$('#wInfo'),qbox=$('#wQ');const NS='http://www.w3.org/2000/svg';
   // ---- open / close: the boat sails behind the mountains, the screen fades through black ----
   function go(quick){if(open||busy)return;busy=true;const vis=boat&&boat.offsetParent&&boat.getBoundingClientRect().width>0&&!quick;
     if(vis){boat.classList.remove('back');void boat.offsetWidth;boat.classList.add('sail')}
     setTimeout(()=>fade.classList.add('on'),vis?1500:0);
-    setTimeout(()=>{load().then(()=>{world.hidden=false;document.documentElement.style.overflow='hidden';setMode('explore');resetView();fade.classList.remove('on');fade.style.transition='opacity 1.7s ease';
-      setTimeout(()=>{fade.style.transition='';busy=false;open=true},1700)}).catch(()=>{fade.classList.remove('on');if(boat)boat.classList.remove('sail');busy=false;toast('Couldn’t load the map (world.json). Check your internet.')})},vis?2800:1250)}
+    setTimeout(()=>{showMapName();load().then(()=>{world.hidden=false;document.documentElement.style.overflow='hidden';setMode('explore');resetView();fade.classList.remove('on');fade.style.transition='opacity 1.7s ease';
+      setTimeout(()=>{fade.style.transition='';busy=false;open=true},1700)}).catch(()=>{fade.classList.remove('on');if(boat)boat.classList.remove('sail');busy=false;toast(`Couldn’t load the map (${M().url}). Check your internet.`)})},vis?2800:1250)}
   function leave(){if(!open||busy)return;busy=true;fade.classList.add('on');
     setTimeout(()=>{world.hidden=true;document.documentElement.style.overflow='';hideInfo();qbox.hidden=true;fade.style.transition='opacity 1.4s ease';fade.classList.remove('on');
       if(boat){boat.classList.remove('sail');void boat.offsetWidth;boat.classList.add('back')}
       setTimeout(()=>{fade.style.transition='';busy=false;open=false;if(boat)setTimeout(()=>boat.classList.remove('back'),900)},1400)},1250)}
   $('#wBack').addEventListener('click',leave);
-  addEventListener('keydown',e=>{if(!open)return;if(e.key==='Escape'){e.preventDefault();e.stopPropagation();if(!info.hidden)hideInfo();else leave()}},true);
+  addEventListener('keydown',e=>{if(!open)return;if(e.key==='Escape'){e.preventDefault();e.stopPropagation();if(!ph.hidden)ph.hidden=true;else if(!info.hidden)hideInfo();else leave()}},true);
   // ---- data ----
-  function load(){if(W0)return Promise.resolve(W0);return fetch('world.json').then(r=>{if(!r.ok)throw new Error(r.status);return r.json()}).then(d=>{W0=d;build();return d})}
+  function load(){const m=M();if(m.D){if(W0!==m.D){W0=m.D;build()}return Promise.resolve(W0)}return fetch(m.url).then(r=>{if(!r.ok)throw new Error(r.status);return r.json()}).then(d=>{m.D=d;W0=d;build();return d})}
+  function showMapName(){const m=M();$('#wTtlZh').textContent=m.zh;$('#wTtlEn').textContent=m.en;$('#wSrc').textContent=m.src;world.classList.toggle('cn',cur==='china');world.querySelectorAll('[data-map]').forEach(b=>b.classList.toggle('on',b.dataset.map===cur))}
+  function switchMap(m){if(!MAPS[m]||m===cur&&W0===MAPS[m].D)return;const prev=cur;cur=m;try{localStorage.setItem('hsk-tracker-wmap',m)}catch(e){}hideInfo();tip.hidden=true;T=null;qbox.hidden=true;
+    showMapName();load().then(()=>{setMode('explore');resetView()}).catch(()=>{cur=prev;showMapName();toast(`Couldn’t load the map (${MAPS[m].url}). Check your internet.`)})}
+  world.querySelector('.wmaps').addEventListener('click',e=>{const b=e.target.closest('[data-map]');if(b)switchMap(b.dataset.map)});
   function build(){gC.innerHTML='';gD.innerHTML='';gL.innerHTML='';
     W0.c.forEach((c,i)=>{const el=document.createElementNS(NS,'path');el.setAttribute('d',c.d);el.dataset.i=i;c.el=el;gC.appendChild(el);
-      const t=document.createElementNS(NS,'text');t.setAttribute('x',c.x);t.setAttribute('y',c.y);t.textContent=c.zh;c.t=t;c.fs=Math.max(4.5,Math.min(26,Math.sqrt(c.a)*.12));t.setAttribute('font-size',c.fs);gL.appendChild(t)});
+      const t=document.createElementNS(NS,'text');t.setAttribute('x',c.x);t.setAttribute('y',c.y);t.textContent=c.zh;c.t=t;c.fs=Math.max(4.5,Math.min(26,Math.sqrt(c.a)*.12));t.setAttribute('font-size',c.fs);gL.appendChild(t);
+      if(c.dot){const o=document.createElementNS(NS,'circle');o.setAttribute('cx',c.x);o.setAttribute('cy',c.y);o.setAttribute('r',5);o.dataset.i=i;o.setAttribute('class','cap');c.del=o;gD.appendChild(o);c.t.setAttribute('y',c.y-10);c.a=Math.max(c.a,600)}});
     W0.dots.forEach((c,i)=>{const el=document.createElementNS(NS,'circle');el.setAttribute('cx',c.x);el.setAttribute('cy',c.y);el.setAttribute('r',4);el.dataset.d=i;c.el=el;gD.appendChild(el);
-      const t=document.createElementNS(NS,'text');t.setAttribute('x',c.x);t.setAttribute('y',c.y-9);t.textContent=c.zh;c.t=t;c.fs=6;c.a=40;t.setAttribute('font-size',6);gL.appendChild(t)});
+      const t=document.createElementNS(NS,'text');t.setAttribute('x',c.x);t.setAttribute('y',c.y-9);t.textContent=c.zh;c.t=t;c.fs=6;c.a=c.k==='c'?(c.cap?700:260):40;if(c.cap)el.setAttribute('class','cap');t.setAttribute('font-size',6);gL.appendChild(t)});
     paint()}
   const all=()=>W0?W0.c.concat(W0.dots):[];
   // ---- connection with the word list named "Countries" (or 国家) ----
-  function cList(create){let l=lists.find(l=>/countr|国家/i.test(l.name||''));if(!l&&create){l={id:newId(),name:'Countries',color:LCOL[LCOL.length-1],words:[],t:Date.now()};lists.push(l)}return l}
+  function cList(create){const m=M();let l=lists.find(l=>m.re.test(l.name||''));if(!l&&create){l={id:newId(),name:m.LN,color:LCOL[(cur==='china'?2:LCOL.length-1)%LCOL.length],words:[],t:Date.now()};lists.push(l)}return l}
   const ckey=c=>{const ix=(byBase.get(c.zh)||[])[0];return ix!=null?keyH(ix):keyX(c.zh)};
   function inList(c){const l=cList();return !!l&&l.words.includes(ckey(c))}
   function addCountry(c){lastAdded=[];const ix=(byBase.get(c.zh)||[])[0];let k;
     if(ix!=null){addHSK(ix,today());k=keyH(ix)}else{k=keyX(c.zh);if(!addX(c.zh,{py:c.py,m:c.en},today())){const v=learned.get(k);if(v&&!v.py){v.py=c.py;v.m=v.m||c.en}}}
     const l=cList(true);if(!l.words.includes(k))l.words.push(k);const added=lastAdded.slice();commit();lsSave();if(typeof renderLists==='function')renderLists();paint();
-    toast(added.length?`${c.zh} added to your Countries list and learned words`:`${c.zh} added to your Countries list`)}
+    toast(added.length?`${c.zh} added to your ${M().LN} list and learned words`:`${c.zh} added to your ${M().LN} list`)}
   function paint(){for(const c of all()){c.el.classList.toggle('lst',!!c.list);c.el.classList.toggle('mine',inList(c))}}
   // ---- view: pan & zoom ----
   function setVB(){svg.setAttribute('viewBox',`${vb.x.toFixed(1)} ${vb.y.toFixed(1)} ${vb.w.toFixed(1)} ${vb.h.toFixed(1)}`);labels()}
-  function resetView(){vb={x:0,y:0,w:2000,h:1040};setVB()}
+  function resetView(){if(cur==='china'){const r=svg.getBoundingClientRect();if(r.width&&r.height){const t=Math.min(r.width/1380,r.height/1000);const w=Math.min(r.width/t,r.height/(.52*t));vb={x:1000-w/2,y:525-w*.26,w,h:w*.52};setVB();return}}vb={x:0,y:0,w:2000,h:1040};setVB()}
   function scale(){const r=svg.getBoundingClientRect();return Math.min(r.width/vb.w,r.height/vb.h)}
   function labels(){if(!W0)return;const s=scale();const z=2000/vb.w;for(const c of all()){const scr=Math.sqrt(c.a)*s;const show=scr>26||(c.list&&scr>16&&z>1.6);c.t.style.display=show?'':'none';
       const f=Math.max(c.fs,Math.min(c.fs*2.2,11/s));c.t.setAttribute('font-size',f.toFixed(1));c.t.setAttribute('stroke-width',(f*.18).toFixed(2))}
-    for(const c of W0.dots)c.el.setAttribute('r',(5/s).toFixed(2))}
+    for(const c of W0.dots){c.el.setAttribute('r',((c.k==='c'&&!c.cap?3.6:5)*(c.k==='c'?Math.min(1,Math.max(.45,s/.7)):1)/s).toFixed(2));c.t.setAttribute('y',(c.y-9/s).toFixed(1))}
+    for(const c of W0.c)if(c.del){c.del.setAttribute('r',(5/s).toFixed(2));c.t.setAttribute('y',(c.y-9/s).toFixed(1))}}
   function toSvg(cx,cy){const r=svg.getBoundingClientRect();const s=scale();const ox=(r.width-vb.w*s)/2,oy=(r.height-vb.h*s)/2;return {x:vb.x+(cx-r.left-ox)/s,y:vb.y+(cy-r.top-oy)/s}}
   function zoomAt(cx,cy,f){const p0=toSvg(cx,cy);const nw=Math.max(140,Math.min(2400,vb.w/f));const k=nw/vb.w;vb.x=p0.x-(p0.x-vb.x)*k;vb.y=p0.y-(p0.y-vb.y)*k;vb.w=nw;vb.h=nw*1040/2000;setVB()}
   function zoomTo(c,minW=420){const b=c.b||[[c.x-20,c.y-20],[c.x+20,c.y+20]];const w=Math.max(minW,(b[1][0]-b[0][0])*2.4);vb.w=Math.min(2000,w);vb.h=vb.w*1040/2000;vb.x=(b[0][0]+b[1][0])/2-vb.w/2;vb.y=(b[0][1]+b[1][1])/2-vb.h/2;setVB()}
@@ -12486,45 +12515,86 @@ const boatSVG=wave=>`<svg class="boatsvg" viewBox="0 0 200 130" aria-hidden="tru
     if(b.dataset.z==='reset')resetView();else zoomAt(r.left+r.width/2,r.top+r.height/2,b.dataset.z==='in'?1.5:1/1.5)});
   const itemOf=t=>{if(!t||!W0)return null;if(t.dataset&&t.dataset.i!=null)return W0.c[+t.dataset.i];if(t.dataset&&t.dataset.d!=null)return W0.dots[+t.dataset.d];return null};
   function hover(e){const c=itemOf(e.target.closest&&e.target.closest('#wC path,#wD circle'));if(c!==hov){if(hov)hov.el.classList.remove('hov');hov=c;if(c)c.el.classList.add('hov')}
-    if(c&&mode==='explore'){const r=svg.parentElement.getBoundingClientRect();tip.textContent=c.en;tip.style.left=(e.clientX-r.left)+'px';tip.style.top=(e.clientY-r.top)+'px';tip.hidden=false}else tip.hidden=true}
-  function pick(e){const c=itemOf(document.elementFromPoint(e.clientX,e.clientY)?.closest('#wC path,#wD circle'));if(!c){if(mode==='explore')hideInfo();return}
+    if(c&&mode==='explore'){const r=svg.parentElement.getBoundingClientRect();tip.textContent=c.k==='c'?`${c.en} · ${regionOf(c)?.en||''}`:c.en;tip.style.left=(e.clientX-r.left)+'px';tip.style.top=(e.clientY-r.top)+'px';tip.hidden=false}else tip.hidden=true}
+  function nearDot(e,px){const s=scale();const p0=toSvg(e.clientX,e.clientY);let best=null,bd=1e9;for(const d of W0.dots){const dd=Math.hypot(d.x-p0.x,d.y-p0.y)*s;if(dd<bd){bd=dd;best=d}}return bd<=px?best:null}
+  function pick(e){let c=itemOf(document.elementFromPoint(e.clientX,e.clientY)?.closest('#wC path,#wD circle'));
+    if(mode==='test'&&T&&!T.done&&cur==='china'){const want=T.q[T.i];
+      if(want.k==='c'){const p0=toSvg(e.clientX,e.clientY);if(Math.hypot(want.x-p0.x,want.y-p0.y)*scale()<=14)c=want;else{const d=nearDot(e,20);if(d)c=d}}
+      else if(c&&c.k==='c')c=regionOf(c)}
+    if(!c){if(mode==='explore')hideInfo();return}
     if(mode==='explore')showInfo(c);else answer(c)}
   // ---- explore: a country's card ----
-  function showInfo(c){sel=c;const on=inList(c);
+  const regionOf=c=>W0&&W0.c.find(r=>r.zh===c.p);
+  const cityOf=zh=>W0&&W0.dots.find(d=>d.zh===zh);
+  const TY={'省':'Province 省','自治区':'Autonomous region 自治区','直辖市':'Municipality 直辖市','特别行政区':'Special administrative region 特别行政区'};
+  const PH=new Map();
+  async function photoFor(titles){for(const t of titles){if(!t)continue;if(PH.has(t)){const v=PH.get(t);if(v)return v;continue}
+      try{const r=await fetch('https://en.wikipedia.org/api/rest_v1/page/summary/'+encodeURIComponent(t.replace(/ /g,'_')));if(!r.ok){PH.set(t,null);continue}const j=await r.json();
+        const s=j.type!=='disambiguation'&&j.thumbnail&&j.thumbnail.source;if(!s){PH.set(t,null);continue}
+        const v={thumb:s,mid:s.replace(/\/\d+px-/,'/640px-'),big:s.replace(/\/\d+px-/,'/1280px-'),orig:(j.originalimage&&j.originalimage.source)||s,url:j.content_urls&&j.content_urls.desktop&&j.content_urls.desktop.page,title:j.title};PH.set(t,v);return v}catch(e){}}
+    return null}
+  function morePics(c){const q=encodeURIComponent(c.zh+(c.k==='c'?'':' 风景'));return `More photos: <a href="https://image.baidu.com/search/index?tn=baiduimage&word=${q}" target="_blank" rel="noopener">百度图片 Baidu</a> · <a href="https://cn.bing.com/images/search?q=${encodeURIComponent(c.en+' China')}" target="_blank" rel="noopener">Bing</a>`}
+  function fillPhoto(c){const box=info.querySelector('.wph');if(!box)return;const cap=info.querySelector('.cap');
+    photoFor([c.img,c.en+(c.k==='c'?'':''),c.en]).then(v=>{if(sel!==c)return;
+      if(!v){box.innerHTML='<div class="ld">The photo couldn’t load — Wikipedia may be blocked on this network.</div>';return}
+      const im=new Image();im.alt=`${c.en} — photo`;im.loading='lazy';im.onerror=()=>{if(im.src!==v.thumb)im.src=v.thumb};im.src=v.mid;im.title='Click to see it bigger';
+      im.addEventListener('click',()=>bigPhoto(c,v));box.innerHTML='';box.appendChild(im);
+      cap.innerHTML=`Photo: <a href="${esc(v.url||'#')}" target="_blank" rel="noopener">Wikipedia · ${esc(v.title)}</a><br>${morePics(c)}`})}
+  const ph=$('#wPhoto');
+  function bigPhoto(c,v){const im=ph.querySelector('img');im.onerror=()=>{if(im.src!==v.orig)im.src=v.orig};im.src=v.big;im.alt=c.en;
+    ph.querySelector('figcaption').innerHTML=`<b style="font-size:20px">${esc(c.zh)}</b> ${esc(c.py)} · ${esc(c.en)} — <a href="${esc(v.url||'#')}" target="_blank" rel="noopener">Wikipedia: ${esc(v.title)}</a>`;ph.hidden=false}
+  ph.addEventListener('click',e=>{if(e.target===ph||e.target.closest('.x'))ph.hidden=true});
+  function cnCard(c,on){const r=c.k==='c'?regionOf(c):null;const capC=c.cap?cityOf(c.cap):null;
+    const sub=c.k==='p'?`${TY[c.ty]||c.ty} · short name 简称 <b>${esc(c.ab)}</b> ${esc(c.abpy)}${c.cap?`<br>Capital 省会: <a data-wi="city" data-z="${esc(c.cap)}"><b>${esc(c.cap)}</b> ${esc(capC?capC.en:'')}</a>`:''}`
+      :`${c.cap?'Capital 省会 of':'City 城市 in'} <a data-wi="region" data-z="${esc(c.p)}"><b>${esc(c.p)}</b> ${esc(r?r.en:'')}</a>`;
+    return `<button type="button" class="x" data-wi="close" aria-label="Close">✕</button><div class="zh">${esc(c.zh)}</div><div><span class="py">${esc(c.py)}</span> ${sayBtn(c.zh)}</div><div style="font-size:16px;margin-top:2px">${esc(c.en)}</div>
+      <div class="sub">${sub}</div><div class="fam"><div class="lab">Famous for 以…闻名</div>${esc(c.fam)}</div>
+      <div class="wph"><div class="ld">Loading photo…</div></div><div class="cap">${morePics(c)}</div>
+      <div class="acts">${on?'<span class="chip">✓ In your China places list</span>':`<button type="button" class="pri" data-wi="add">＋ Add to my China places list</button>`}<button type="button" data-wi="zoom">Zoom here</button></div>
+      ${on?'':'<div class="small" style="color:#77705f;margin-top:6px">Adding it also counts it as a learned word.</div>'}`}
+  function showInfo(c){sel=c;const on=inList(c);if(c.k){info.innerHTML=cnCard(c,on);info.hidden=false;info.scrollTop=0;fillPhoto(c);return}
     info.innerHTML=`<button type="button" class="x" data-wi="close" aria-label="Close">✕</button><div class="zh">${esc(c.zh)}</div><div><span class="py">${esc(c.py)}</span> ${sayBtn(c.zh)}</div><div style="font-size:16px;margin-top:2px">${esc(c.en)}</div>
       ${c.langs&&c.langs.length?`<div class="lg"><div style="color:#77705f;font-size:12px;text-transform:uppercase;letter-spacing:.05em">Language${c.langs.length>1?'s':''} 语言</div>${c.langs.map(l=>`<div><b>${esc(l[0])}</b> ${esc(l[1])} · ${esc(l[2])}</div>`).join('')}</div>`:''}
-      <div class="acts">${on?'<span class="chip">✓ In your Countries list</span>':`<button type="button" class="pri" data-wi="add">＋ Add to my Countries list</button>`}<button type="button" data-wi="zoom">Zoom here</button></div>
+      <div class="acts">${on?'<span class="chip">✓ In your Countries list</span>':`<button type="button" class="pri" data-wi="add">＋ Add to my Countries list</button>`}<button type="button" data-wi="zoom">Zoom here</button>${c.zh==='中国'?'<button type="button" data-wi="china">🏮 Provinces and cities →</button>':''}</div>
       ${on?'':'<div class="small" style="color:#77705f;margin-top:6px">Adding it also counts it as a learned word.</div>'}`;info.hidden=false}
   function hideInfo(){info.hidden=true;sel=null}
-  info.addEventListener('click',e=>{const b=e.target.closest('[data-wi]');if(!b||!sel)return;const a=b.dataset.wi;if(a==='close')hideInfo();else if(a==='add'){addCountry(sel);showInfo(sel)}else if(a==='zoom')zoomTo(sel)});
+  info.addEventListener('click',e=>{const b=e.target.closest('[data-wi]');if(!b||!sel)return;const a=b.dataset.wi;if(a==='close')hideInfo();else if(a==='add'){addCountry(sel);showInfo(sel)}else if(a==='zoom')zoomTo(sel,cur==='china'?300:420);else if(a==='china')switchMap('china');
+    else if(a==='city'){const t=cityOf(b.dataset.z);if(t)showInfo(t)}else if(a==='region'){const t=W0.c.find(r=>r.zh===b.dataset.z);if(t)showInfo(t)}});
   // ---- test: find the country (no Chinese labels, no English hints) ----
   let T=null;
   function setMode(m){mode=m;world.querySelectorAll('[data-wm]').forEach(b=>b.classList.toggle('on',b.dataset.wm===m));world.classList.toggle('testing',m==='test');hideInfo();tip.hidden=true;clearFx();
     if(m==='test')startTest();else{qbox.hidden=true;T=null}}
   world.querySelector('.wmodes').addEventListener('click',e=>{const b=e.target.closest('[data-wm]');if(b)setMode(b.dataset.wm)});
-  function clearFx(){gFx.innerHTML='';for(const c of all())c.el.classList.remove('ok','bad','target')}
+  function clearFx(){gFx.innerHTML='';for(const c of all()){c.el.classList.remove('ok','bad','target');if(c.del)c.del.classList.remove('ok','bad','target')}}
   let wN='10';try{wN=localStorage.getItem('hsk-tracker-wn')||'10'}catch(e){}let wAll=false;
-  function startTest(useAll){wAll=!!useAll;const mine=all().filter(inList);const pool=useAll?all().filter(c=>c.list):mine;
+  let wK='both';try{wK=localStorage.getItem('hsk-tracker-wk')||'both'}catch(e){}
+  const kindOk=c=>cur!=='china'||wK==='both'||c.k===wK;
+  const poolOf=useAll=>all().filter(c=>(useAll?c.list:inList(c))&&kindOk(c));
+  function startTest(useAll){wAll=!!useAll;const pool=poolOf(useAll);const m=M();const nAll=poolOf(true).length;
+    const kinds=cur==='china'?`<div style="font-weight:700;margin-top:6px">Ask me about</div><div class="nchips">${[['p','Provinces 省'],['c','Cities 城市'],['both','Both']].map(([k,t])=>`<button type="button" data-wk="${k}" class="${wK===k?'on':''}">${t}</button>`).join('')}</div>`:'';
+    if(!pool.length&&cur==='china'){T=null;qbox.innerHTML=`<div class="q">Your <b>China places</b> list has no ${wK==='c'?'cities':wK==='p'?'provinces':'places'} yet.</div>${kinds}<div class="meta" style="max-width:420px;margin:6px auto">Click places in <b>Explore</b> and press “Add to my China places list”. The test asks only what you have learned.</div><div class="acts"><button type="button" data-wq="explore">Go to Explore</button><button type="button" data-wq="all">Test me on all ${nAll}</button></div>`;qbox.hidden=false;return}
     if(!pool.length){T=null;qbox.innerHTML=`<div class="q">Your <b>Countries</b> list is empty.</div><div class="meta" style="max-width:420px;margin:6px auto">Click countries in <b>Explore</b> and press “Add to my Countries list”, or add them in the Lists tab to a list named “Countries”. The test asks only the countries you have learned.</div><div class="acts"><button type="button" data-wq="explore">Go to Explore</button><button type="button" data-wq="all">Test me on all ${all().filter(c=>c.list).length} list countries</button></div>`;qbox.hidden=false;return}
     T=null;clearFx();const opts=['10','20','30','all'];if(wN!=='all'&&+wN>pool.length)wN='all';
-    qbox.innerHTML=`<div class="q">Test ${useAll?'all list countries':'your Countries list'} · ${pool.length} countr${pool.length===1?'y':'ies'}</div><div style="font-weight:700;margin-top:6px">How many questions?</div>
+    qbox.innerHTML=`<div class="q">Test ${useAll?`all list ${m.many}`:`your ${m.LN} list`} · ${pool.length} ${pool.length===1?m.one:m.many}</div>${kinds}<div style="font-weight:700;margin-top:6px">How many questions?</div>
       <div class="nchips">${opts.map(o=>{const n=o==='all'?pool.length:+o;const dis=o!=='all'&&n>pool.length;return `<button type="button" data-wn="${o}" class="${wN===o?'on':''}" ${dis?'disabled':''}>${o==='all'?`All (${pool.length})`:o}</button>`}).join('')}</div>
-      <div class="acts"><button type="button" class="pri" data-wq="go">Start</button>${useAll?'':`<button type="button" data-wq="all">Use all ${all().filter(c=>c.list).length} list countries</button>`}</div>`;qbox.hidden=false}
-  function runTest(){const pool=wAll?all().filter(c=>c.list):all().filter(inList);if(!pool.length){startTest(wAll);return}const n=wN==='all'?pool.length:Math.min(+wN,pool.length);
+      <div class="acts"><button type="button" class="pri" data-wq="go">Start</button>${useAll?'':`<button type="button" data-wq="all">Use all ${nAll} list ${m.many}</button>`}</div>`;qbox.hidden=false}
+  function runTest(){const pool=poolOf(wAll);if(!pool.length){startTest(wAll);return}const n=wN==='all'?pool.length:Math.min(+wN,pool.length);
     const q=pool.slice().sort(()=>Math.random()-.5).slice(0,n);T={q,i:0,score:0,wrong:[],lock:false,all:wAll};resetView();ask()}
   function ask(){clearFx();const c=T.q[T.i];T.lock=false;
-    qbox.innerHTML=`<div class="q">Where is…</div><div class="zh">${esc(c.zh)}</div><div><span class="py">${esc(c.py)}</span> ${sayBtn(c.zh)}</div><div class="fb" id="wFb"></div><div class="meta">Question ${T.i+1} of ${T.q.length} · Score ${T.score}${T.all?' · all list countries':' · from your Countries list'}</div>`;qbox.hidden=false;
+    qbox.innerHTML=`<div class="q">${c.k==='c'?'Where is the city…':c.k==='p'?`Where is this ${c.ty==='省'?'province':c.ty==='自治区'?'region':c.ty==='直辖市'?'municipality':'region'}…`:'Where is…'}</div><div class="zh">${esc(c.zh)}</div><div><span class="py">${esc(c.py)}</span> ${sayBtn(c.zh)}</div><div class="fb" id="wFb"></div><div class="meta">Question ${T.i+1} of ${T.q.length} · Score ${T.score}${T.all?` · all list ${M().many}`:` · from your ${M().LN} list`}</div>`;qbox.hidden=false;
     try{speak(c.zh)}catch(e){}}
   function ring(c){const x=c.x,y=c.y;const el=document.createElementNS(NS,'circle');el.setAttribute('cx',x);el.setAttribute('cy',y);el.setAttribute('r',Math.max(14,Math.sqrt(c.a||40)*.7));gFx.appendChild(el)}
   function answer(c){if(!T||T.lock)return;const want=T.q[T.i];T.lock=true;const fb=$('#wFb');
-    if(c===want){want.el.classList.add('ok');T.score++;fb.innerHTML='<span style="color:#2f8a57">✓ 对了！Correct</span>';setTimeout(next,1000)}
-    else{c.el.classList.add('bad');want.el.classList.add('target');ring(want);T.wrong.push(want);fb.innerHTML=`<span style="color:#b53b2a">✗ That’s ${esc(c.en)}.</span> ${esc(want.zh)} is the flashing one.`;
+    const mk=(x,k)=>{x.el.classList.add(k);if(x.del)x.del.classList.add(k)};
+    if(c===want){mk(want,'ok');T.score++;fb.innerHTML='<span style="color:#2f8a57">✓ 对了！Correct</span>';setTimeout(next,1000)}
+    else{mk(c,'bad');mk(want,'target');ring(want);T.wrong.push(want);fb.innerHTML=`<span style="color:#b53b2a">✗ That’s ${esc(c.en)}${c.k==='c'?` (${esc(c.zh)})`:''}.</span> ${esc(want.zh)} is the flashing one.`;
       if((want.a||40)<900)zoomTo(want,700);setTimeout(()=>{resetView();next()},2600)}}
-  function next(){T.i++;if(T.i<T.q.length){ask();return}clearFx();const n=T.q.length;
+  function next(){if(!T||T.done)return;T.i++;if(T.i<T.q.length){ask();return}clearFx();const n=T.q.length;
     qbox.innerHTML=`<div class="q">Finished!</div><div class="zh" style="font-size:34px">${T.score} / ${n}</div><div class="meta">${T.score===n?'Perfect — 太棒了！':T.score>=n*.7?'Well done — 很好！':'Keep practising — 加油！'}</div>
       ${T.wrong.length?`<div class="meta" style="margin-top:6px">To review: ${T.wrong.map(c=>`<b style="color:#2b2925">${esc(c.zh)}</b> ${esc(c.py)} (${esc(c.en)})`).join(' · ')}</div>`:''}
       <div class="acts"><button type="button" class="pri" data-wq="again">Test again</button><button type="button" data-wq="setup">Change number</button><button type="button" data-wq="explore">Explore</button></div>`;T.done=true}
-  qbox.addEventListener('click',e=>{const nb=e.target.closest('[data-wn]');if(nb&&!nb.disabled){wN=nb.dataset.wn;try{localStorage.setItem('hsk-tracker-wn',wN)}catch(err){}qbox.querySelectorAll('[data-wn]').forEach(x=>x.classList.toggle('on',x===nb));return}
+  qbox.addEventListener('click',e=>{const nb=e.target.closest('[data-wn]');const kb=e.target.closest('[data-wk]');if(kb){wK=kb.dataset.wk;try{localStorage.setItem('hsk-tracker-wk',wK)}catch(err){}startTest(wAll);return}
+    if(nb&&!nb.disabled){wN=nb.dataset.wn;try{localStorage.setItem('hsk-tracker-wn',wN)}catch(err){}qbox.querySelectorAll('[data-wn]').forEach(x=>x.classList.toggle('on',x===nb));return}
     const b=e.target.closest('[data-wq]');if(!b)return;const a=b.dataset.wq;if(a==='explore')setMode('explore');else if(a==='all')startTest(true);else if(a==='go'||a==='again')runTest();else if(a==='setup')startTest(wAll)});
   addEventListener('resize',()=>{if(open)labels()});
 })();
