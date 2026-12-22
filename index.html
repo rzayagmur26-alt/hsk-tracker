@@ -133,6 +133,10 @@ claude-header{flex:1 1 100%}
 .findwrap{margin-left:auto;display:flex;align-items:center;padding:4px 0}
 #find{width:250px;min-height:40px;font-size:16px;border-radius:99px;padding:6px 16px}
 @media(max-width:760px){.tabs{flex-wrap:wrap}.findwrap{margin-left:0;width:100%;order:-1;padding-top:8px}#find{width:100%}}
+.tabs{flex-wrap:wrap!important;row-gap:0}.tabs a{white-space:nowrap;flex-shrink:0;padding-left:12px;padding-right:12px}.tabs .findwrap{flex:1 1 190px;min-width:150px;max-width:270px}.tabs #find{width:100%}
+@media(max-width:1240px){.tabs .findwrap{margin-left:0;flex:0 0 100%!important;max-width:none;width:100%;order:-1;padding-top:8px}.tabs #find{width:100%;max-width:520px}}
+@media(max-width:900px){.tabs a{padding:8px 10px;font-size:15px}}
+@media(max-width:560px){.tabs{gap:0;row-gap:0}.tabs a{padding:8px 8px;font-size:14px;min-height:40px}}
 #findBox{max-width:1320px;margin:0 auto;padding:14px max(4vw,16px) 0}
 #findBox .card{border-color:var(--acc)}
 .hl{color:var(--acc);font-weight:800}
@@ -664,6 +668,7 @@ textarea{width:100%;min-height:120px;font-size:13px;font-family:ui-monospace,mon
 #viewS .player .row{display:flex;flex-wrap:wrap;gap:6px;align-items:center}#viewS .player button{min-height:34px;padding:4px 10px;font-size:13px}
 #viewS .player button.on{background:var(--acc);color:#fff;border-color:var(--acc)}
 #viewS .player .st{font-size:13px;color:var(--mute)}
+#viewS .tk.rd{background:color-mix(in srgb,#e9ab2e 34%,transparent);box-shadow:0 2px 0 color-mix(in srgb,#e9ab2e 70%,transparent)}#viewS .player button:disabled{opacity:.45}
 #stPop{position:fixed;z-index:95;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:14px;box-shadow:0 18px 40px -16px rgba(0,0,0,.55);padding:12px 14px;width:min(340px,calc(100vw - 20px));font-size:14px}
 #stPop[hidden]{display:none}
 #stPop .w{font-size:30px;font-family:"STKaiti","KaiTi","Kaiti SC","Noto Serif SC",serif;line-height:1.2}
@@ -11839,7 +11844,7 @@ var HanziWriter=function(){"use strict";var t,e,r;const i="undefined"==typeof wi
 </script>
 <script>
 {
-const APP_BUILD='44';
+const APP_BUILD='45';
 const LV=['HSK 1','HSK 2','HSK 3','HSK 4','HSK 5','HSK 6','HSK 7–9'];
 const SIZE=[300,200,500,1000,1600,1800,5600];
 const LVC=[['藤黄','gamboge yellow'],['石青','azurite blue'],['橘红','tangerine'],['朱砂','cinnabar red'],['靛青','indigo'],['绛紫','plum purple'],['翡翠','jade green']];const NUMZ=['一','二','三','四','五','六','高'];
@@ -12581,7 +12586,7 @@ const pyArr=p=>String(p.py||'').split(' ').map(x=>x==='_'?'':x);
 function tokHTML(p,pi,kind,pyOn,saved){const py=pyArr(p);return stSegs(p).map(([i,t],ti)=>{if(!/[\u3400-\u9fff]/.test(t))return esc(t);
     const cls='tk'+(isLearned(t)?' kn':' nw')+(saved.has(wKey(t))?' sv':'');
     const inner=pyOn?[...t].map((c,k)=>py[i+k]?`<ruby>${esc(c)}<rt>${esc(py[i+k])}</rt></ruby>`:esc(c)).join(''):esc(t);
-    return `<span class="${cls}" data-k="${kind}" data-p="${pi}" data-t="${ti}">${inner}</span>`}).join('')}
+    return `<span class="${cls}" data-k="${kind}" data-p="${pi}" data-t="${ti}" data-o="${i}">${inner}</span>`}).join('')}
 function renderReader(){const b=stBook,s=stStory,box=$('#stBox');const oldA=document.querySelector('#viewS .player audio');const keep=oldA&&oldA.src&&oldA.dataset.k===`${b.id}/${s.n}`?{t:oldA.currentTime,play:!oldA.paused,src:oldA.src}:null;const pyOn=stGet('py',false),mk=stGet('new',true),fs=stGet('fs',22);
   const l=stList(s);const saved=new Set(l?l.words:[]);const read=!!(readMap()[b.id]||{})[s.n];
   const idx=b.stories.indexOf(s);
@@ -12601,7 +12606,8 @@ function renderReader(){const b=stBook,s=stStory,box=$('#stBox');const oldA=docu
       ${saved.size?`<div class="saved">${[...saved].map(k=>{const v=learned.get(k);const w=v?v.w:(k.startsWith('x:')?k.slice(2):'');return w?`<span class="pill" lang="zh">${esc(w)}</span>`:''}).join('')}</div>`:''}
       <div class="stbar" style="margin-top:10px">${idx>0?`<button type="button" data-sn="${idx-1}">← ${esc(b.stories[idx-1].zh)}</button>`:''}<span style="flex:1"></span>${idx<b.stories.length-1?`<button type="button" data-sn="${idx+1}">${esc(b.stories[idx+1].zh)} →</button>`:''}</div></div></div>`;
   const a=box.querySelector('.player audio');a.dataset.k=`${b.id}/${s.n}`;
-  if(keep){a.src=keep.src;a.hidden=false;a.playbackRate=stGet('rate',1);a.currentTime=keep.t;if(keep.play)a.play().catch(()=>{});box.querySelector('.player .st').textContent='🎧 saved on this device';box.querySelectorAll('[data-au]').forEach(x=>x.disabled=false)}
+  if(!keep&&AU&&AU.key!==`${b.id}/${s.n}`)AU=null;
+  if(keep){a.src=keep.src;a.hidden=false;a.playbackRate=stGet('rate',1);a.currentTime=keep.t;if(keep.play)a.play().catch(()=>{});box.querySelector('.player .st').textContent='🎧 saved on this device';box.querySelectorAll('[data-au]').forEach(x=>x.disabled=false);if(AU&&AU.key===a.dataset.k)auBind()}
   else auLoad()}
 // ---- private library (a private GitHub repository read with the Sync token) ----
 let LIB={repo:'',owner:''};try{Object.assign(LIB,JSON.parse(localStorage.getItem('hsk-tracker-lib')||'{}'))}catch(e){}
@@ -12643,12 +12649,72 @@ async function auLoad(){const box=document.querySelector('#viewS .player');if(!b
   if(key!==auKey())return;
   if(!blob){st.innerHTML=LIB.repo?`No audio for this story in your library yet (put it in <b>audio/${esc(stBook.id)}/${stStory.n}.mp3</b>), or add a file from this device.`:'No audio yet. Add the audio file for this story from this device, or set up the private library.';box.querySelector('audio').hidden=true;return}
   if(auURL)URL.revokeObjectURL(auURL);auURL=URL.createObjectURL(blob);const a=box.querySelector('audio');a.src=auURL;a.hidden=false;a.playbackRate=stGet('rate',1);
-  st.textContent=`🎧 ${Math.round(blob.size/1048576*10)/10} MB · saved on this device`;box.querySelectorAll('[data-au]').forEach(b=>b.disabled=false)}
+  st.textContent=`🎧 ${Math.round(blob.size/1048576*10)/10} MB · saved on this device`;box.querySelectorAll('[data-au]').forEach(b=>b.disabled=false);
+  a.dataset.k=key;auTiming(blob).catch(e=>{console.warn('follow-along',e);const s2=box.querySelector('.st2');if(s2)s2.textContent='Follow-along isn’t available for this audio.'})}
 function playerHTML(){const rate=stGet('rate',1);return `<div class="player"><div class="row"><b>🎧 Listen</b><span style="flex:1"></span>
     ${[0.75,0.9,1,1.25].map(r=>`<button type="button" data-au="rate" data-r="${r}" class="${r===rate?'on':''}" disabled>${r}×</button>`).join('')}
     <button type="button" data-au="back" disabled title="Back 5 seconds">⟲ 5s</button><button type="button" data-au="fwd" disabled title="Forward 5 seconds">5s ⟳</button>
     <button type="button" data-au="loop" class="${stGet('loop',false)?'on':''}" disabled title="Repeat">🔁</button><button type="button" data-au="file" title="Add or replace the audio from a file on this device">📂 Add audio file</button></div>
-    <audio controls preload="metadata" hidden ${stGet('loop',false)?'loop':''}></audio><div class="st">…</div><input type="file" id="auFile" accept="audio/*" hidden></div>`}
+    <audio controls preload="metadata" hidden ${stGet('loop',false)?'loop':''}></audio>
+    <div class="row"><button type="button" data-fa="follow" class="${stGet('follow',true)?'on':''}" disabled title="Highlight the sentence being read">✨ Follow along</button>
+      <button type="button" data-fa="prev" disabled title="Previous sentence">⏮ Sentence</button><button type="button" data-fa="again" disabled title="Play this sentence again, then stop">⟲ Repeat sentence</button><button type="button" data-fa="next" disabled title="Next sentence">Sentence ⏭</button></div>
+    <div class="st">…</div><div class="st st2"></div><input type="file" id="auFile" accept="audio/*" hidden></div>`}
+
+// ---- follow-along: match the reader's pauses to the clauses of the text (runs in a worker) ----
+const AU_WORKER=`onmessage=e=>{const {pcm,sr,W,SE}=e.data;const hop=Math.round(sr/100);const n=Math.floor(pcm.length/hop)-1;const db=new Float32Array(Math.max(n,1));
+for(let i=0;i<n;i++){let s=0;const a=i*hop,b=a+2*hop;for(let k=a;k<b;k++){const v=pcm[k];s+=v*v}db[i]=20*Math.log10(Math.sqrt(s/(2*hop)+1e-12)+1e-9)}
+const T=n*0.01;const so=Array.from(db).sort((a,b)=>a-b);const pct=q=>so[Math.min(so.length-1,Math.floor(q*so.length))];
+const thr=Math.max(pct(0.05)+8,pct(0.9)-30);const P=[];for(let i=0;i<n;){if(db[i]<thr){let j=i;while(j<n&&db[j]<thr)j++;if((j-i)*0.01>=0.18)P.push([i*0.01,j*0.01]);i=j}else i++}
+const K=W.length;const sumW=W.reduce((a,b)=>a+b,0);const cw=[];W.reduce((a,b,i)=>(cw[i]=a+b),0);
+if(!P.length||K<2){postMessage({times:[0],start:0,end:T,cost:0});return}
+const end=(P[P.length-1][1]>=T-0.05)?Math.max(...P.filter(p=>p[0]<T-0.3).map(p=>p[0]),1):T;
+function bs(arr,v){let lo=0,hi=arr.length;while(lo<hi){const m=(lo+hi)>>1;if(arr[m]<v)lo=m+1;else hi=m}return lo}
+function align(start){const PP=P.filter(p=>p[0]>start+0.05&&p[1]<end-0.05);const M=PP.length;if(M<K-1)return null;
+  const pst=PP.map(p=>p[0]),pen=PP.map(p=>p[1]),pd=PP.map(p=>p[1]-p[0]);let tp=0;for(const d of pd)tp+=d;const speech=(end-start)-tp;const r=speech/sumW;
+  const cp=new Float64Array(M+1);for(let j=0;j<M;j++)cp[j+1]=cp[j]+pd[j];const sb=new Float64Array(M);for(let j=0;j<M;j++)sb[j]=pst[j]-start-cp[j];
+  const cpen=new Float64Array(M+1);for(let j=0;j<M;j++){const x=Math.max(pd[j]-0.35,0);cpen[j+1]=cpen[j]+x*x*6}
+  const INF=1e18;let prev=new Float64Array(M).fill(INF);const bk=new Int32Array(K*M).fill(-1);
+  const w0=r*W[0];for(let j=0;j<M;j++){const d=sb[j]-w0;prev[j]=d*d/(w0+0.6)+cpen[j]-(SE[0]?pd[j]*1.5:0)}
+  for(let k=1;k<K-1;k++){const cur=new Float64Array(M).fill(INF);const ex=cw[k]*r,wk=r*W[k];const lo=Math.max(bs(sb,ex-25),k),hi=Math.min(bs(sb,ex+25),M);
+    for(let j=lo;j<hi;j++){const i0=Math.max(0,j-40);let best=INF,bi=-1;for(let i=i0;i<j;i++){const pv=prev[i];if(pv>=INF)continue;const d=sb[j]-sb[i]-wk;const c=pv+d*d/(wk+0.6)+(cpen[j]-cpen[i+1]);if(c<best){best=c;bi=i}}
+      if(bi>=0){cur[j]=best-(SE[k]?pd[j]*1.5:pd[j]*0.3);bk[k*M+j]=bi}}prev=cur}
+  const wl=r*W[K-1];let bj=-1,bc=INF;for(let j=0;j<M;j++){if(prev[j]>=INF)continue;const d=(speech-sb[j])-wl;const c=prev[j]+d*d/(wl+0.6)+(cpen[M]-cpen[j+1]);if(c<bc){bc=c;bj=j}}
+  if(bj<0)return null;const ends=[bj];let j=bj;for(let k=K-2;k>0;k--){j=bk[k*M+j];if(j<0)return null;ends.push(j)}ends.reverse();
+  return {cost:bc/K,times:[start].concat(ends.map(j=>pen[j])),start,end,rate:r}}
+const lim=Math.min(T*0.35,240);const cands=P.filter(p=>p[1]<=lim).sort((a,b)=>(b[1]-b[0])-(a[1]-a[0])).slice(0,45).map(p=>p[1]);cands.push(0);
+let best=null;for(const s of cands){const r=align(s);if(r&&(!best||r.cost<best.cost))best=r}
+postMessage(best||{times:null})}`;
+let AU=null; // {key, times, cl:[{pi,a,z,s}], sent:[{c0,c1}], ...}
+function auClauses(s){const cl=[];const CJ=/[\u3400-\u9fff]/g;s.paras.forEach((p,pi)=>{if(p.h)return;const t=p.t;let st=0;const re=/[，。！？；：…]+[”’]?/g;let m;
+    while((m=re.exec(t))){const en=m.index+m[0].length;const w=(t.slice(st,en).match(CJ)||[]).length;if(w)cl.push({pi,a:st,z:en,w,se:/[。！？…]/.test(m[0])});st=en}
+    if(st<t.length){const w=(t.slice(st).match(CJ)||[]).length;if(w)cl.push({pi,a:st,z:t.length,w,se:true})}});
+  const sent=[];let c0=0;cl.forEach((c,i)=>{c.s=sent.length;if(c.se||i===cl.length-1){sent.push({c0,c1:i});c0=i+1}});return {cl,sent}}
+async function auTiming(blob){const key=auKey();const {cl,sent}=auClauses(stStory);const tk=key+'#tm';
+  let tm=await bTx('readonly',s=>s.get(tk),'a').catch(()=>null);
+  if(!tm||tm.v!==1||tm.k!==cl.length){const st=document.querySelector('#viewS .player .st2');if(st)st.textContent='Preparing follow-along… (matching the reader’s pauses to the text)';
+    const buf=await blob.arrayBuffer();const oc=new OfflineAudioContext(1,8000,8000);const ab=await oc.decodeAudioData(buf);const pcm=ab.getChannelData(0).slice();
+    const res=await new Promise((ok,no)=>{const u=URL.createObjectURL(new Blob([AU_WORKER],{type:'text/javascript'}));const wk=new Worker(u);wk.onmessage=e=>{ok(e.data);wk.terminate();URL.revokeObjectURL(u)};wk.onerror=e=>{no(e);wk.terminate()};
+      wk.postMessage({pcm,sr:8000,W:cl.map(c=>c.w),SE:cl.map(c=>c.se)},[pcm.buffer])});
+    if(!res||!res.times)throw new Error('could not match');tm={v:1,k:cl.length,times:res.times,start:res.start,end:res.end};await bTx('readwrite',s=>s.put(tm,tk),'a').catch(()=>{})}
+  if(key!==auKey())return;AU={key,times:tm.times,cl,sent,cur:-1};auBind()}
+function auToks(){const m={};document.querySelectorAll('#viewS .stx .tk[data-k="p"]').forEach(el=>{const pi=+el.dataset.p;(m[pi]=m[pi]||[]).push(el)});return m}
+function auMark(si){if(!AU)return;document.querySelectorAll('#viewS .stx .tk.rd').forEach(e=>e.classList.remove('rd'));if(si<0)return;const S=AU.sent[si];if(!S)return;
+  const a=AU.cl[S.c0],z=AU.cl[S.c1];const m=AU.tm||(AU.tm=auToks());let first=null;
+  for(let pi=a.pi;pi<=z.pi;pi++){for(const el of (m[pi]||[])){const o=+el.dataset.o;const lo=pi===a.pi?a.a:0,hi=pi===z.pi?z.z:1e9;if(o>=lo&&o<hi){el.classList.add('rd');if(!first)first=el}}}
+  if(first&&stGet('follow',true)&&Date.now()-auUserScroll>3500){const r=first.getBoundingClientRect();if(r.top<120||r.bottom>innerHeight-140)first.scrollIntoView({block:'center',behavior:'smooth'})}}
+let auUserScroll=0,auRaf=0;addEventListener('wheel',()=>{auUserScroll=Date.now()},{passive:true});addEventListener('touchmove',()=>{auUserScroll=Date.now()},{passive:true});
+function auClauseAt(t){if(!AU)return -1;const T=AU.times;let lo=0,hi=T.length;while(lo<hi){const m=(lo+hi)>>1;if(T[m]<=t)lo=m+1;else hi=m}return lo-1}
+function auTick(){const a=document.querySelector('#viewS .player audio');if(!a||!AU||AU.key!==a.dataset.k){auRaf=0;return}
+  const ci=auClauseAt(a.currentTime+0.05);const si=ci<0?-1:AU.cl[ci].s;if(si!==AU.cur){AU.cur=si;if(stGet('follow',true))auMark(si);else auMark(-1)}
+  if(AU.stopAt!=null&&a.currentTime>=AU.stopAt){a.pause();AU.stopAt=null}
+  auRaf=a.paused?0:requestAnimationFrame(auTick)}
+function auBind(){const box=document.querySelector('#viewS .player');if(!box||!AU)return;const a=box.querySelector('audio');if(!a||a.dataset.k!==AU.key)return;
+  AU.tm=null;box.querySelectorAll('[data-fa]').forEach(b=>b.disabled=false);const st=box.querySelector('.st2');if(st)st.textContent=`✓ Follow-along ready · ${AU.sent.length} sentences · tap a word, then “▶ Play from here”`;
+  if(!a._fa){a._fa=1;a.addEventListener('play',()=>{if(!auRaf)auRaf=requestAnimationFrame(auTick)});a.addEventListener('seeked',()=>{AU&&(AU.cur=-2);if(!auRaf)auRaf=requestAnimationFrame(auTick)})}
+  AU.cur=-2;auTick()}
+function auSentStart(si){return AU.times[AU.sent[si].c0]}
+function auPlaySent(si,only){const a=document.querySelector('#viewS .player audio');if(!a||!AU)return;si=Math.max(0,Math.min(AU.sent.length-1,si));a.currentTime=Math.max(0,auSentStart(si)-0.05);
+  AU.stopAt=only?(si+1<AU.sent.length?auSentStart(si+1)-0.05:null):null;AU.cur=-2;a.play().catch(()=>{});if(!auRaf)auRaf=requestAnimationFrame(auTick)}
 
 // ---- the word card ----
 const stPopEl=$('#stPop');let popW=null;
@@ -12669,7 +12735,7 @@ function showPop(w,py,rect,extra){popW={w,py,extra};const M=meaningOf(w);const l
     ${many||!m?`<div class="chl" data-chw="${esc(w)}">…</div>`:''}
     <div class="acts">${lrn?(inL?'<span class="pill ok">✓ Learned · in this story\'s list</span>':`<span class="pill ok">✓ Learned</span><button type="button" data-sp="save">Save to “${esc(stStory.zh)}” list</button>`):`<button type="button" class="pri" data-sp="add">＋ Add to learned words</button>`}
       ${extra&&extra.next?'<button type="button" data-sp="join" title="If the word is longer, join it with the next one">Join next ⟶</button>':''}
-      <button type="button" data-sp="write">✍ Write</button><a class="small" style="align-self:center" href="https://hanzii.net/search/word/${encodeURIComponent(w)}?hl=en" target="_blank" rel="noopener">Hanzii ↗</a></div>`;
+      ${AU&&AU.key===auKey()&&extra&&extra.T&&extra.T.k==='p'?'<button type="button" data-sp="play">▶ Play from here</button>':''}<button type="button" data-sp="write">✍ Write</button><a class="small" style="align-self:center" href="https://hanzii.net/search/word/${encodeURIComponent(w)}?hl=en" target="_blank" rel="noopener">Hanzii ↗</a></div>`;
   stPopEl.hidden=false;stPopEl._y=scrollY;
   const W0=stPopEl.offsetWidth,H0=stPopEl.offsetHeight;let x=rect.left+rect.width/2-W0/2,y=rect.bottom+8;x=Math.max(10,Math.min(innerWidth-W0-10,x));if(y+H0>innerHeight-10)y=Math.max(10,rect.top-H0-8);
   stPopEl.style.left=x+'px';stPopEl.style.top=y+'px';
@@ -12707,12 +12773,17 @@ $('#stBox').addEventListener('click',e=>{const b=e.target.closest('[data-au]');i
   if(k==='rate'){const r=+b.dataset.r;stSet('rate',r);a.playbackRate=r;b.parentElement.querySelectorAll('[data-au="rate"]').forEach(x=>x.classList.toggle('on',x===b))}
   else if(k==='back')a.currentTime=Math.max(0,a.currentTime-5);else if(k==='fwd')a.currentTime=Math.min(a.duration||1e9,a.currentTime+5);
   else if(k==='loop'){const on=!stGet('loop',false);stSet('loop',on);a.loop=on;b.classList.toggle('on',on)}});
+$('#stBox').addEventListener('click',e=>{const b=e.target.closest('[data-fa]');if(!b||!AU)return;const k=b.dataset.fa;const a=document.querySelector('#viewS .player audio');
+  const cur=Math.max(0,AU.cur>=0?AU.cur:(()=>{const ci=auClauseAt(a.currentTime+0.05);return ci<0?0:AU.cl[ci].s})());
+  if(k==='follow'){const on=!stGet('follow',true);stSet('follow',on);b.classList.toggle('on',on);AU.cur=-2;if(!on)auMark(-1);auTick()}
+  else if(k==='prev')auPlaySent(cur-1,false);else if(k==='next')auPlaySent(cur+1,false);else if(k==='again')auPlaySent(cur,true)});
 $('#stBox').addEventListener('change',e=>{if(e.target.id!=='auFile')return;const f=e.target.files&&e.target.files[0];e.target.value='';if(!f||!stStory)return;
   bTx('readwrite',s=>s.put(f,auKey()),'a').then(()=>{toast('🎧 Audio saved for this story on this device');auLoad()}).catch(()=>toast('Couldn’t save the audio (storage full or blocked)'))});
 stPopEl.addEventListener('click',e=>{const b=e.target.closest('[data-sp]');if(!b||!popW)return;const a=b.dataset.sp;const {w,py,extra}=popW;
   if(a==='close')stClose();
   else if(a==='add'||a==='save'){stAdd(w,py,a==='add');const r=stPopEl.getBoundingClientRect();renderReader();showPop(w,py,{left:r.left+r.width/2,width:0,bottom:r.top-8,top:r.top-8},null)}
   else if(a==='write'){stClose();openWriter(w)}
+  else if(a==='play'&&extra&&extra.T&&AU){const pi=extra.T.pi,o=extra.i;const ci=AU.cl.findIndex(c=>c.pi===pi&&o>=c.a&&o<c.z);const c2=ci>=0?ci:AU.cl.findIndex(c=>c.pi>=pi);if(c2>=0){stClose();const au=document.querySelector('#viewS .player audio');au.currentTime=Math.max(0,AU.times[c2]-0.05);AU.stopAt=null;AU.cur=-2;au.play().catch(()=>{});if(!auRaf)auRaf=requestAnimationFrame(auTick)}}
   else if(a==='join'&&extra&&extra.next!=null){const T=extra.T;const [i]=T.sg[T.ti];const [j,t2]=T.sg[extra.next];const t=T.p.t.slice(i,j+t2.length);
     let nx=null;for(let k=extra.next+1;k<T.sg.length;k++){if(/[\u3400-\u9fff]/.test(T.sg[k][1])){nx=k;break}else break}
     const r=extra.el.getBoundingClientRect();showPop(t,tokPy(T.p,i,t),r,{...extra,t,next:nx,T:{...T,ti:extra.next,sg:T.sg.map((x,k)=>k===extra.next?[i,t]:x)}})}});
