@@ -11839,7 +11839,7 @@ var HanziWriter=function(){"use strict";var t,e,r;const i="undefined"==typeof wi
 </script>
 <script>
 {
-const APP_BUILD='41';
+const APP_BUILD='42';
 const LV=['HSK 1','HSK 2','HSK 3','HSK 4','HSK 5','HSK 6','HSK 7–9'];
 const SIZE=[300,200,500,1000,1600,1800,5600];
 const LVC=[['藤黄','gamboge yellow'],['石青','azurite blue'],['橘红','tangerine'],['朱砂','cinnabar red'],['靛青','indigo'],['绛紫','plum purple'],['翡翠','jade green']];const NUMZ=['一','二','三','四','五','六','高'];
@@ -12568,7 +12568,7 @@ function renderShelf(){const box=$('#stBox');const rm=readMap();
   box.innerHTML=`<div class="card"><div class="stbar"><h2 style="margin:0">Stories <span class="kai" lang="zh">故事</span></h2><span style="flex:1"></span><button type="button" class="pri" data-st="import">📥 Import a book</button></div>
     <p class="small" style="color:var(--mute);margin:8px 0 0">Graded readers by vocabulary size. Tap any word while reading to see its meaning and add it to your learned words. Words you save from a story also go into a list named after that story.</p>
     <p class="small" style="color:var(--mute);margin:4px 0 0">🔒 Books are never part of your public website. Import a book file here, or keep your books and audio in a <b>private GitHub library</b> so every device gets them automatically.</p>
-    <div class="lib"><div class="row"><b>☁ Private library</b><input id="libRepo" placeholder="repository name, e.g. hsk-library" value="${esc(LIB.repo||'')}" autocomplete="off"><button type="button" data-st="libsave">${LIB.repo?'Save':'Connect'}</button>${LIB.repo?'<button type="button" data-st="libsync">↻ Check for new books</button>':''}</div>
+    <div class="lib"><div class="row"><b>☁ Private library</b><input id="libRepo" placeholder="repository name, e.g. hsk-library" value="${esc(LIB.repo||(libTok()?'hsk-library':''))}" autocomplete="off"><button type="button" data-st="libsave">${LIB.repo?'Save':'Connect'}</button>${LIB.repo||libTok()?'<button type="button" data-st="libsync">↻ Check again</button>':''}</div>
       <div class="st ${libMsg.cls||''}">${esc(libMsg.t||(LIB.repo?'':'Optional. Uses the same GitHub token as Sync. A private repository named hsk-library is found automatically.'))}</div></div></div>
     <div class="lvgrid">${groups}${other.length?`<div class="lvcard"><h3>Other books</h3><div class="books">${other.map(b=>`<button type="button" class="bk" data-bk="${esc(b.id)}"><img src="${b.stories[0]?.pic||''}" alt=""><span><b>${esc(b.title)}</b></span></button>`).join('')}</div></div>`:''}</div>`}
 function renderBook(){const b=stBook,box=$('#stBox');const rm=readMap()[b.id]||{};
@@ -12609,7 +12609,8 @@ const saveLib=()=>{try{localStorage.setItem('hsk-tracker-lib',JSON.stringify(LIB
 let libMsg={t:'',cls:''},libBusy=false,libLast=0,libFiles=null;
 function libTok(){try{return (JSON.parse(localStorage.getItem('hsk-tracker-sync')||'{}').token)||''}catch(e){return ''}}
 async function libApi(path,raw){const t=libTok();if(!t)throw Object.assign(new Error('no token'),{status:0});
-  const r=await fetch('https://api.github.com'+path,{cache:'no-store',headers:{'Authorization':'Bearer '+t,'Accept':raw?'application/vnd.github.raw+json':'application/vnd.github+json'}});
+  const ctl=new AbortController();const tm=setTimeout(()=>ctl.abort(),raw==='blob'?180000:25000);
+  let r;try{r=await fetch('https://api.github.com'+path,{cache:'no-store',signal:ctl.signal,headers:{'Authorization':'Bearer '+t,'Accept':raw?'application/vnd.github.raw+json':'application/vnd.github+json'}})}finally{clearTimeout(tm)}
   if(!r.ok){const e=new Error('HTTP '+r.status);e.status=r.status;throw e}return raw==='blob'?r.blob():raw?r.text():r.json()}
 async function libOwner(){if(LIB.owner)return LIB.owner;const u=await libApi('/user');LIB.owner=u.login;saveLib();return LIB.owner}
 const libPath=x=>x.split('/').map(encodeURIComponent).join('/');
@@ -12626,7 +12627,7 @@ async function libSync(force){const auto=!LIB.repo;if(auto&&!libTok())return;if(
       if(!b||!b.id||!Array.isArray(b.stories))continue;b._lib=f.path;b._sha=f.sha;await bTx('readwrite',s=>s.put(b));BOOKS.set(b.id,b);got++}
     if(auto)saveLib();
     libMsg={t:`✓ Library connected (${LIB.owner}/${LIB.repo}) · ${list.length} book${list.length===1?'':'s'}${got?` · ${got} downloaded`:''} · audio: ${libFiles.some(f=>f.type==='dir'&&f.name==='audio')?'yes':'none yet'}`,cls:'ok'}}
-  catch(e){if(auto){LIB.repo='';libMsg={t:'',cls:''};libBusy=false;libLast=Date.now();return}libMsg={t:e.status===404?`Can’t find the repository “${LIB.repo}”. Check the name, and that your token is allowed to read it.`:e.status===401||e.status===403?'Your GitHub token isn’t allowed to read this repository. See the setup steps.':'Couldn’t reach GitHub right now. Check your internet.',cls:'err'};libLast=0}
+  catch(e){if(auto)LIB.repo='hsk-library';libMsg={t:e.status===404?`Can’t open “${LIB.repo}”. Either it doesn’t exist yet, or this device’s GitHub token isn’t allowed to read it. GitHub hides private repositories from tokens without access, so give the token access to ${LIB.repo} (Contents: read) and paste it into Sync on this device.`:e.status===401||e.status===403?'Your GitHub token isn’t allowed to read this repository. See the setup steps.':e.name==='AbortError'?'GitHub didn’t answer in time. Check your internet (or VPN) and press ↻ Check again.':'Couldn’t reach GitHub right now. Check your internet (or VPN) and press ↻ Check again.',cls:'err'};libLast=0;if(auto)LIB.repo=''}
   libBusy=false;if(!$('#viewS').hidden){if(!stBook)renderShelf();else if(!stStory)renderBook()}}
 // ---- audio for a story: from the library (audio/<book id>/<story no>.mp3) or a file from this device ----
 const auKey=()=>`${stBook.id}/${stStory.n}`;let auURL=null;
