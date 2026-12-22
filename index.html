@@ -11839,7 +11839,7 @@ var HanziWriter=function(){"use strict";var t,e,r;const i="undefined"==typeof wi
 </script>
 <script>
 {
-const APP_BUILD='42';
+const APP_BUILD='43';
 const LV=['HSK 1','HSK 2','HSK 3','HSK 4','HSK 5','HSK 6','HSK 7–9'];
 const SIZE=[300,200,500,1000,1600,1800,5600];
 const LVC=[['藤黄','gamboge yellow'],['石青','azurite blue'],['橘红','tangerine'],['朱砂','cinnabar red'],['靛青','indigo'],['绛紫','plum purple'],['翡翠','jade green']];const NUMZ=['一','二','三','四','五','六','高'];
@@ -12606,29 +12606,30 @@ function renderReader(){const b=stBook,s=stStory,box=$('#stBox');const oldA=docu
 // ---- private library (a private GitHub repository read with the Sync token) ----
 let LIB={repo:'',owner:''};try{Object.assign(LIB,JSON.parse(localStorage.getItem('hsk-tracker-lib')||'{}'))}catch(e){}
 const saveLib=()=>{try{localStorage.setItem('hsk-tracker-lib',JSON.stringify(LIB))}catch(e){}};
-let libMsg={t:'',cls:''},libBusy=false,libLast=0,libFiles=null;
+let libMsg={t:'',cls:''},libBusy=false,libLast=0,libFiles=null,libStep='',libT0=0,libTick=0,libFail=0;
+function libShow(){const el=document.querySelector('#viewS .lib .st');if(el&&libBusy)el.textContent=`${libStep} (${Math.round((Date.now()-libT0)/1000)} s)`}
 function libTok(){try{return (JSON.parse(localStorage.getItem('hsk-tracker-sync')||'{}').token)||''}catch(e){return ''}}
 async function libApi(path,raw){const t=libTok();if(!t)throw Object.assign(new Error('no token'),{status:0});
   const ctl=new AbortController();const tm=setTimeout(()=>ctl.abort(),raw==='blob'?180000:25000);
   let r;try{r=await fetch('https://api.github.com'+path,{cache:'no-store',signal:ctl.signal,headers:{'Authorization':'Bearer '+t,'Accept':raw?'application/vnd.github.raw+json':'application/vnd.github+json'}})}finally{clearTimeout(tm)}
-  if(!r.ok){const e=new Error('HTTP '+r.status);e.status=r.status;throw e}return raw==='blob'?r.blob():raw?r.text():r.json()}
-async function libOwner(){if(LIB.owner)return LIB.owner;const u=await libApi('/user');LIB.owner=u.login;saveLib();return LIB.owner}
+  if(!r.ok){let m='';try{m=(await r.json()).message||''}catch(x){}const e=new Error('HTTP '+r.status+(m?' – '+m:''));e.status=r.status;e.where=path.replace(/^\/repos\/[^/]+\/[^/]+/,'');throw e}return raw==='blob'?r.blob():raw?r.text():r.json()}
+async function libOwner(){if(LIB.owner)return LIB.owner;libStep='Asking GitHub which account this token belongs to…';libShow();const u=await libApi('/user');LIB.owner=u.login;saveLib();return LIB.owner}
 const libPath=x=>x.split('/').map(encodeURIComponent).join('/');
-async function libList(dir){const o=await libOwner();try{return await libApi(`/repos/${o}/${encodeURIComponent(LIB.repo)}/contents/${libPath(dir)}`)}catch(e){if(e.status===404&&dir)return [];throw e}}
-async function libSync(force){const auto=!LIB.repo;if(auto&&!libTok())return;if(libBusy)return;if(auto)LIB.repo='hsk-library';if(!force&&Date.now()-libLast<10*60*1000)return;
+async function libList(dir){const o=await libOwner();libStep=`Reading the ${dir?'“'+dir+'” folder':'main folder'} of ${o}/${LIB.repo}…`;libShow();try{return await libApi(`/repos/${o}/${encodeURIComponent(LIB.repo)}/contents/${libPath(dir)}`)}catch(e){if(e.status===404&&dir)return [];throw e}}
+async function libSync(force){const auto=!LIB.repo;if(auto&&!libTok())return;if(libBusy)return;if(!force&&Date.now()-libFail<60000)return;if(auto)LIB.repo='hsk-library';if(!force&&Date.now()-libLast<10*60*1000)return;
   if(!libTok()){libMsg={t:'Turn on Sync first (top of the page): the library uses the same GitHub token.',cls:'err'};if(!$('#viewS').hidden&&!stBook)renderShelf();return}
-  libBusy=true;libLast=Date.now();libMsg={t:'Checking your library…',cls:''};if(!$('#viewS').hidden&&!stBook)renderShelf();
+  libBusy=true;libLast=Date.now();libT0=Date.now();libStep='Checking your library…';libMsg={t:libStep,cls:''};if(!$('#viewS').hidden&&!stBook)renderShelf();clearInterval(libTick);libTick=setInterval(libShow,1000);
   try{const root=await libList('');const books=await libList('books');libFiles=[...(Array.isArray(root)?root:[]),...(Array.isArray(books)?books:[])];
     const list=libFiles.filter(f=>f.type==='file'&&/\.hskbook$/i.test(f.name));let got=0;
     await loadBooks();
     for(const f of list){const have=[...BOOKS.values()].find(b=>b._lib===f.path);if(have&&have._sha===f.sha)continue;
-      libMsg={t:`Downloading ${f.name}…`,cls:''};if(!$('#viewS').hidden&&!stBook)renderShelf();
+      libStep=`Downloading ${f.name} (${Math.round(f.size/1024)} KB)…`;libShow();
       const txt=await libApi(`/repos/${LIB.owner}/${encodeURIComponent(LIB.repo)}/contents/${libPath(f.path)}`,true);let b;try{b=JSON.parse(txt)}catch(e){continue}
       if(!b||!b.id||!Array.isArray(b.stories))continue;b._lib=f.path;b._sha=f.sha;await bTx('readwrite',s=>s.put(b));BOOKS.set(b.id,b);got++}
     if(auto)saveLib();
     libMsg={t:`✓ Library connected (${LIB.owner}/${LIB.repo}) · ${list.length} book${list.length===1?'':'s'}${got?` · ${got} downloaded`:''} · audio: ${libFiles.some(f=>f.type==='dir'&&f.name==='audio')?'yes':'none yet'}`,cls:'ok'}}
-  catch(e){if(auto)LIB.repo='hsk-library';libMsg={t:e.status===404?`Can’t open “${LIB.repo}”. Either it doesn’t exist yet, or this device’s GitHub token isn’t allowed to read it. GitHub hides private repositories from tokens without access, so give the token access to ${LIB.repo} (Contents: read) and paste it into Sync on this device.`:e.status===401||e.status===403?'Your GitHub token isn’t allowed to read this repository. See the setup steps.':e.name==='AbortError'?'GitHub didn’t answer in time. Check your internet (or VPN) and press ↻ Check again.':'Couldn’t reach GitHub right now. Check your internet (or VPN) and press ↻ Check again.',cls:'err'};libLast=0;if(auto)LIB.repo=''}
-  libBusy=false;if(!$('#viewS').hidden){if(!stBook)renderShelf();else if(!stStory)renderBook()}}
+  catch(e){if(auto)LIB.repo='hsk-library';libMsg={t:e.status===404?`Can’t open “${LIB.repo}”. Either it doesn’t exist yet, or this device’s GitHub token isn’t allowed to read it. GitHub hides private repositories from tokens without access, so give the token access to ${LIB.repo} (Contents: read) and paste it into Sync on this device.`:e.status===401||e.status===403?'Your GitHub token isn’t allowed to read this repository. See the setup steps.':e.name==='AbortError'?'GitHub didn’t answer in time. Check your internet (or VPN) and press ↻ Check again.':`Couldn’t reach GitHub (${e.message||e}). Check your internet (or VPN) and press ↻ Check again.`,cls:'err'};if(e.status)libMsg.t+=` [${e.message}${e.where?' at '+e.where:''}]`;libLast=0;libFail=Date.now();if(auto)LIB.repo='';console.warn('library:',e)}
+  libBusy=false;clearInterval(libTick);if(!$('#viewS').hidden){if(!stBook)renderShelf();else if(!stStory)renderBook()}}
 // ---- audio for a story: from the library (audio/<book id>/<story no>.mp3) or a file from this device ----
 const auKey=()=>`${stBook.id}/${stStory.n}`;let auURL=null;
 async function auFindLib(){if(!LIB.repo||!libTok())return null;try{const fs=await libList(`audio/${stBook.id}`);const n=stStory.n;
