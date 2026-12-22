@@ -646,6 +646,7 @@ textarea{width:100%;min-height:120px;font-size:13px;font-family:ui-monospace,mon
 #viewS .stx.pyon{line-height:2.5}
 #viewS .stx p{margin:0 0 .7em;text-indent:2em}
 #viewS .stx .q{text-indent:0}
+#viewS .stx p.h{text-align:center;text-indent:0;font-weight:700;margin:1.2em 0 .6em;color:var(--acc)}
 #viewS .tk{cursor:pointer;border-radius:4px;padding:0 1px;transition:background .12s}
 #viewS .tk:hover{background:color-mix(in srgb,var(--acc) 18%,transparent)}
 #viewS .tk.sel{background:color-mix(in srgb,var(--acc) 30%,transparent)}
@@ -655,6 +656,14 @@ textarea{width:100%;min-height:120px;font-size:13px;font-family:ui-monospace,mon
 #viewS .notes li{margin:4px 0}#viewS .notes .zh{font-weight:700}
 #viewS .about{white-space:pre-line;font-size:14px;line-height:1.6;color:var(--mute)}
 #viewS .saved{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+#viewS .lib{display:grid;gap:6px;margin-top:10px;padding-top:10px;border-top:1px dashed var(--line)}
+#viewS .lib .row{display:flex;flex-wrap:wrap;gap:6px;align-items:center}#viewS .lib input{max-width:220px;min-height:36px}
+#viewS .lib .st{font-size:13px;color:var(--mute)}#viewS .lib .st.err{color:#b53b2a}#viewS .lib .st.ok{color:#2f6b46}
+#viewS .player{border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin:10px 0;background:var(--card);display:grid;gap:8px}
+#viewS .player audio{width:100%}
+#viewS .player .row{display:flex;flex-wrap:wrap;gap:6px;align-items:center}#viewS .player button{min-height:34px;padding:4px 10px;font-size:13px}
+#viewS .player button.on{background:var(--acc);color:#fff;border-color:var(--acc)}
+#viewS .player .st{font-size:13px;color:var(--mute)}
 #stPop{position:fixed;z-index:95;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:14px;box-shadow:0 18px 40px -16px rgba(0,0,0,.55);padding:12px 14px;width:min(340px,calc(100vw - 20px));font-size:14px}
 #stPop[hidden]{display:none}
 #stPop .w{font-size:30px;font-family:"STKaiti","KaiTi","Kaiti SC","Noto Serif SC",serif;line-height:1.2}
@@ -11830,7 +11839,7 @@ var HanziWriter=function(){"use strict";var t,e,r;const i="undefined"==typeof wi
 </script>
 <script>
 {
-const APP_BUILD='39';
+const APP_BUILD='41';
 const LV=['HSK 1','HSK 2','HSK 3','HSK 4','HSK 5','HSK 6','HSK 7–9'];
 const SIZE=[300,200,500,1000,1600,1800,5600];
 const LVC=[['藤黄','gamboge yellow'],['石青','azurite blue'],['橘红','tangerine'],['朱砂','cinnabar red'],['靛青','indigo'],['绛紫','plum purple'],['翡翠','jade green']];const NUMZ=['一','二','三','四','五','六','高'];
@@ -12539,8 +12548,8 @@ function fillCharList(el,word){if(!el)return;loadChars().then(()=>{el.innerHTML=
 // ================= 故事 Stories: graded readers kept on this device only =================
 let BOOKS=null,stBook=null,stStory=null;
 const ST_LV=[[500,'500 words','500词'],[1000,'1000 words','1000词'],[1500,'1500 words','1500词']];
-function bdb(){return new Promise((res,rej)=>{const r=indexedDB.open('hsk-tracker-books',1);r.onupgradeneeded=()=>r.result.createObjectStore('b',{keyPath:'id'});r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})}
-function bTx(mode,fn){return bdb().then(db=>new Promise((res,rej)=>{const t=db.transaction('b',mode);const s=t.objectStore('b');const r=fn(s);t.oncomplete=()=>res(r&&r.result);t.onerror=()=>rej(t.error)}))}
+function bdb(){return new Promise((res,rej)=>{const r=indexedDB.open('hsk-tracker-books',2);r.onupgradeneeded=()=>{const d=r.result;if(!d.objectStoreNames.contains('b'))d.createObjectStore('b',{keyPath:'id'});if(!d.objectStoreNames.contains('a'))d.createObjectStore('a')};r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})}
+function bTx(mode,fn,store='b'){return bdb().then(db=>new Promise((res,rej)=>{const t=db.transaction(store,mode);const s=t.objectStore(store);const r=fn(s);t.oncomplete=()=>res(r&&r.result);t.onerror=()=>rej(t.error)}))}
 function loadBooks(){if(BOOKS)return Promise.resolve(BOOKS);return bTx('readonly',s=>s.getAll()).then(a=>{BOOKS=new Map((a||[]).map(b=>[b.id,b]));return BOOKS}).catch(()=>{BOOKS=new Map();return BOOKS})}
 const stGet=(k,d)=>{try{const v=localStorage.getItem('hsk-tracker-st-'+k);return v==null?d:JSON.parse(v)}catch(e){return d}};
 const stSet=(k,v)=>{try{localStorage.setItem('hsk-tracker-st-'+k,JSON.stringify(v))}catch(e){}};
@@ -12548,7 +12557,7 @@ const stList=(s,create)=>{const name=`${s.zh} · 生词`;let l=lists.find(l=>l.n
 const wKey=w=>{const ix=(byBase.get(w)||[])[0];return ix!=null?keyH(ix):keyX(w)};
 const isLearned=w=>learned.has(wKey(w));
 function readMap(){return stGet('read',{})}
-function renderStories(){const box=$('#stBox');if(!box)return;loadBooks().then(()=>{if(stBook&&!BOOKS.has(stBook.id)){stBook=null;stStory=null}
+function renderStories(){const box=$('#stBox');if(!box)return;if(LIB.repo||libTok())setTimeout(()=>libSync(false),50);loadBooks().then(()=>{if(stBook&&!BOOKS.has(stBook.id)){stBook=null;stStory=null}
   if(stBook&&stStory)return renderReader();if(stBook)return renderBook();renderShelf()})}
 function renderShelf(){const box=$('#stBox');const rm=readMap();
   const groups=ST_LV.map(([lv,en,zh])=>{const bs=[...BOOKS.values()].filter(b=>(+b.level||0)===lv);
@@ -12558,7 +12567,9 @@ function renderShelf(){const box=$('#stBox');const rm=readMap();
   const other=[...BOOKS.values()].filter(b=>!ST_LV.some(x=>x[0]===(+b.level||0)));
   box.innerHTML=`<div class="card"><div class="stbar"><h2 style="margin:0">Stories <span class="kai" lang="zh">故事</span></h2><span style="flex:1"></span><button type="button" class="pri" data-st="import">📥 Import a book</button></div>
     <p class="small" style="color:var(--mute);margin:8px 0 0">Graded readers by vocabulary size. Tap any word while reading to see its meaning and add it to your learned words. Words you save from a story also go into a list named after that story.</p>
-    <p class="small" style="color:var(--mute);margin:4px 0 0">🔒 Books stay on <b>this device only</b>. They are not part of your website and are not synced, so import the book file once on each device.</p></div>
+    <p class="small" style="color:var(--mute);margin:4px 0 0">🔒 Books are never part of your public website. Import a book file here, or keep your books and audio in a <b>private GitHub library</b> so every device gets them automatically.</p>
+    <div class="lib"><div class="row"><b>☁ Private library</b><input id="libRepo" placeholder="repository name, e.g. hsk-library" value="${esc(LIB.repo||'')}" autocomplete="off"><button type="button" data-st="libsave">${LIB.repo?'Save':'Connect'}</button>${LIB.repo?'<button type="button" data-st="libsync">↻ Check for new books</button>':''}</div>
+      <div class="st ${libMsg.cls||''}">${esc(libMsg.t||(LIB.repo?'':'Optional. Uses the same GitHub token as Sync. A private repository named hsk-library is found automatically.'))}</div></div></div>
     <div class="lvgrid">${groups}${other.length?`<div class="lvcard"><h3>Other books</h3><div class="books">${other.map(b=>`<button type="button" class="bk" data-bk="${esc(b.id)}"><img src="${b.stories[0]?.pic||''}" alt=""><span><b>${esc(b.title)}</b></span></button>`).join('')}</div></div>`:''}</div>`}
 function renderBook(){const b=stBook,box=$('#stBox');const rm=readMap()[b.id]||{};
   box.innerHTML=`<div class="card"><div class="stbar"><button type="button" data-st="shelf">← All books</button><span style="flex:1"></span><button type="button" data-st="del" class="small">Remove from this device</button></div>
@@ -12571,7 +12582,7 @@ function tokHTML(p,pi,kind,pyOn,saved){const py=pyArr(p);return stSegs(p).map(([
     const cls='tk'+(isLearned(t)?' kn':' nw')+(saved.has(wKey(t))?' sv':'');
     const inner=pyOn?[...t].map((c,k)=>py[i+k]?`<ruby>${esc(c)}<rt>${esc(py[i+k])}</rt></ruby>`:esc(c)).join(''):esc(t);
     return `<span class="${cls}" data-k="${kind}" data-p="${pi}" data-t="${ti}">${inner}</span>`}).join('')}
-function renderReader(){const b=stBook,s=stStory,box=$('#stBox');const pyOn=stGet('py',false),mk=stGet('new',true),fs=stGet('fs',22);
+function renderReader(){const b=stBook,s=stStory,box=$('#stBox');const oldA=document.querySelector('#viewS .player audio');const keep=oldA&&oldA.src&&oldA.dataset.k===`${b.id}/${s.n}`?{t:oldA.currentTime,play:!oldA.paused,src:oldA.src}:null;const pyOn=stGet('py',false),mk=stGet('new',true),fs=stGet('fs',22);
   const l=stList(s);const saved=new Set(l?l.words:[]);const read=!!(readMap()[b.id]||{})[s.n];
   const idx=b.stories.indexOf(s);
   box.innerHTML=`<div class="rd"><div class="rtools"><button type="button" data-st="book">← Stories</button><span style="flex:1"></span>
@@ -12580,14 +12591,62 @@ function renderReader(){const b=stBook,s=stStory,box=$('#stBox');const pyOn=stGe
       <button type="button" data-st="fs-" aria-label="Smaller text">A−</button><button type="button" data-st="fs+" aria-label="Bigger text">A+</button></div>
     <div class="rhead"><div class="small" style="color:var(--mute)">STORY ${s.n} · ${esc(b.title)}</div><div class="zh" lang="zh">${esc(s.zh)}</div><div class="py">${esc(s.py||'')}</div><div class="en">${esc(s.en||'')}</div><div class="au">原著 ${esc(s.author||'')}</div></div>
     ${s.pic?`<img class="rpic" src="${s.pic}" alt="Story picture" data-st="pic">`:''}
+    ${playerHTML()}
     ${s.guide?`<details><summary>Guide to reading</summary><p style="margin:8px 0 0;line-height:1.6">${esc(s.guide)}</p></details>`:''}
-    <div class="stx ${pyOn?'pyon':''} ${mk?'mknew':''}" style="--stfs:${fs}px" lang="zh">${s.paras.map((p,pi)=>`<p>${tokHTML(p,pi,'p',pyOn,saved)}</p>`).join('')}</div>
+    <div class="stx ${pyOn?'pyon':''} ${mk?'mknew':''}" style="--stfs:${fs}px" lang="zh">${s.paras.map((p,pi)=>`<p${p.h?' class="h"':''}>${tokHTML(p,pi,'p',pyOn,saved)}</p>`).join('')}</div>
     ${s.notes&&s.notes.length?`<details class="notes"><summary>Notes 注释 · ${s.notes.length}</summary><ol style="margin:8px 0 0;padding-left:22px">${s.notes.map(n=>`<li><span class="zh" lang="zh">${esc(n.w)}</span> — ${esc(n.en)}${n.eg?`<div class="small" style="color:var(--mute)" lang="zh">例：${esc(n.eg)}</div>`:''}</li>`).join('')}</ol></details>`:''}
     ${s.qs&&s.qs.length?`<details open><summary>Questions 思考题</summary><div class="stx ${pyOn?'pyon':''} ${mk?'mknew':''}" style="--stfs:${Math.max(16,fs-3)}px" lang="zh">${s.qs.map((q,qi)=>`<p class="q">${tokHTML(q,qi,'q',pyOn,saved)}</p>`).join('')}</div></details>`:''}
     ${s.about?`<details><summary>About this story and its author</summary><div class="about">${esc(s.about)}</div></details>`:''}
     <div class="card" style="margin-top:12px"><div class="stbar"><b>Words saved from this story: ${saved.size}</b><span style="flex:1"></span>${l?'<button type="button" data-st="openlist">Open the list</button>':''}<button type="button" class="${read?'':'pri'}" data-st="read">${read?'✓ Read — mark as unread':'✓ I finished this story'}</button></div>
       ${saved.size?`<div class="saved">${[...saved].map(k=>{const v=learned.get(k);const w=v?v.w:(k.startsWith('x:')?k.slice(2):'');return w?`<span class="pill" lang="zh">${esc(w)}</span>`:''}).join('')}</div>`:''}
-      <div class="stbar" style="margin-top:10px">${idx>0?`<button type="button" data-sn="${idx-1}">← ${esc(b.stories[idx-1].zh)}</button>`:''}<span style="flex:1"></span>${idx<b.stories.length-1?`<button type="button" data-sn="${idx+1}">${esc(b.stories[idx+1].zh)} →</button>`:''}</div></div></div>`}
+      <div class="stbar" style="margin-top:10px">${idx>0?`<button type="button" data-sn="${idx-1}">← ${esc(b.stories[idx-1].zh)}</button>`:''}<span style="flex:1"></span>${idx<b.stories.length-1?`<button type="button" data-sn="${idx+1}">${esc(b.stories[idx+1].zh)} →</button>`:''}</div></div></div>`;
+  const a=box.querySelector('.player audio');a.dataset.k=`${b.id}/${s.n}`;
+  if(keep){a.src=keep.src;a.hidden=false;a.playbackRate=stGet('rate',1);a.currentTime=keep.t;if(keep.play)a.play().catch(()=>{});box.querySelector('.player .st').textContent='🎧 saved on this device';box.querySelectorAll('[data-au]').forEach(x=>x.disabled=false)}
+  else auLoad()}
+// ---- private library (a private GitHub repository read with the Sync token) ----
+let LIB={repo:'',owner:''};try{Object.assign(LIB,JSON.parse(localStorage.getItem('hsk-tracker-lib')||'{}'))}catch(e){}
+const saveLib=()=>{try{localStorage.setItem('hsk-tracker-lib',JSON.stringify(LIB))}catch(e){}};
+let libMsg={t:'',cls:''},libBusy=false,libLast=0,libFiles=null;
+function libTok(){try{return (JSON.parse(localStorage.getItem('hsk-tracker-sync')||'{}').token)||''}catch(e){return ''}}
+async function libApi(path,raw){const t=libTok();if(!t)throw Object.assign(new Error('no token'),{status:0});
+  const r=await fetch('https://api.github.com'+path,{cache:'no-store',headers:{'Authorization':'Bearer '+t,'Accept':raw?'application/vnd.github.raw+json':'application/vnd.github+json'}});
+  if(!r.ok){const e=new Error('HTTP '+r.status);e.status=r.status;throw e}return raw==='blob'?r.blob():raw?r.text():r.json()}
+async function libOwner(){if(LIB.owner)return LIB.owner;const u=await libApi('/user');LIB.owner=u.login;saveLib();return LIB.owner}
+const libPath=x=>x.split('/').map(encodeURIComponent).join('/');
+async function libList(dir){const o=await libOwner();try{return await libApi(`/repos/${o}/${encodeURIComponent(LIB.repo)}/contents/${libPath(dir)}`)}catch(e){if(e.status===404&&dir)return [];throw e}}
+async function libSync(force){const auto=!LIB.repo;if(auto&&!libTok())return;if(libBusy)return;if(auto)LIB.repo='hsk-library';if(!force&&Date.now()-libLast<10*60*1000)return;
+  if(!libTok()){libMsg={t:'Turn on Sync first (top of the page): the library uses the same GitHub token.',cls:'err'};if(!$('#viewS').hidden&&!stBook)renderShelf();return}
+  libBusy=true;libLast=Date.now();libMsg={t:'Checking your library…',cls:''};if(!$('#viewS').hidden&&!stBook)renderShelf();
+  try{const root=await libList('');const books=await libList('books');libFiles=[...(Array.isArray(root)?root:[]),...(Array.isArray(books)?books:[])];
+    const list=libFiles.filter(f=>f.type==='file'&&/\.hskbook$/i.test(f.name));let got=0;
+    await loadBooks();
+    for(const f of list){const have=[...BOOKS.values()].find(b=>b._lib===f.path);if(have&&have._sha===f.sha)continue;
+      libMsg={t:`Downloading ${f.name}…`,cls:''};if(!$('#viewS').hidden&&!stBook)renderShelf();
+      const txt=await libApi(`/repos/${LIB.owner}/${encodeURIComponent(LIB.repo)}/contents/${libPath(f.path)}`,true);let b;try{b=JSON.parse(txt)}catch(e){continue}
+      if(!b||!b.id||!Array.isArray(b.stories))continue;b._lib=f.path;b._sha=f.sha;await bTx('readwrite',s=>s.put(b));BOOKS.set(b.id,b);got++}
+    if(auto)saveLib();
+    libMsg={t:`✓ Library connected (${LIB.owner}/${LIB.repo}) · ${list.length} book${list.length===1?'':'s'}${got?` · ${got} downloaded`:''} · audio: ${libFiles.some(f=>f.type==='dir'&&f.name==='audio')?'yes':'none yet'}`,cls:'ok'}}
+  catch(e){if(auto){LIB.repo='';libMsg={t:'',cls:''};libBusy=false;libLast=Date.now();return}libMsg={t:e.status===404?`Can’t find the repository “${LIB.repo}”. Check the name, and that your token is allowed to read it.`:e.status===401||e.status===403?'Your GitHub token isn’t allowed to read this repository. See the setup steps.':'Couldn’t reach GitHub right now. Check your internet.',cls:'err'};libLast=0}
+  libBusy=false;if(!$('#viewS').hidden){if(!stBook)renderShelf();else if(!stStory)renderBook()}}
+// ---- audio for a story: from the library (audio/<book id>/<story no>.mp3) or a file from this device ----
+const auKey=()=>`${stBook.id}/${stStory.n}`;let auURL=null;
+async function auFindLib(){if(!LIB.repo||!libTok())return null;try{const fs=await libList(`audio/${stBook.id}`);const n=stStory.n;
+    return (Array.isArray(fs)?fs:[]).find(f=>f.type==='file'&&new RegExp(`^0*${n}(\\D.*)?\\.(mp3|m4a|aac|ogg|wav)$`,'i').test(f.name))||null}catch(e){return null}}
+async function auLoad(){const box=document.querySelector('#viewS .player');if(!box)return;const st=box.querySelector('.st');const key=auKey();
+  let blob=await bTx('readonly',s=>s.get(key),'a').catch(()=>null);
+  if(!blob){st.textContent='Looking for audio in your library…';const f=await auFindLib();
+    if(f){st.textContent=`Downloading audio (${Math.round(f.size/1048576*10)/10} MB)… it’s saved on this device afterwards.`;
+      try{blob=await libApi(`/repos/${LIB.owner}/${encodeURIComponent(LIB.repo)}/contents/${libPath(f.path)}`,'blob');await bTx('readwrite',s=>s.put(blob,key),'a')}catch(e){st.textContent='Couldn’t download the audio.';return}}}
+  if(key!==auKey())return;
+  if(!blob){st.innerHTML=LIB.repo?`No audio for this story in your library yet (put it in <b>audio/${esc(stBook.id)}/${stStory.n}.mp3</b>), or add a file from this device.`:'No audio yet. Add the audio file for this story from this device, or set up the private library.';box.querySelector('audio').hidden=true;return}
+  if(auURL)URL.revokeObjectURL(auURL);auURL=URL.createObjectURL(blob);const a=box.querySelector('audio');a.src=auURL;a.hidden=false;a.playbackRate=stGet('rate',1);
+  st.textContent=`🎧 ${Math.round(blob.size/1048576*10)/10} MB · saved on this device`;box.querySelectorAll('[data-au]').forEach(b=>b.disabled=false)}
+function playerHTML(){const rate=stGet('rate',1);return `<div class="player"><div class="row"><b>🎧 Listen</b><span style="flex:1"></span>
+    ${[0.75,0.9,1,1.25].map(r=>`<button type="button" data-au="rate" data-r="${r}" class="${r===rate?'on':''}" disabled>${r}×</button>`).join('')}
+    <button type="button" data-au="back" disabled title="Back 5 seconds">⟲ 5s</button><button type="button" data-au="fwd" disabled title="Forward 5 seconds">5s ⟳</button>
+    <button type="button" data-au="loop" class="${stGet('loop',false)?'on':''}" disabled title="Repeat">🔁</button><button type="button" data-au="file" title="Add or replace the audio from a file on this device">📂 Add audio file</button></div>
+    <audio controls preload="metadata" hidden ${stGet('loop',false)?'loop':''}></audio><div class="st">…</div><input type="file" id="auFile" accept="audio/*" hidden></div>`}
+
 // ---- the word card ----
 const stPopEl=$('#stPop');let popW=null;
 function stClose(){if(stPopEl)stPopEl.hidden=true;document.querySelectorAll('#viewS .tk.sel').forEach(e=>e.classList.remove('sel'));popW=null}
@@ -12628,6 +12687,8 @@ $('#stBox').addEventListener('click',e=>{const b=e.target.closest('[data-st],[da
   if(b.dataset.sn!=null){stStory=stBook.stories[+b.dataset.sn];stClose();renderStories();scrollTo(0,$('#viewS').offsetTop-10);return}
   const a=b.dataset.st;
   if(a==='import')$('#stFile').click();
+  else if(a==='libsave'){LIB.repo=($('#libRepo').value||'').trim().replace(/^.*github\.com\//,'').replace(/\/$/,'');if(LIB.repo.includes('/')){const [o,r]=LIB.repo.split('/');LIB.owner=o;LIB.repo=r}else LIB.owner='';saveLib();libSync(true)}
+  else if(a==='libsync')libSync(true);
   else if(a==='shelf'){stBook=null;stStory=null;renderStories()}
   else if(a==='book'){stStory=null;stClose();renderStories()}
   else if(a==='del'){if(b.dataset.sure){bTx('readwrite',s=>s.delete(stBook.id)).then(()=>{BOOKS.delete(stBook.id);toast('Book removed from this device. Your saved words stay.');stBook=null;renderStories()})}else{b.dataset.sure='1';b.textContent='Tap again to remove';setTimeout(()=>{if(b.isConnected){delete b.dataset.sure;b.textContent='Remove from this device'}},3000)}}
@@ -12638,6 +12699,13 @@ $('#stBox').addEventListener('click',e=>{const b=e.target.closest('[data-st],[da
   else if(a==='read'){const m=readMap();m[stBook.id]=m[stBook.id]||{};if(m[stBook.id][stStory.n])delete m[stBook.id][stStory.n];else{m[stBook.id][stStory.n]=1;toast('Well done! 太棒了 🎉')}stSet('read',m);renderReader()}
   else if(a==='openlist'){const l=stList(stStory);if(l){lOpen=l.id;location.hash='#lists'}}});
 $('#stImg').addEventListener('click',()=>{$('#stImg').hidden=true});
+$('#stBox').addEventListener('click',e=>{const b=e.target.closest('[data-au]');if(!b)return;const a=document.querySelector('#viewS .player audio');const k=b.dataset.au;
+  if(k==='file'){$('#auFile').click();return}if(!a)return;
+  if(k==='rate'){const r=+b.dataset.r;stSet('rate',r);a.playbackRate=r;b.parentElement.querySelectorAll('[data-au="rate"]').forEach(x=>x.classList.toggle('on',x===b))}
+  else if(k==='back')a.currentTime=Math.max(0,a.currentTime-5);else if(k==='fwd')a.currentTime=Math.min(a.duration||1e9,a.currentTime+5);
+  else if(k==='loop'){const on=!stGet('loop',false);stSet('loop',on);a.loop=on;b.classList.toggle('on',on)}});
+$('#stBox').addEventListener('change',e=>{if(e.target.id!=='auFile')return;const f=e.target.files&&e.target.files[0];e.target.value='';if(!f||!stStory)return;
+  bTx('readwrite',s=>s.put(f,auKey()),'a').then(()=>{toast('🎧 Audio saved for this story on this device');auLoad()}).catch(()=>toast('Couldn’t save the audio (storage full or blocked)'))});
 stPopEl.addEventListener('click',e=>{const b=e.target.closest('[data-sp]');if(!b||!popW)return;const a=b.dataset.sp;const {w,py,extra}=popW;
   if(a==='close')stClose();
   else if(a==='add'||a==='save'){stAdd(w,py,a==='add');const r=stPopEl.getBoundingClientRect();renderReader();showPop(w,py,{left:r.left+r.width/2,width:0,bottom:r.top-8,top:r.top-8},null)}
