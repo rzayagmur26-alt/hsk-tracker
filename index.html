@@ -11839,7 +11839,7 @@ var HanziWriter=function(){"use strict";var t,e,r;const i="undefined"==typeof wi
 </script>
 <script>
 {
-const APP_BUILD='43';
+const APP_BUILD='44';
 const LV=['HSK 1','HSK 2','HSK 3','HSK 4','HSK 5','HSK 6','HSK 7–9'];
 const SIZE=[300,200,500,1000,1600,1800,5600];
 const LVC=[['藤黄','gamboge yellow'],['石青','azurite blue'],['橘红','tangerine'],['朱砂','cinnabar red'],['靛青','indigo'],['绛紫','plum purple'],['翡翠','jade green']];const NUMZ=['一','二','三','四','五','六','高'];
@@ -12557,9 +12557,9 @@ const stList=(s,create)=>{const name=`${s.zh} · 生词`;let l=lists.find(l=>l.n
 const wKey=w=>{const ix=(byBase.get(w)||[])[0];return ix!=null?keyH(ix):keyX(w)};
 const isLearned=w=>learned.has(wKey(w));
 function readMap(){return stGet('read',{})}
-function renderStories(){const box=$('#stBox');if(!box)return;if(LIB.repo||libTok())setTimeout(()=>libSync(false),50);loadBooks().then(()=>{if(stBook&&!BOOKS.has(stBook.id)){stBook=null;stStory=null}
+function renderStories(){const box=$('#stBox');if(!box)return;loadBooks().then(()=>{if(LIB.repo||libTok())setTimeout(()=>libSync(false),50);if(stBook&&!BOOKS.has(stBook.id)){stBook=null;stStory=null}
   if(stBook&&stStory)return renderReader();if(stBook)return renderBook();renderShelf()})}
-function renderShelf(){const box=$('#stBox');const rm=readMap();
+function renderShelf(){const box=$('#stBox');const rm=readMap();if(!BOOKS){box.innerHTML='<div class="card">Loading your books…</div>';return}
   const groups=ST_LV.map(([lv,en,zh])=>{const bs=[...BOOKS.values()].filter(b=>(+b.level||0)===lv);
     return `<div class="lvcard"><h3>${en}<span class="kai" lang="zh">${zh}</span></h3>
       ${bs.length?`<div class="books">${bs.map(b=>{const r=Object.keys(rm[b.id]||{}).length;return `<button type="button" class="bk" data-bk="${esc(b.id)}"><img src="${b.stories[0]?.pic||''}" alt=""><span><b class="zh" lang="zh">${esc(b.zh||'')}</b><b>${esc(b.title)}</b><span class="small" style="color:var(--mute)">${b.stories.length} stories · ${r} read</span></span></button>`}).join('')}</div>`
@@ -12616,7 +12616,8 @@ async function libApi(path,raw){const t=libTok();if(!t)throw Object.assign(new E
 async function libOwner(){if(LIB.owner)return LIB.owner;libStep='Asking GitHub which account this token belongs to…';libShow();const u=await libApi('/user');LIB.owner=u.login;saveLib();return LIB.owner}
 const libPath=x=>x.split('/').map(encodeURIComponent).join('/');
 async function libList(dir){const o=await libOwner();libStep=`Reading the ${dir?'“'+dir+'” folder':'main folder'} of ${o}/${LIB.repo}…`;libShow();try{return await libApi(`/repos/${o}/${encodeURIComponent(LIB.repo)}/contents/${libPath(dir)}`)}catch(e){if(e.status===404&&dir)return [];throw e}}
-async function libSync(force){const auto=!LIB.repo;if(auto&&!libTok())return;if(libBusy)return;if(!force&&Date.now()-libFail<60000)return;if(auto)LIB.repo='hsk-library';if(!force&&Date.now()-libLast<10*60*1000)return;
+async function libSync(force){try{await loadBooks();await libSync0(force)}catch(e){console.warn('library',e);libMsg={t:'Library check failed: '+(e&&e.message||e)+' — press ↻ Check again.',cls:'err'};libFail=Date.now()}finally{if(libBusy){libBusy=false;clearInterval(libTick);try{if(!$('#viewS').hidden){if(!stBook)renderShelf();else if(!stStory)renderBook()}}catch(x){}}}}
+async function libSync0(force){const auto=!LIB.repo;if(auto&&!libTok())return;if(libBusy)return;if(!force&&Date.now()-libFail<60000)return;if(auto)LIB.repo='hsk-library';if(!force&&Date.now()-libLast<10*60*1000)return;
   if(!libTok()){libMsg={t:'Turn on Sync first (top of the page): the library uses the same GitHub token.',cls:'err'};if(!$('#viewS').hidden&&!stBook)renderShelf();return}
   libBusy=true;libLast=Date.now();libT0=Date.now();libStep='Checking your library…';libMsg={t:libStep,cls:''};if(!$('#viewS').hidden&&!stBook)renderShelf();clearInterval(libTick);libTick=setInterval(libShow,1000);
   try{const root=await libList('');const books=await libList('books');libFiles=[...(Array.isArray(root)?root:[]),...(Array.isArray(books)?books:[])];
