@@ -596,6 +596,13 @@ textarea{width:100%;min-height:120px;font-size:13px;font-family:ui-monospace,mon
   .blocks{display:flex;flex-wrap:wrap;gap:6px;min-height:52px;padding:8px;border:2px dashed var(--line);border-radius:12px;margin:8px 0}
   .blocks button{font-size:19px;min-height:42px;padding:4px 12px;font-family:"Noto Serif SC","Songti SC",serif}
   .qin{font-size:22px;min-height:46px}
+  .gk0,.gk1,.gk2,.gk3{font-weight:700;border-radius:4px;padding:0 1px}
+  .gk0{color:#c8402f;background:rgba(200,64,47,.12)}.gk1{color:#2f7fc4;background:rgba(47,127,196,.13)}.gk2{color:#2f9461;background:rgba(47,148,97,.13)}.gk3{color:#9a5cc9;background:rgba(154,92,201,.13)}
+  :root[data-theme="dark"] .gk0,.dark .gk0{color:#ff8a78}:root[data-theme="dark"] .gk1,.dark .gk1{color:#7cc0ff}:root[data-theme="dark"] .gk2,.dark .gk2{color:#7fdcaa}:root[data-theme="dark"] .gk3,.dark .gk3{color:#d1a6ff}
+  @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .gk0{color:#ff8a78}:root:not([data-theme="light"]) .gk1{color:#7cc0ff}:root:not([data-theme="light"]) .gk2{color:#7fdcaa}:root:not([data-theme="light"]) .gk3{color:#d1a6ff}}
+  .gform label{display:grid;gap:4px}.gform input,.gform textarea,.gform select{width:100%;box-sizing:border-box;font-family:inherit}.gform textarea{font-size:16px;line-height:1.6}
+  .gprev{border:1px dashed var(--line);border-radius:12px;padding:8px 12px;max-height:340px;overflow:auto}
+  .gprev ol{margin:0;padding-left:22px}.gprev li{margin:5px 0}.gprev .zh{font-size:17px}
   </style>
   <div class="gtabs" role="tablist">
     <button type="button" data-gtab="mine">📒 My grammar <span id="gMineN" class="mute"></span></button>
@@ -11882,7 +11889,7 @@ var HanziWriter=function(){"use strict";var t,e,r;const i="undefined"==typeof wi
 </script>
 <script>
 {
-const APP_BUILD='48';
+const APP_BUILD='49';
 const LV=['HSK 1','HSK 2','HSK 3','HSK 4','HSK 5','HSK 6','HSK 7–9'];
 const SIZE=[300,200,500,1000,1600,1800,5600];
 const LVC=[['藤黄','gamboge yellow'],['石青','azurite blue'],['橘红','tangerine'],['朱砂','cinnabar red'],['靛青','indigo'],['绛紫','plum purple'],['翡翠','jade green']];const NUMZ=['一','二','三','四','五','六','高'];
@@ -13261,7 +13268,7 @@ function renderGPanes(){const tabs=document.querySelectorAll('[data-gtab]');tabs
   if(gTab==='mine')renderMine();else if(gTab==='conf')renderConf();else if(gTab==='test'&&!gT)gTestSetup()}
 document.querySelector('.gtabs').addEventListener('click',e=>{const b=e.target.closest('[data-gtab]');if(!b)return;gTab=b.dataset.gtab;try{localStorage.setItem('hsk-tracker-gtab',gTab)}catch(x){}if(gTab!=='test')gT=null;renderGPanes()});
 // ---------- My grammar ----------
-function renderMine(){const box=$('#gpMine');const q=gMQ.trim().toLowerCase();
+function renderMine(){const box=$('#gpMine');if(gOwn.filter(o=>o.kind!=='cmp').map(gFixExs).some(Boolean)){lsSave();toast('Your pasted examples were split into separate sentences')}const q=gMQ.trim().toLowerCase();
   let pts=gPoints().slice().sort((a,b)=>(b.u||b.t)-(a.u||a.t));
   if(q)pts=pts.filter(o=>[o.pat,o.exp,o.note,(o.tags||[]).join(' '),gExs(o).map(x=>x.zh+' '+x.en).join(' ')].join(' ').toLowerCase().includes(q));
   if(gMST)pts=pts.filter(o=>(o.st||'lrn')===gMST);
@@ -13269,26 +13276,48 @@ function renderMine(){const box=$('#gpMine');const q=gMQ.trim().toLowerCase();
       <select id="gmst"><option value="">All</option><option value="lrn" ${gMST==='lrn'?'selected':''}>Still learning</option><option value="ok" ${gMST==='ok'?'selected':''}>Confident</option></select>
       <button type="button" class="pri" data-gm="new">＋ Add grammar point</button></div>
     ${gEdit?gFormHTML(gEdit==='new'?null:gOwn.find(o=>o.id===gEdit)):''}
-    <div class="gcards">${pts.map(gCardHTML).join('')||(gPoints().length?'<p class="mute">Nothing matches.</p>':`<div class="card"><h3 style="margin-top:0">Your grammar notebook</h3><p>Add each grammar point you learn: the pattern, what it means, how to use it, and your own example sentences. Then test yourself in <b>🎯 Test</b>.</p><p class="small mute">Tip: in <b>📚 HSK grammar list</b> you can copy any official point here with <b>＋ My grammar</b>.</p></div>`)}</div>`}
+    <div class="gcards">${pts.map(gCardHTML).join('')||(gPoints().length?'<p class="mute">Nothing matches.</p>':`<div class="card"><h3 style="margin-top:0">Your grammar notebook</h3><p>Add each grammar point you learn: the pattern, what it means, how to use it, and your own example sentences. Then test yourself in <b>🎯 Test</b>.</p><p class="small mute">Tip: in <b>📚 HSK grammar list</b> you can copy any official point here with <b>＋ My grammar</b>.</p></div>`)}</div>`;gPrev()}
 function gCardHTML(o){const ex=gExs(o);const st=o.st||'lrn';const nt=noteFor('g:'+o.id);
   return `<div class="gcard" style="--gc:${o.lv!==''&&o.lv!=null?`var(--l${o.lv})`:'var(--lx)'}" data-gid="${esc(o.id)}">
-    <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center"><span class="gpat" lang="zh">${esc(o.pat)}</span>${o.lv!==''&&o.lv!=null?lvChip(+o.lv):''}${(o.tags||[]).map(t=>`<span class="pill">${esc(t)}</span>`).join('')}<span class="pill ${st==='ok'?'ok':'lrn'}">${st==='ok'?'✓ Confident':'Still learning'}</span></div>
+    <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center"><span class="gpat" lang="zh">${gPatHL(o.pat)}</span>${o.lv!==''&&o.lv!=null?lvChip(+o.lv):''}${(o.tags||[]).map(t=>`<span class="pill">${esc(t)}</span>`).join('')}<span class="pill ${st==='ok'?'ok':'lrn'}">${st==='ok'?'✓ Confident':'Still learning'}</span></div>
     ${o.exp?`<div class="gm">${esc(o.exp)}</div>`:''}${o.note?`<div class="gn">${esc(o.note)}</div>`:''}
-    ${ex.length?`<ul>${ex.map(x=>`<li><span class="zh" lang="zh">${esc(x.zh)}</span> ${sayBtn(x.zh)}${x.en?`<div class="small mute">${esc(x.en)}</div>`:''}</li>`).join('')}</ul>`:'<div class="small mute">No example sentences yet: add your own, or find real ones below.</div>'}
+    ${ex.length?`<ul>${ex.map(x=>`<li><span class="zh" lang="zh">${gHL(x.zh,gPatParts(o.pat))}</span> ${sayBtn(x.zh)}${x.en?`<div class="small mute">${esc(x.en)}</div>`:''}</li>`).join('')}</ul>`:'<div class="small mute">No example sentences yet: add your own, or find real ones below.</div>'}
     ${nt?`<div class="small" style="margin-top:6px;color:var(--acc)">✎ ${esc(nt.text)}</div>`:''}
     <div class="grs" id="grs-${esc(o.id)}"></div>
     <div class="acts"><button type="button" data-gm="edit">Edit</button><button type="button" data-gm="real">🔎 Real sentences</button><button type="button" data-gm="st">${st==='ok'?'Mark as still learning':'Mark as confident'}</button><button type="button" data-gm="test">🎯 Test this</button><button type="button" data-gm="note">${nt?'Edit note':'Add note'}</button><button type="button" data-gm="del">${gDelAsk===o.id?'Tap again to delete':'Delete'}</button></div></div>`}
-function gFormHTML(o){o=o||{};const ex=gExs(o);const rows=(ex.length?ex:[{zh:'',en:''},{zh:'',en:''}]);
+function gFormHTML(o){o=o||{};const ex=gExs(o);
   return `<div class="card gform" style="margin-bottom:14px"><h3 style="margin:0">${o.id?'Edit grammar point':'New grammar point'}</h3>
     <label>Pattern<input id="gfPat" lang="zh" placeholder="e.g. 虽然 … 但是 …  /  把 + object + verb + 了" value="${esc(o.pat||'')}"></label>
     <label>Meaning<input id="gfExp" placeholder="e.g. although … (but) …" value="${esc(o.exp||'')}"></label>
     <label>How to use it <span class="mute" style="font-weight:400">(word order, when to use it, common mistakes)</span><textarea id="gfNote">${esc(o.note||'')}</textarea></label>
-    <label>Example sentences</label><div id="gfExs" style="display:grid;gap:6px">${rows.map(x=>`<div class="gexrow"><input class="zh" lang="zh" placeholder="Chinese sentence" value="${esc(x.zh||'')}"><input class="en" placeholder="English (optional)" value="${esc(x.en||'')}"><button type="button" data-gm="rmex" aria-label="Remove">✕</button></div>`).join('')}</div>
-    <div><button type="button" data-gm="addex">＋ Another example</button></div>
+    <label>Example sentences <span class="mute" style="font-weight:400">— paste them all at once, in any layout. Chinese and English are separated for you (pinyin is skipped).</span><textarea id="gfExT" lang="zh" style="min-height:150px" placeholder="他做起事来非常认真。 He is very serious when doing things.&#10;她说起话来很幽默。 She is very humorous when she speaks.">${esc(ex.map(x=>x.zh+(x.en?'   '+x.en:'')).join('\n'))}</textarea></label>
+    <div class="gprev" id="gfPrev"></div>
     <div style="display:flex;flex-wrap:wrap;gap:8px"><label style="flex:1 1 140px">Level<select id="gfLv"><option value="">—</option>${LV.map((l,i)=>`<option value="${i}" ${String(o.lv)===String(i)?'selected':''}>${l}</option>`).join('')}</select></label>
       <label style="flex:2 1 220px">Tags <span class="mute" style="font-weight:400">(comma separated)</span><input id="gfTags" placeholder="e.g. Lesson 12, Beihang class" value="${esc((o.tags||[]).join(', '))}"></label>
       <label style="flex:1 1 160px">Status<select id="gfSt"><option value="lrn">Still learning</option><option value="ok" ${o.st==='ok'?'selected':''}>Confident</option></select></label></div>
     <div style="display:flex;gap:8px"><button type="button" class="pri" data-gm="save">Save</button><button type="button" data-gm="cancel">Cancel</button></div></div>`}
+function gHL(zh,parts){if(!parts||!parts.length)return esc(zh);let out='',i=0,k=0;const pos=[];let from=0;
+  for(const t of parts){const j=zh.indexOf(t,from);if(j<0)return esc(zh);pos.push([j,t]);from=j+t.length}
+  for(const [j,t] of pos){out+=esc(zh.slice(i,j))+`<span class="gk${k%4}">${esc(t)}</span>`;i=j+t.length;k++}return out+esc(zh.slice(i))}
+function gPatHL(pat){let k=0;return String(pat||'').split(/([\u3400-\u9fff]+)/).map((s,i)=>i%2?`<span class="gk${(k++)%4}">${esc(s)}</span>`:esc(s)).join('')}
+const TONE=/[āáǎàēéěèīíǐìōóǒòūúǔùǖǘǚǜ]/;
+function gSplitEx(t){t=String(t||'').replace(/\r/g,'');const out=[];const re=/[\u3400-\u9fff][^A-Za-z\n]*/g;let m,ch=[];
+  while((m=re.exec(t)))ch.push([m.index,m[0]]);
+  ch.forEach(([i,s],n)=>{const end=n+1<ch.length?ch[n+1][0]:t.length;let en=t.slice(i+s.length,end);
+    let zh=s.replace(/[\s|｜:：\-–—=·•]+$/,'').trim();
+    en=en.replace(/\s*(?:\(?\d+[.)、．:]|[•·\-–—*])\s*$/,'').replace(/^[\s|｜:：\-–—=·•]+/,'').replace(/\s+/g,' ').trim();
+    // drop pinyin pieces (with tone marks)
+    if(TONE.test(en))en=en.split(/(?<=[.!?])\s+/).filter(x=>!TONE.test(x)).join(' ').trim();
+    if(/^[a-z0-9 ,.;'’"-]{0,3}$/i.test(en)&&en.length<3)en='';
+    zh=zh.replace(/^\s*(?:\(?\d+[.)、．:]|[•·\-–—*])\s*/,'');
+    // several Chinese sentences in a row with no English between them: split them
+    const sents=zh.match(/[^。！？!?]+[。！？!?”’」』]*/g)||[zh];
+    if(sents.length>1&&sents.every(x=>/[\u3400-\u9fff]{2,}/.test(x))){sents.forEach((x,k)=>out.push({zh:x.trim(),en:k===sents.length-1?en:''}))}
+    else if(zh)out.push({zh,en})});
+  return out}
+function gFixExs(o){const ex=gExs(o);if(!ex.some(x=>/[A-Za-z]{3}/.test(x.zh)))return false;const fixed=[];
+  for(const x of ex){if(/[A-Za-z]{3}/.test(x.zh)){const s=gSplitEx(x.zh+(x.en?' '+x.en:''));fixed.push(...(s.length?s:[x]))}else fixed.push(x)}
+  o.exs=fixed;o.ex=fixed[0]?fixed[0].zh:'';o.u=Date.now();return true}
 function gPatParts(pat){return String(pat||'').split(/[^\u3400-\u9fff]+/).filter(Boolean)}
 function gHasParts(zh,parts){let i=0;for(const t of parts){const j=zh.indexOf(t,i);if(j<0)return false;i=j+t.length}return parts.length>0}
 async function gReal(o){const box=$('#grs-'+o.id);if(!box)return;const parts=gPatParts(o.pat);
@@ -13297,13 +13326,15 @@ async function gReal(o){const box=$('#grs-'+o.id);if(!box)return;const parts=gPa
   try{await sentLoad()}catch(e){box.innerHTML='<div class="small mute">Couldn’t load the sentence collection.</div>';return}
   const known=knownSet();const have=new Set(gExs(o).map(x=>x.zh));
   const hits=SENT.S.filter(s=>gHasParts(s.zh,parts)&&!have.has(s.zh)).map(s=>{const nw=s.toks.filter(t=>/[\u3400-\u9fff]/.test(t)&&!parts.some(x=>x.includes(t)||t.includes(x))&&!known.has(t)&&!SENT.names.has(t)&&!(t.length>1&&[...t].every(c=>known.has(c))));return {...s,nw:[...new Set(nw)],sc:nw.length*10+Math.abs(s.zh.length-12)*.3}}).sort((a,b)=>a.sc-b.sc).slice(0,6);
-  box.innerHTML=hits.length?`<div class="small" style="margin-top:8px;font-weight:700">Real sentences with this pattern (Tatoeba):</div><ul>${hits.map(s=>`<li><span class="zh" lang="zh">${esc(s.zh)}</span> ${sayBtn(s.zh)} <button type="button" class="link" data-gm="addreal" data-zh="${esc(s.zh)}" data-en="${esc(s.en.split(' / ')[0])}">＋ Add as example</button><div class="small mute">${esc(s.en.split(' / ')[0])}${s.nw.length?` · new: ${s.nw.map(esc).join(' ')}`:''}</div></li>`).join('')}</ul>`:`<div class="small mute">No real sentence uses all of “${esc(parts.join('…'))}”.</div>`}
+  box.innerHTML=hits.length?`<div class="small" style="margin-top:8px;font-weight:700">Real sentences with this pattern (Tatoeba):</div><ul>${hits.map(s=>`<li><span class="zh" lang="zh">${gHL(s.zh,parts)}</span> ${sayBtn(s.zh)} <button type="button" class="link" data-gm="addreal" data-zh="${esc(s.zh)}" data-en="${esc(s.en.split(' / ')[0])}">＋ Add as example</button><div class="small mute">${esc(s.en.split(' / ')[0])}${s.nw.length?` · new: ${s.nw.map(esc).join(' ')}`:''}</div></li>`).join('')}</ul>`:`<div class="small mute">No real sentence uses all of “${esc(parts.join('…'))}”.</div>`}
 function gSaveForm(){const pat=$('#gfPat').value.trim();if(!pat){$('#gfPat').focus();toast('Write the pattern first');return}
-  const exs=[...document.querySelectorAll('#gfExs .gexrow')].map(r=>({zh:r.querySelector('.zh').value.trim(),en:r.querySelector('.en').value.trim()})).filter(x=>x.zh);
+  const exs=gSplitEx($('#gfExT').value);
   const rec={pat,exp:$('#gfExp').value.trim(),note:$('#gfNote').value.trim(),exs,ex:exs[0]?exs[0].zh:'',lv:$('#gfLv').value,tags:$('#gfTags').value.split(/[,，]/).map(s=>s.trim()).filter(Boolean),st:$('#gfSt').value,u:Date.now()};
   if(gEdit==='new'){gOwn.push({id:newId(),d:today(),t:Date.now(),...rec});toast('Grammar point added')}else{const o=gOwn.find(x=>x.id===gEdit);if(o)Object.assign(o,rec);toast('Saved')}
   gEdit=null;lsSave();renderGrammar()}
-$('#gpMine').addEventListener('input',e=>{if(e.target.id==='gmq'){gMQ=e.target.value;const pos=e.target.selectionStart;renderMine();const i=$('#gmq');i.focus();i.setSelectionRange(pos,pos)}});
+function gPrev(){const pv=$('#gfPrev');if(!pv)return;const ex=gSplitEx($('#gfExT').value);const parts=gPatParts($('#gfPat').value);
+  pv.innerHTML=ex.length?`<div class="small" style="font-weight:700;margin-bottom:4px">${ex.length} example${ex.length>1?'s':''} will be saved:</div><ol>${ex.map(x=>`<li><span class="zh" lang="zh">${gHL(x.zh,parts)}</span>${x.en?`<div class="small mute">${esc(x.en)}</div>`:''}</li>`).join('')}</ol>`:'<span class="small mute">The examples you paste appear here, one by one, with the pattern coloured.</span>'}
+$('#gpMine').addEventListener('input',e=>{if(e.target.id==='gfExT'||e.target.id==='gfPat'){gPrev();return}if(e.target.id==='gmq'){gMQ=e.target.value;const pos=e.target.selectionStart;renderMine();const i=$('#gmq');i.focus();i.setSelectionRange(pos,pos)}});
 $('#gpMine').addEventListener('change',e=>{if(e.target.id==='gmst'){gMST=e.target.value;renderMine()}});
 $('#gpMine').addEventListener('click',e=>{const b=e.target.closest('[data-gm]');if(!b)return;const a=b.dataset.gm;const card=b.closest('[data-gid]');const o=card?gOwn.find(x=>x.id===card.dataset.gid):null;
   if(a==='new'){gEdit='new';renderMine();$('#gfPat').focus();scrollTo({top:$('#gpMine').getBoundingClientRect().top+scrollY-20,behavior:'smooth'})}
@@ -13417,7 +13448,7 @@ function gDrawBlocks(){const T=gT;const used=new Set(T.built.map(x=>x.n));
   $('#qPool').innerHTML=T.pool.map((x,n)=>used.has(n)?'':`<button type="button" data-qpool="${n}">${esc(x.t)}</button>`).join('')}
 function gMark(q,ok){const g=GP[q.k]||(GP[q.k]={r:0,w:0});if(ok)g.r++;else g.w++;g.l=ok?1:0;g.t=Date.now();gpSave();
   if(ok)gT.right++;else gT.wrong.push(q);gT.ans=true}
-function gFeedback(q,ok,extra){const full=q.type==='gap'||q.type==='tf'?gFill(q.s,q.a.join(' / ')):q.type==='pick'?esc(q.o[q.a]):esc(q.full);
+function gFeedback(q,ok,extra){const full=q.type==='gap'||q.type==='tf'?gFill(q.s,q.a.join(' / ')):q.type==='pick'?esc(q.o[q.a]):q.pt?gHL(q.full,gPatParts(q.pt.pat)):esc(q.full);
   const rule=q.set&&q.set.rule?`<details style="margin-top:6px"><summary>Rule: ${q.set.ws.map(w=>esc(w[0])).join(' / ')}</summary><div style="margin-top:4px">${esc(q.set.rule)}</div></details>`:'';
   $('#qFb').innerHTML=`<div class="qfb ${ok?'ok':'no'}"><b>${ok?'✓ Right!':'✗ Not quite.'}</b> ${extra||''}<div class="full" lang="zh">${full} ${sayBtn((q.type==='pick'?q.o[q.a]:q.full||q.s.replace('＿＿',q.a[0])))}</div>${q.en?`<div class="small">${esc(q.en)}</div>`:''}${q.why?`<div style="margin-top:4px">${esc(q.why)}</div>`:''}${rule}</div>
     <div style="margin-top:12px"><button type="button" class="pri" data-gq="next">${gT.i+1<gT.Q.length?'Next →':'See results'}</button></div>`;
