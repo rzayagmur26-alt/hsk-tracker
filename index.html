@@ -560,6 +560,53 @@ textarea{width:100%;min-height:120px;font-size:13px;font-family:ui-monospace,mon
 .gfil{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0 12px}
 </style>
 <section class="band" style="padding-top:18px">
+  <style>
+  .gtabs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px}
+  .gtabs button{min-height:40px}.gtabs button.on{background:var(--acc);color:#fff;border-color:var(--acc)}
+  .gpane[hidden]{display:none}
+  .gbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px}
+  .gcards{display:grid;gap:12px}
+  .gcard{border:1px solid var(--line);border-left:5px solid var(--gc,var(--acc));border-radius:14px;padding:12px 14px;background:var(--card)}
+  .gcard .gpat{font-size:22px;font-weight:600;font-family:"Noto Serif SC","Songti SC",serif}
+  .gcard .gm{margin:4px 0}.gcard .gn{white-space:pre-line;color:var(--mute);font-size:14px;margin:6px 0}
+  .gcard ul{margin:6px 0 0;padding-left:20px}.gcard li{margin:4px 0}.gcard li .zh{font-size:17px}
+  .gcard .acts{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}.gcard .acts button{min-height:34px;padding:4px 10px;font-size:13px}
+  .pill{font-size:12px;border-radius:999px;padding:2px 9px;background:var(--bg);border:1px solid var(--line);display:inline-block}
+  .pill.ok{background:#e2f0e5;color:#2f6b46;border-color:#a9d2b4}.pill.lrn{background:#fff3dc;color:#8a5a12;border-color:#ecd29a}
+  .gform{display:grid;gap:8px}.gform label{font-size:13px;font-weight:700}.gform textarea{min-height:70px}
+  .gexrow{display:grid;grid-template-columns:1fr 1fr auto;gap:6px}@media(max-width:640px){.gexrow{grid-template-columns:1fr auto}.gexrow .en{grid-column:1/2}}
+  .cfgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px}
+  .cfw{display:flex;flex-wrap:wrap;gap:10px;align-items:baseline}.cfw .zh{font-size:24px;font-family:"Noto Serif SC","Songti SC",serif}
+  .cfw .py{color:var(--acc);font-size:13px}.cfw .en{font-size:12px;color:var(--mute)}
+  .cfrule{font-size:14px;line-height:1.55;margin:8px 0}
+  .mbar{height:6px;border-radius:9px;background:var(--line);overflow:hidden}.mbar i{display:block;height:100%;background:#3c9a64}
+  .chips{display:flex;flex-wrap:wrap;gap:6px}.chips button{min-height:34px;padding:4px 12px}.chips button.on{background:var(--acc);color:#fff;border-color:var(--acc)}
+  .qbox{max-width:720px;margin:0 auto}
+  .qcard{border:1px solid var(--line);border-radius:16px;padding:18px;background:var(--card)}
+  .qs{font-size:26px;line-height:1.7;font-family:"Noto Serif SC","Songti SC",serif;margin:10px 0 6px}
+  .qs .blank{display:inline-block;min-width:3.2em;border-bottom:3px solid var(--acc);text-align:center;color:var(--acc)}
+  .qs .ins{background:color-mix(in srgb,var(--acc) 16%,transparent);border-radius:6px;padding:0 3px}
+  .qopts{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}.qopts button{font-size:20px;min-height:48px;padding:6px 18px;font-family:"Noto Serif SC","Songti SC",serif}
+  .qopts button.sel{background:var(--acc);color:#fff;border-color:var(--acc)}
+  .qopts button.good{background:#2f8a57;color:#fff;border-color:#2f8a57}.qopts button.bad{background:#c0453a;color:#fff;border-color:#c0453a}
+  .qopts.col{flex-direction:column}.qopts.col button{text-align:left;font-size:19px}
+  .qfb{border-radius:12px;padding:12px 14px;margin-top:12px;line-height:1.55}.qfb.ok{background:#e2f0e5;color:#1f5a37}.qfb.no{background:#fbe5e1;color:#7a2a20}
+  .qfb .full{font-size:20px;font-family:"Noto Serif SC","Songti SC",serif;color:var(--ink)}
+  .qmeta{display:flex;justify-content:space-between;color:var(--mute);font-size:13px;gap:10px;flex-wrap:wrap}
+  .blocks{display:flex;flex-wrap:wrap;gap:6px;min-height:52px;padding:8px;border:2px dashed var(--line);border-radius:12px;margin:8px 0}
+  .blocks button{font-size:19px;min-height:42px;padding:4px 12px;font-family:"Noto Serif SC","Songti SC",serif}
+  .qin{font-size:22px;min-height:46px}
+  </style>
+  <div class="gtabs" role="tablist">
+    <button type="button" data-gtab="mine">📒 My grammar <span id="gMineN" class="mute"></span></button>
+    <button type="button" data-gtab="conf">🔀 Confusable words <span lang="zh">近义词</span></button>
+    <button type="button" data-gtab="test">🎯 Test</button>
+    <button type="button" data-gtab="list">📚 HSK grammar list</button>
+  </div>
+  <div id="gpMine" class="gpane"></div>
+  <div id="gpConf" class="gpane" hidden></div>
+  <div id="gpTest" class="gpane" hidden></div>
+  <div id="gpList" class="gpane" hidden>
   <div class="gtop">
     <div class="card">
       <div class="mute small" style="font-weight:700">Grammar points learned</div>
@@ -568,17 +615,7 @@ textarea{width:100%;min-height:120px;font-size:13px;font-family:ui-monospace,mon
     </div>
     <div class="card"><h2>By level</h2><div id="gLevels"></div></div>
   </div>
-  <details class="card" style="margin-top:16px" id="gOwnBox"><summary>My own grammar points <span class="mute" id="gOwnN" style="font-weight:600"></span></summary>
-    <p class="small mute" style="margin-top:0">Add grammar you learned in class or a book that isn’t on the official list. It counts as learned grammar.</p>
-    <div style="display:grid;gap:8px">
-      <input id="goPat" placeholder="Pattern, e.g. 越来越 + adjective" aria-label="Grammar pattern">
-      <input id="goExp" placeholder="What it means (optional)" aria-label="Meaning">
-      <input id="goEx" placeholder="Example sentence (optional)" aria-label="Example sentence" lang="zh">
-      <div><button type="button" class="pri" id="goAdd">Add grammar point</button></div>
-    </div>
-    <div id="gOwnList" class="gl" style="margin-top:12px"></div>
-  </details>
-  <div class="gfil">
+  <div class="gfil" style="margin-top:16px">
     <input id="gq" placeholder="Search grammar (e.g. 把, 了, 虽然)" aria-label="Search grammar" style="flex:1 1 220px">
     <select id="gfl" aria-label="Level"></select>
     <select id="gst" aria-label="Show"><option value="">All points</option><option value="todo">Not learned yet</option><option value="done">Learned</option></select>
@@ -587,6 +624,7 @@ textarea{width:100%;min-height:120px;font-size:13px;font-family:ui-monospace,mon
   <div class="gl" id="gList"></div>
   <div id="gMore" style="margin-top:12px"></div>
   <p class="small mute">Grammar points, categories and example sentences: 《HSK 考试大纲》(Nov 2025, CLEC) grammar syllabus, 593 points, via ofou/hsk. English category names added for reading.</p>
+  </div>
 </section>
 </div>
 <div class="view" id="viewN" hidden>
@@ -11844,7 +11882,7 @@ var HanziWriter=function(){"use strict";var t,e,r;const i="undefined"==typeof wi
 </script>
 <script>
 {
-const APP_BUILD='46';
+const APP_BUILD='48';
 const LV=['HSK 1','HSK 2','HSK 3','HSK 4','HSK 5','HSK 6','HSK 7–9'];
 const SIZE=[300,200,500,1000,1600,1800,5600];
 const LVC=[['藤黄','gamboge yellow'],['石青','azurite blue'],['橘红','tangerine'],['朱砂','cinnabar red'],['靛青','indigo'],['绛紫','plum purple'],['翡翠','jade green']];const NUMZ=['一','二','三','四','五','六','高'];
@@ -13117,8 +13155,8 @@ function gCounts(){const per=[0,0,0,0,0,0,0];const G_N=[0,0,0,0,0,0,0];for(const
 function renderGrammar(){
   if(!G.length)return;
   const {per,G_N}=gCounts();const tot=per.reduce((a,b)=>a+b,0);
-  $('#gTot').textContent=tot+gOwn.length;$('#gTotOf').textContent=`${tot} of 593 official · ${gOwn.length} of your own`;const t=today();let td=0,mo=0;const lim=new Date();lim.setDate(lim.getDate()-29);const ls=dstr(lim);
-  for(const v of [...gLearned.values(),...gOwn]){if(v.d===t)td++;if(v.d&&v.d>=ls)mo++}
+  $('#gTot').textContent=tot+gPoints().length;$('#gTotOf').textContent=`${tot} of 593 official · ${gPoints().length} of your own`;const t=today();let td=0,mo=0;const lim=new Date();lim.setDate(lim.getDate()-29);const ls=dstr(lim);
+  for(const v of [...gLearned.values(),...gPoints()]){if(v.d===t)td++;if(v.d&&v.d>=ls)mo++}
   renderOwnGrammar();
   $('#gToday').textContent=td;$('#gMonth').textContent=mo;
   $('#gLevels').innerHTML=per.map((n,L)=>{const p=n/G_N[L]*100;return `<div class="lvrow"><span style="font-weight:700">${LV[L]}</span><div class="bar"><i style="width:${p.toFixed(2)}%;background:var(--l${L})"></i></div><span class="n">${n} / ${G_N[L]} <span class="mute">${p<1&&p>0?'<1':Math.round(p)}%</span></span></div>`}).join('');
@@ -13128,7 +13166,7 @@ function renderGrammar(){
   $('#gCount').textContent=`${rows.length} grammar point${rows.length===1?'':'s'}`;
   $('#gList').innerHTML=rows.slice(0,gShown).map(g=>{const on=gLearned.has(String(g[0]));const path=[CAT[g[2]]||g[2],SUB[g[3]]||g[3]].filter(Boolean).join(' · ');
     return `<div class="gi${on?' on':''}" style="--c:var(--l${g[1]})"><div><div class="gp">${lvChip(g[1])} ${esc(path)} <span class="zh">· ${esc([g[2],g[3],g[4]].filter(Boolean).join(' · '))}</span></div><div class="gc">${esc(g[5])}</div><ul>${g[6].slice(0,4).map(s=>`<li>${esc(s)}</li>`).join('')}${g[6].length>4?`<li class="mute">+${g[6].length-4} more in the syllabus</li>`:''}</ul>${noteFor('g:'+g[0])?`<div class="small" style="margin-top:6px;color:var(--acc)">✎ ${esc(noteFor('g:'+g[0]).text)}</div>`:''}<div class="gx" id="gx${g[0]}"></div></div>
-      <div class="ga"><button type="button" class="${on?'':'pri'}" data-gt="${g[0]}">${on?'Learned ✓':'Mark learned'}</button><button type="button" data-gai="${g[0]}">${copyMode()?'Explain (copy for ChatGPT)':aiOn()?'Explain + examples':'Explain with AI'}</button><button type="button" data-gnote="${g[0]}">${noteFor('g:'+g[0])?'Edit note':'Add note'}</button></div></div>`}).join('')||'<p class="mute">No grammar points match.</p>';
+      <div class="ga"><button type="button" class="${on?'':'pri'}" data-gt="${g[0]}">${on?'Learned ✓':'Mark learned'}</button><button type="button" data-gai="${g[0]}">${copyMode()?'Explain (copy for ChatGPT)':aiOn()?'Explain + examples':'Explain with AI'}</button><button type="button" data-gnote="${g[0]}">${noteFor('g:'+g[0])?'Edit note':'Add note'}</button><button type="button" data-gmine="${g[0]}">${gOwn.some(o=>o.src==='hsk:'+g[0])?'✓ In my grammar':'＋ My grammar'}</button></div></div>`}).join('')||'<p class="mute">No grammar points match.</p>';
   $('#gMore').innerHTML=rows.length>gShown?`<button type="button" id="gMoreBtn">Show more (${rows.length-gShown} left)</button>`:'';
   const mb=$('#gMoreBtn');if(mb)mb.onclick=()=>{gShown+=60;renderGrammar()};
 }
@@ -13207,10 +13245,212 @@ function openEdit(k){const v=learned.get(k);if(!v)return;const own=v.i<0;const x
 document.addEventListener('keydown',e=>{if(e.key==='Escape')$('#edDlg').style.display='none'});
 
 // ---------- own grammar ----------
-function renderOwnGrammar(){$('#gOwnN').textContent=gOwn.length?`(${gOwn.length})`:'';
-  $('#gOwnList').innerHTML=gOwn.slice().sort((a,b)=>b.t-a.t).map(o=>`<div class="gi on" style="--c:var(--lx)"><div><div class="gp"><span class="lv" style="background:var(--lx)">My grammar</span> added ${esc(o.d)}</div><div class="gc">${esc(o.pat)}</div>${o.exp?`<div>${esc(o.exp)}</div>`:''}${o.ex?`<ul><li>${esc(o.ex)}</li></ul>`:''}${noteFor('g:'+o.id)?`<div class="small" style="margin-top:6px;color:var(--acc)">✎ ${esc(noteFor('g:'+o.id).text)}</div>`:''}</div><div class="ga"><button type="button" data-gonote="${esc(o.id)}">${noteFor('g:'+o.id)?'Edit note':'Add note'}</button><button type="button" data-godel="${esc(o.id)}">Delete</button></div></div>`).join('')}
-$('#goAdd').addEventListener('click',()=>{const pat=$('#goPat').value.trim();if(!pat){$('#goPat').focus();return}gOwn.push({id:newId(),pat,exp:$('#goExp').value.trim(),ex:$('#goEx').value.trim(),d:today(),t:Date.now()});['#goPat','#goExp','#goEx'].forEach(s=>$(s).value='');lsSave();renderGrammar();toast('Grammar point added')});
-$('#gOwnList').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.godel){gOwn=gOwn.filter(x=>x.id!==b.dataset.godel);notes=notes.filter(n=>n.ref!=='g:'+b.dataset.godel);lsSave();renderGrammar()}if(b.dataset.gonote){const o=gOwn.find(x=>x.id===b.dataset.gonote);openNoteFor('g:'+o.id,o.pat)}});
+function renderOwnGrammar(){try{renderGPanes()}catch(e){console.warn(e)}}
+// ================= Grammar: notebook, confusable words, tests =================
+var gTab=(()=>{try{return localStorage.getItem('hsk-tracker-gtab')||'mine'}catch(e){return 'mine'}})();
+var gEdit=null,gMQ='',gMST='',gDelAsk=null,CF=null,CFP=null,cfLv='',cfQ='',gT=null;
+function gExs(o){return Array.isArray(o.exs)?o.exs:(o.ex?[{zh:o.ex,en:''}]:[])}
+function gPoints(){return gOwn.filter(o=>o.kind!=='cmp')}function gSets(){return gOwn.filter(o=>o.kind==='cmp')}
+function cfLoad(){if(CF)return Promise.resolve(CF);if(CFP)return CFP;CFP=fetch('confusables.json').then(r=>{if(!r.ok)throw new Error(r.status);return r.json()}).then(d=>{CF=d.sets;return CF}).catch(e=>{CFP=null;throw e});return CFP}
+var GP={};try{GP=JSON.parse(localStorage.getItem('hsk-tracker-gq')||'{}')}catch(e){}
+const gpSave=()=>{try{localStorage.setItem('hsk-tracker-gq',JSON.stringify(GP))}catch(e){}};
+function gMastery(set){const n=set.items.length;let r=0,seen=0;set.items.forEach((_,i)=>{const g=GP[set.id+'#'+i];if(g){seen++;if(g.l===1)r++}});return {n,r,seen}}
+function renderGPanes(){const tabs=document.querySelectorAll('[data-gtab]');tabs.forEach(b=>b.classList.toggle('on',b.dataset.gtab===gTab));
+  ['mine','conf','test','list'].forEach(k=>{const el=$('#gp'+k[0].toUpperCase()+k.slice(1));if(el)el.hidden=k!==gTab});
+  $('#gMineN').textContent=gPoints().length?`(${gPoints().length})`:'';
+  if(gTab==='mine')renderMine();else if(gTab==='conf')renderConf();else if(gTab==='test'&&!gT)gTestSetup()}
+document.querySelector('.gtabs').addEventListener('click',e=>{const b=e.target.closest('[data-gtab]');if(!b)return;gTab=b.dataset.gtab;try{localStorage.setItem('hsk-tracker-gtab',gTab)}catch(x){}if(gTab!=='test')gT=null;renderGPanes()});
+// ---------- My grammar ----------
+function renderMine(){const box=$('#gpMine');const q=gMQ.trim().toLowerCase();
+  let pts=gPoints().slice().sort((a,b)=>(b.u||b.t)-(a.u||a.t));
+  if(q)pts=pts.filter(o=>[o.pat,o.exp,o.note,(o.tags||[]).join(' '),gExs(o).map(x=>x.zh+' '+x.en).join(' ')].join(' ').toLowerCase().includes(q));
+  if(gMST)pts=pts.filter(o=>(o.st||'lrn')===gMST);
+  box.innerHTML=`<div class="gbar"><input id="gmq" placeholder="Search my grammar (pattern, meaning, tag…)" value="${esc(gMQ)}" style="flex:1 1 220px">
+      <select id="gmst"><option value="">All</option><option value="lrn" ${gMST==='lrn'?'selected':''}>Still learning</option><option value="ok" ${gMST==='ok'?'selected':''}>Confident</option></select>
+      <button type="button" class="pri" data-gm="new">＋ Add grammar point</button></div>
+    ${gEdit?gFormHTML(gEdit==='new'?null:gOwn.find(o=>o.id===gEdit)):''}
+    <div class="gcards">${pts.map(gCardHTML).join('')||(gPoints().length?'<p class="mute">Nothing matches.</p>':`<div class="card"><h3 style="margin-top:0">Your grammar notebook</h3><p>Add each grammar point you learn: the pattern, what it means, how to use it, and your own example sentences. Then test yourself in <b>🎯 Test</b>.</p><p class="small mute">Tip: in <b>📚 HSK grammar list</b> you can copy any official point here with <b>＋ My grammar</b>.</p></div>`)}</div>`}
+function gCardHTML(o){const ex=gExs(o);const st=o.st||'lrn';const nt=noteFor('g:'+o.id);
+  return `<div class="gcard" style="--gc:${o.lv!==''&&o.lv!=null?`var(--l${o.lv})`:'var(--lx)'}" data-gid="${esc(o.id)}">
+    <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center"><span class="gpat" lang="zh">${esc(o.pat)}</span>${o.lv!==''&&o.lv!=null?lvChip(+o.lv):''}${(o.tags||[]).map(t=>`<span class="pill">${esc(t)}</span>`).join('')}<span class="pill ${st==='ok'?'ok':'lrn'}">${st==='ok'?'✓ Confident':'Still learning'}</span></div>
+    ${o.exp?`<div class="gm">${esc(o.exp)}</div>`:''}${o.note?`<div class="gn">${esc(o.note)}</div>`:''}
+    ${ex.length?`<ul>${ex.map(x=>`<li><span class="zh" lang="zh">${esc(x.zh)}</span> ${sayBtn(x.zh)}${x.en?`<div class="small mute">${esc(x.en)}</div>`:''}</li>`).join('')}</ul>`:'<div class="small mute">No example sentences yet: add your own, or find real ones below.</div>'}
+    ${nt?`<div class="small" style="margin-top:6px;color:var(--acc)">✎ ${esc(nt.text)}</div>`:''}
+    <div class="grs" id="grs-${esc(o.id)}"></div>
+    <div class="acts"><button type="button" data-gm="edit">Edit</button><button type="button" data-gm="real">🔎 Real sentences</button><button type="button" data-gm="st">${st==='ok'?'Mark as still learning':'Mark as confident'}</button><button type="button" data-gm="test">🎯 Test this</button><button type="button" data-gm="note">${nt?'Edit note':'Add note'}</button><button type="button" data-gm="del">${gDelAsk===o.id?'Tap again to delete':'Delete'}</button></div></div>`}
+function gFormHTML(o){o=o||{};const ex=gExs(o);const rows=(ex.length?ex:[{zh:'',en:''},{zh:'',en:''}]);
+  return `<div class="card gform" style="margin-bottom:14px"><h3 style="margin:0">${o.id?'Edit grammar point':'New grammar point'}</h3>
+    <label>Pattern<input id="gfPat" lang="zh" placeholder="e.g. 虽然 … 但是 …  /  把 + object + verb + 了" value="${esc(o.pat||'')}"></label>
+    <label>Meaning<input id="gfExp" placeholder="e.g. although … (but) …" value="${esc(o.exp||'')}"></label>
+    <label>How to use it <span class="mute" style="font-weight:400">(word order, when to use it, common mistakes)</span><textarea id="gfNote">${esc(o.note||'')}</textarea></label>
+    <label>Example sentences</label><div id="gfExs" style="display:grid;gap:6px">${rows.map(x=>`<div class="gexrow"><input class="zh" lang="zh" placeholder="Chinese sentence" value="${esc(x.zh||'')}"><input class="en" placeholder="English (optional)" value="${esc(x.en||'')}"><button type="button" data-gm="rmex" aria-label="Remove">✕</button></div>`).join('')}</div>
+    <div><button type="button" data-gm="addex">＋ Another example</button></div>
+    <div style="display:flex;flex-wrap:wrap;gap:8px"><label style="flex:1 1 140px">Level<select id="gfLv"><option value="">—</option>${LV.map((l,i)=>`<option value="${i}" ${String(o.lv)===String(i)?'selected':''}>${l}</option>`).join('')}</select></label>
+      <label style="flex:2 1 220px">Tags <span class="mute" style="font-weight:400">(comma separated)</span><input id="gfTags" placeholder="e.g. Lesson 12, Beihang class" value="${esc((o.tags||[]).join(', '))}"></label>
+      <label style="flex:1 1 160px">Status<select id="gfSt"><option value="lrn">Still learning</option><option value="ok" ${o.st==='ok'?'selected':''}>Confident</option></select></label></div>
+    <div style="display:flex;gap:8px"><button type="button" class="pri" data-gm="save">Save</button><button type="button" data-gm="cancel">Cancel</button></div></div>`}
+function gPatParts(pat){return String(pat||'').split(/[^\u3400-\u9fff]+/).filter(Boolean)}
+function gHasParts(zh,parts){let i=0;for(const t of parts){const j=zh.indexOf(t,i);if(j<0)return false;i=j+t.length}return parts.length>0}
+async function gReal(o){const box=$('#grs-'+o.id);if(!box)return;const parts=gPatParts(o.pat);
+  if(!parts.length){box.innerHTML='<div class="small mute">Write the pattern with Chinese characters (like 虽然…但是…) to find real sentences.</div>';return}
+  box.innerHTML='<div class="small mute">Searching 27,000 real sentences…</div>';
+  try{await sentLoad()}catch(e){box.innerHTML='<div class="small mute">Couldn’t load the sentence collection.</div>';return}
+  const known=knownSet();const have=new Set(gExs(o).map(x=>x.zh));
+  const hits=SENT.S.filter(s=>gHasParts(s.zh,parts)&&!have.has(s.zh)).map(s=>{const nw=s.toks.filter(t=>/[\u3400-\u9fff]/.test(t)&&!parts.some(x=>x.includes(t)||t.includes(x))&&!known.has(t)&&!SENT.names.has(t)&&!(t.length>1&&[...t].every(c=>known.has(c))));return {...s,nw:[...new Set(nw)],sc:nw.length*10+Math.abs(s.zh.length-12)*.3}}).sort((a,b)=>a.sc-b.sc).slice(0,6);
+  box.innerHTML=hits.length?`<div class="small" style="margin-top:8px;font-weight:700">Real sentences with this pattern (Tatoeba):</div><ul>${hits.map(s=>`<li><span class="zh" lang="zh">${esc(s.zh)}</span> ${sayBtn(s.zh)} <button type="button" class="link" data-gm="addreal" data-zh="${esc(s.zh)}" data-en="${esc(s.en.split(' / ')[0])}">＋ Add as example</button><div class="small mute">${esc(s.en.split(' / ')[0])}${s.nw.length?` · new: ${s.nw.map(esc).join(' ')}`:''}</div></li>`).join('')}</ul>`:`<div class="small mute">No real sentence uses all of “${esc(parts.join('…'))}”.</div>`}
+function gSaveForm(){const pat=$('#gfPat').value.trim();if(!pat){$('#gfPat').focus();toast('Write the pattern first');return}
+  const exs=[...document.querySelectorAll('#gfExs .gexrow')].map(r=>({zh:r.querySelector('.zh').value.trim(),en:r.querySelector('.en').value.trim()})).filter(x=>x.zh);
+  const rec={pat,exp:$('#gfExp').value.trim(),note:$('#gfNote').value.trim(),exs,ex:exs[0]?exs[0].zh:'',lv:$('#gfLv').value,tags:$('#gfTags').value.split(/[,，]/).map(s=>s.trim()).filter(Boolean),st:$('#gfSt').value,u:Date.now()};
+  if(gEdit==='new'){gOwn.push({id:newId(),d:today(),t:Date.now(),...rec});toast('Grammar point added')}else{const o=gOwn.find(x=>x.id===gEdit);if(o)Object.assign(o,rec);toast('Saved')}
+  gEdit=null;lsSave();renderGrammar()}
+$('#gpMine').addEventListener('input',e=>{if(e.target.id==='gmq'){gMQ=e.target.value;const pos=e.target.selectionStart;renderMine();const i=$('#gmq');i.focus();i.setSelectionRange(pos,pos)}});
+$('#gpMine').addEventListener('change',e=>{if(e.target.id==='gmst'){gMST=e.target.value;renderMine()}});
+$('#gpMine').addEventListener('click',e=>{const b=e.target.closest('[data-gm]');if(!b)return;const a=b.dataset.gm;const card=b.closest('[data-gid]');const o=card?gOwn.find(x=>x.id===card.dataset.gid):null;
+  if(a==='new'){gEdit='new';renderMine();$('#gfPat').focus();scrollTo({top:$('#gpMine').getBoundingClientRect().top+scrollY-20,behavior:'smooth'})}
+  else if(a==='cancel'){gEdit=null;renderMine()}else if(a==='save')gSaveForm();
+  else if(a==='addex'){$('#gfExs').insertAdjacentHTML('beforeend','<div class="gexrow"><input class="zh" lang="zh" placeholder="Chinese sentence"><input class="en" placeholder="English (optional)"><button type="button" data-gm="rmex" aria-label="Remove">✕</button></div>')}
+  else if(a==='rmex'){b.closest('.gexrow').remove()}
+  else if(!o)return;
+  else if(a==='edit'){gEdit=o.id;renderMine();scrollTo({top:$('#gpMine').getBoundingClientRect().top+scrollY-20,behavior:'smooth'})}
+  else if(a==='real')gReal(o);
+  else if(a==='addreal'){o.exs=gExs(o).concat([{zh:b.dataset.zh,en:b.dataset.en}]);o.ex=o.exs[0].zh;o.u=Date.now();lsSave();renderMine();gReal(gOwn.find(x=>x.id===o.id));toast('Example added')}
+  else if(a==='st'){o.st=(o.st||'lrn')==='ok'?'lrn':'ok';o.u=Date.now();lsSave();renderMine()}
+  else if(a==='note')openNoteFor('g:'+o.id,o.pat);
+  else if(a==='test'){gTab='test';gT=null;renderGPanes();gStart({src:['mine'],only:o.id,n:'all'})}
+  else if(a==='del'){if(gDelAsk!==o.id){gDelAsk=o.id;renderMine();setTimeout(()=>{if(gDelAsk===o.id){gDelAsk=null;if(gTab==='mine')renderMine()}},3000);return}
+    gOwn=gOwn.filter(x=>x.id!==o.id);notes=notes.filter(n=>n.ref!=='g:'+o.id);gDelAsk=null;lsSave();renderGrammar()}});
+$('#gList').addEventListener('click',e=>{const b=e.target.closest('[data-gmine]');if(!b)return;const g=G.find(x=>String(x[0])===b.dataset.gmine);if(!g)return;
+  if(gOwn.some(o=>o.src==='hsk:'+g[0])){toast('Already in My grammar');return}
+  gOwn.push({id:newId(),src:'hsk:'+g[0],pat:g[5],exp:[CAT[g[2]]||g[2],SUB[g[3]]||g[3]].filter(Boolean).join(' · '),note:'',exs:g[6].slice(0,4).map(s=>({zh:s,en:''})),ex:g[6][0]||'',lv:g[1],tags:['HSK list'],st:'lrn',d:today(),t:Date.now(),u:Date.now()});
+  lsSave();renderGrammar();toast('Copied to My grammar: add your own notes there')});
+// ---------- Confusable words ----------
+function renderConf(){const box=$('#gpConf');box.innerHTML='<p class="mute">Loading…</p>';
+  cfLoad().then(sets=>{const q=cfQ.trim().toLowerCase();
+    let list=sets.filter(s=>(cfLv===''||String(s.lv)===cfLv)&&(!q||(s.ws.map(w=>w.join(' ')).join(' ')+' '+s.rule).toLowerCase().includes(q)));
+    const own=gSets();
+    box.innerHTML=`<p style="margin-top:0">Words learners mix up, with the rule that tells them apart. Practise a set, or test many at once in <b>🎯 Test</b>. Every wrong option is a real trap from the same set.</p>
+      <div class="gbar"><div class="chips">${['',1,2,3,4,5,6].map(l=>`<button type="button" data-cfl="${l}" class="${String(l)===cfLv?'on':''}">${l===''?'All':'HSK '+l}</button>`).join('')}</div><input id="cfq" placeholder="Search, e.g. 经过 or although" value="${esc(cfQ)}" style="flex:1 1 200px"></div>
+      ${own.length?`<h3>My own sets</h3><div class="cfgrid" style="margin-bottom:16px">${own.map(o=>`<div class="gcard" data-cfown="${esc(o.id)}"><div class="cfw">${o.words.map(w=>`<span class="zh" lang="zh">${esc(w)}</span>`).join('<span class="mute">·</span>')}</div>${o.exp?`<div class="cfrule">${esc(o.exp)}</div>`:''}<div class="small mute">${gExs(o).length} example${gExs(o).length===1?'':'s'}</div><div class="acts"><button type="button" class="pri" data-cf="ownpractice">Practise</button><button type="button" data-cf="owndel">Delete</button></div></div>`).join('')}</div>`:''}
+      <details class="card" style="margin-bottom:14px"><summary>＋ Make my own set (for pairs your teacher compares)</summary>
+        <div class="gform" style="margin-top:8px"><label>Words that get mixed up <span class="mute" style="font-weight:400">(2–4, separated by spaces)</span><input id="cfoW" lang="zh" placeholder="e.g. 适应 适合"></label>
+        <label>The difference, in your words<textarea id="cfoR"></textarea></label>
+        <label>Example sentences <span class="mute" style="font-weight:400">(one per line; each must contain one of the words; English after “|” is optional)</span><textarea id="cfoE" lang="zh" placeholder="我很快就适应了这里的生活。| I quickly adapted to life here."></textarea></label>
+        <div><button type="button" class="pri" data-cf="ownsave">Save set</button></div></div></details>
+      <div class="cfgrid">${list.map(s=>{const m=gMastery(s);return `<div class="gcard" style="--gc:var(--l${Math.min(s.lv-1,6)})"><div style="display:flex;justify-content:space-between;gap:8px;align-items:center">${lvChip(Math.min(s.lv-1,6))}<span class="small mute">${m.seen?`${m.r}/${m.n} right last time`:`${m.n} questions`}</span></div>
+        <div class="cfw" style="margin-top:6px">${s.ws.map(w=>`<span><span class="zh" lang="zh">${esc(w[0])}</span> <span class="py">${esc(w[1])}</span><div class="en">${esc(w[2])}</div></span>`).join('')}</div>
+        <div class="cfrule">${esc(s.rule)}</div><div class="mbar"><i style="width:${m.n?Math.round(m.r/m.n*100):0}%"></i></div>
+        <div class="acts"><button type="button" class="pri" data-cf="practice" data-set="${s.id}">Practise this set</button></div></div>`}).join('')||'<p class="mute">No sets match.</p>'}</div>
+      <p class="small mute">Original questions written for this app (${sets.length} sets, ${sets.reduce((a,s)=>a+s.items.length,0)} questions). More sets are added over time.</p>`;
+  }).catch(()=>{box.innerHTML='<p>Couldn’t load the confusable words. Check your internet once; after that they work offline.</p>'})}
+$('#gpConf').addEventListener('input',e=>{if(e.target.id==='cfq'){cfQ=e.target.value;const pos=e.target.selectionStart;renderConf();setTimeout(()=>{const i=$('#cfq');if(i){i.focus();i.setSelectionRange(pos,pos)}},0)}});
+$('#gpConf').addEventListener('click',e=>{const l=e.target.closest('[data-cfl]');if(l){cfLv=l.dataset.cfl;renderConf();return}
+  const b=e.target.closest('[data-cf]');if(!b)return;const a=b.dataset.cf;
+  if(a==='practice'){gTab='test';gT=null;renderGPanes();gStart({src:['conf'],set:b.dataset.set,n:'all'})}
+  else if(a==='ownsave'){const words=$('#cfoW').value.split(/[\s,，、/]+/).map(s=>s.trim()).filter(Boolean);if(words.length<2){toast('Write at least two words');return}
+    const exs=$('#cfoE').value.split('\n').map(l=>{const [zh,en]=l.split('|');return {zh:(zh||'').trim(),en:(en||'').trim()}}).filter(x=>x.zh);
+    const bad=exs.filter(x=>!words.some(w=>x.zh.includes(w)));if(bad.length){toast(`This sentence has none of the words: ${bad[0].zh}`);return}
+    gOwn.push({id:newId(),kind:'cmp',words,pat:words.join(' / '),exp:$('#cfoR').value.trim(),exs,d:today(),t:Date.now(),u:Date.now()});lsSave();renderConf();toast('Set saved')}
+  else if(a==='owndel'||a==='ownpractice'){const id=b.closest('[data-cfown]').dataset.cfown;
+    if(a==='owndel'){gOwn=gOwn.filter(x=>x.id!==id);lsSave();renderConf()}else{gTab='test';gT=null;renderGPanes();gStart({src:['own'],own:id,n:'all'})}}});
+// ---------- Tests ----------
+var gtSrc=['conf'],gtLv=[],gtN='10',gtFocus='all';
+function gTestSetup(){const box=$('#gpTest');const pts=gPoints().filter(o=>gExs(o).length);
+  box.innerHTML=`<div class="qbox"><div class="qcard"><h3 style="margin-top:0">Test yourself</h3>
+    <div style="font-weight:700;margin:8px 0 4px">What to test</div><div class="chips">
+      <button type="button" data-gts="conf" class="${gtSrc.includes('conf')?'on':''}">🔀 Confusable words</button>
+      <button type="button" data-gts="mine" class="${gtSrc.includes('mine')?'on':''}">📒 My grammar (${pts.length})</button>
+      ${gSets().length?`<button type="button" data-gts="own" class="${gtSrc.includes('own')?'on':''}">My own sets (${gSets().length})</button>`:''}</div>
+    <div style="font-weight:700;margin:12px 0 4px">Levels <span class="mute" style="font-weight:400">(confusable words; none chosen = all)</span></div><div class="chips">${[1,2,3,4,5,6].map(l=>`<button type="button" data-gtl="${l}" class="${gtLv.includes(l)?'on':''}">HSK ${l}</button>`).join('')}</div>
+    <div style="font-weight:700;margin:12px 0 4px">Focus</div><div class="chips">${[['all','Everything'],['wrong','Ones I got wrong'],['new','New questions']].map(([k,t])=>`<button type="button" data-gtf="${k}" class="${gtFocus===k?'on':''}">${t}</button>`).join('')}</div>
+    <div style="font-weight:700;margin:12px 0 4px">How many questions?</div><div class="chips">${['10','20','30','all'].map(n=>`<button type="button" data-gtn="${n}" class="${gtN===n?'on':''}">${n==='all'?'All':n}</button>`).join('')}</div>
+    <div style="margin-top:16px"><button type="button" class="pri" data-gt2="go" style="min-height:46px;padding:6px 24px">Start</button></div>
+    <p class="small mute" style="margin-bottom:0">Gap questions: tap <b>every</b> word that fits (sometimes two do), then Check. Mistakes come back more often in later tests.</p></div></div>`}
+$('#gpTest').addEventListener('click',e=>{const t=e.target.closest('[data-gts],[data-gtl],[data-gtf],[data-gtn],[data-gt2]');if(!t||gT&&!t.dataset.gt2)return;
+  if(t.dataset.gts){const k=t.dataset.gts;gtSrc=gtSrc.includes(k)?gtSrc.filter(x=>x!==k):gtSrc.concat(k);if(!gtSrc.length)gtSrc=[k];gTestSetup()}
+  else if(t.dataset.gtl){const l=+t.dataset.gtl;gtLv=gtLv.includes(l)?gtLv.filter(x=>x!==l):gtLv.concat(l);gTestSetup()}
+  else if(t.dataset.gtf){gtFocus=t.dataset.gtf;gTestSetup()}else if(t.dataset.gtn){gtN=t.dataset.gtn;gTestSetup()}
+  else if(t.dataset.gt2==='go')gStart({src:gtSrc,lv:gtLv,n:gtN,focus:gtFocus})});
+const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+function gBlocks(zh){const out=[];let i=0;const ws=new Set(W.map(x=>baseOf(x[0])));for(const v of learned.values())ws.add(v.w);
+  while(i<zh.length){const c=zh[i];if(!/[\u3400-\u9fff]/.test(c)){if(out.length&&!/[\u3400-\u9fff]/.test(zh[i-1]||''))out[out.length-1]+=c;else if(out.length)out[out.length-1]+=c;else out.push(c);i++;continue}
+    let L=Math.min(4,zh.length-i);while(L>1&&!ws.has(zh.slice(i,i+L)))L--;out.push(zh.slice(i,i+L));i+=L}return out}
+async function gStart(opt){const box=$('#gpTest');box.innerHTML='<p class="mute">Preparing questions…</p>';let Q=[];
+  if(opt.src.includes('conf')){try{await cfLoad()}catch(e){box.innerHTML='<p>Couldn’t load the confusable words.</p>';return}
+    for(const s of CF){if(opt.set&&s.id!==opt.set)continue;if(!opt.set&&opt.lv&&opt.lv.length&&!opt.lv.includes(s.lv))continue;
+      s.items.forEach((it,i)=>{const key=s.id+'#'+i;const ws=s.ws.map(w=>w[0]);
+        if(it.t==='p')Q.push({k:key,type:'pick',set:s,o:it.o,a:it.a,why:it.why});
+        else if(it.a.length===1&&Math.random()<0.28){const wrong=ws.filter(w=>!it.a.includes(w));const useW=Math.random()<0.5&&wrong.length;const w=useW?wrong[Math.floor(Math.random()*wrong.length)]:it.a[0];
+          Q.push({k:key,type:'tf',set:s,s:it.s,w,ok:!useW,a:it.a,why:it.why,en:it.en})}
+        else Q.push({k:key,type:'gap',set:s,s:it.s,opts:shuf(ws),a:it.a,why:it.why,en:it.en})})}}
+  if(opt.src.includes('mine')){for(const o of gPoints()){if(opt.only&&o.id!==opt.only)continue;const parts=gPatParts(o.pat);
+      gExs(o).forEach((x,i)=>{const key='g:'+o.id+'#'+i;
+        if(parts.length&&gHasParts(x.zh,parts)){let s=x.zh,ans=[];let from=0;for(const t of parts){const j=s.indexOf(t,from);ans.push(t);s=s.slice(0,j)+'＿＿'+s.slice(j+t.length);from=j+2}
+          Q.push({k:key,type:'type',pt:o,s,ans,full:x.zh,en:x.en})}
+        const bl=gBlocks(x.zh);if(bl.length>=3&&bl.length<=12)Q.push({k:key+'o',type:'order',pt:o,full:x.zh,bl,en:x.en})})}}
+  if(opt.src.includes('own')){for(const o of gSets()){if(opt.own&&o.id!==opt.own)continue;
+      gExs(o).forEach((x,i)=>{const w=o.words.filter(w=>x.zh.includes(w)).sort((a,b)=>b.length-a.length)[0];if(!w)return;
+        Q.push({k:'c:'+o.id+'#'+i,type:'gap',set:{id:o.id,ws:o.words.map(w=>[w,'','']),rule:o.exp||'',lv:0,own:1},s:x.zh.replace(w,'＿＿'),opts:shuf(o.words),a:[w],why:'From your own example sentence.',en:x.en})})}}
+  if(opt.focus==='wrong')Q=Q.filter(q=>GP[q.k]&&GP[q.k].w>0&&GP[q.k].l!==1);if(opt.focus==='new')Q=Q.filter(q=>!GP[q.k]);
+  if(!Q.length){box.innerHTML=`<div class="qbox"><div class="qcard"><p>${opt.src.includes('mine')&&!opt.src.includes('conf')?'Add example sentences to your grammar points first: the test is built from them.':opt.focus==='wrong'?'No mistakes to practise — well done!':'No questions match these choices.'}</p><button type="button" data-gq="setup">Back</button></div></div>`;return}
+  const pr=q=>{const g=GP[q.k];return (g?(g.w*3-g.r+(g.l===0?4:0)):2)+Math.random()*2.5};
+  Q=Q.map(q=>({q,p:pr(q)})).sort((a,b)=>b.p-a.p).map(x=>x.q);
+  // one question per item key at a time, and avoid two from the same set in a row
+  
+  const n=opt.n==='all'?Q.length:Math.min(+opt.n,Q.length);Q=Q.slice(0,n);
+  const grp=q=>q.set?q.set.id:q.pt?q.pt.id:'';for(let i=1;i<Q.length;i++){if(grp(Q[i])===grp(Q[i-1])){const j=Q.findIndex((x,k)=>k>i&&grp(x)!==grp(Q[i]));if(j>0)[Q[i],Q[j]]=[Q[j],Q[i]]}}
+  gT={Q,i:0,right:0,wrong:[],opt,sel:[],done:false,ans:false,built:[]};gQ()}
+function gFill(s,w,cls){return esc(s).replace('＿＿',`<span class="${cls||'ins'}">${esc(w)}</span>`)}
+function gQ(){const box=$('#gpTest');const T=gT;if(T.i>=T.Q.length)return gEnd();const q=T.Q[T.i];T.ans=false;T.sel=[];T.built=[];
+  const head=`<div class="qmeta"><span>Question ${T.i+1} / ${T.Q.length}</span><span>✓ ${T.right}${T.wrong.length?` · ✗ ${T.wrong.length}`:''}</span><button type="button" class="link" data-gq="quit">End test</button></div>`;
+  const tag=q.set?`<div class="small mute">${q.set.own?'My own set':lvChip(Math.min(q.set.lv-1,6))} ${q.set.ws.map(w=>esc(w[0])).join(' · ')}</div>`:`<div class="small mute">📒 ${esc(q.pt.pat)}${q.pt.exp?' · '+esc(q.pt.exp):''}</div>`;
+  let body='';
+  if(q.type==='gap')body=`<div class="small">Tap <b>every</b> word that fits, then Check.</div><div class="qs" lang="zh">${gFill(q.s,'　','blank')}</div><div class="qopts">${q.opts.map(w=>`<button type="button" data-qo="${esc(w)}" lang="zh">${esc(w)}</button>`).join('')}</div><button type="button" class="pri" data-gq="check">Check</button>`;
+  else if(q.type==='tf')body=`<div class="small">Is this sentence correct?</div><div class="qs" lang="zh">${gFill(q.s,q.w)}</div><div class="qopts"><button type="button" data-qtf="1">✓ Correct</button><button type="button" data-qtf="0">✗ Wrong</button></div>`;
+  else if(q.type==='pick')body=`<div class="small">Which sentence is correct?</div><div class="qopts col">${shuf(q.o.map((s,i)=>({s,i}))).map(x=>`<button type="button" data-qp="${x.i}" lang="zh">${esc(x.s)}</button>`).join('')}</div>`;
+  else if(q.type==='type')body=`<div class="small">Type the missing word${q.ans.length>1?'s (in order, separated by a space)':''}.${q.en?` <span class="mute">“${esc(q.en)}”</span>`:''}</div><div class="qs" lang="zh">${esc(q.s).replaceAll('＿＿','<span class="blank">　</span>')}</div><input class="qin" id="qIn" lang="zh" autocomplete="off" placeholder="${q.ans.length>1?'e.g. 虽然 但是':''}"><div style="margin-top:10px"><button type="button" class="pri" data-gq="check">Check</button></div>`;
+  else if(q.type==='order'){T.pool=shuf(q.bl.map((t,i)=>({t,i})));if(T.pool.map(x=>x.i).join()===q.bl.map((_,i)=>i).join())T.pool.reverse();
+    body=`<div class="small">Put the words in order.${q.en?` <span class="mute">“${esc(q.en)}”</span>`:''}</div><div class="blocks" id="qBuilt" lang="zh"></div><div class="blocks" id="qPool" lang="zh" style="border-style:solid"></div><button type="button" class="pri" data-gq="check">Check</button>`}
+  box.innerHTML=`<div class="qbox"><div class="qcard">${head}${tag}${body}<div id="qFb"></div></div></div>`;
+  if(q.type==='order')gDrawBlocks();if(q.type==='type')setTimeout(()=>{const i=$('#qIn');i&&i.focus()},30)}
+function gDrawBlocks(){const T=gT;const used=new Set(T.built.map(x=>x.n));
+  $('#qBuilt').innerHTML=T.built.map((x,k)=>`<button type="button" data-qb="${k}">${esc(x.t)}</button>`).join('')||'<span class="small mute" style="align-self:center">Tap the words below</span>';
+  $('#qPool').innerHTML=T.pool.map((x,n)=>used.has(n)?'':`<button type="button" data-qpool="${n}">${esc(x.t)}</button>`).join('')}
+function gMark(q,ok){const g=GP[q.k]||(GP[q.k]={r:0,w:0});if(ok)g.r++;else g.w++;g.l=ok?1:0;g.t=Date.now();gpSave();
+  if(ok)gT.right++;else gT.wrong.push(q);gT.ans=true}
+function gFeedback(q,ok,extra){const full=q.type==='gap'||q.type==='tf'?gFill(q.s,q.a.join(' / ')):q.type==='pick'?esc(q.o[q.a]):esc(q.full);
+  const rule=q.set&&q.set.rule?`<details style="margin-top:6px"><summary>Rule: ${q.set.ws.map(w=>esc(w[0])).join(' / ')}</summary><div style="margin-top:4px">${esc(q.set.rule)}</div></details>`:'';
+  $('#qFb').innerHTML=`<div class="qfb ${ok?'ok':'no'}"><b>${ok?'✓ Right!':'✗ Not quite.'}</b> ${extra||''}<div class="full" lang="zh">${full} ${sayBtn((q.type==='pick'?q.o[q.a]:q.full||q.s.replace('＿＿',q.a[0])))}</div>${q.en?`<div class="small">${esc(q.en)}</div>`:''}${q.why?`<div style="margin-top:4px">${esc(q.why)}</div>`:''}${rule}</div>
+    <div style="margin-top:12px"><button type="button" class="pri" data-gq="next">${gT.i+1<gT.Q.length?'Next →':'See results'}</button></div>`;
+  const nb=document.querySelector('[data-gq="next"]');nb&&nb.focus()}
+function gEnd(){const T=gT;const box=$('#gpTest');const n=T.Q.length;const pct=Math.round(T.right/n*100);
+  box.innerHTML=`<div class="qbox"><div class="qcard"><h3 style="margin-top:0">${pct>=90?'Excellent! 太棒了':pct>=70?'Good work! 不错':'Keep going! 加油'}</h3><div style="font-size:34px;font-weight:700">${T.right} / ${n}</div>
+    ${T.wrong.length?`<h4>Your mistakes</h4><ul style="padding-left:18px">${T.wrong.map(q=>`<li style="margin:8px 0"><span class="zh" lang="zh" style="font-size:18px">${q.type==='gap'||q.type==='tf'?gFill(q.s,q.a.join(' / ')):q.type==='pick'?esc(q.o[q.a]):esc(q.full)}</span>${q.why?`<div class="small mute">${esc(q.why)}</div>`:''}</li>`).join('')}</ul>`:'<p>No mistakes!</p>'}
+    <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:10px">${T.wrong.length?'<button type="button" class="pri" data-gq="redo">Practise my mistakes again</button>':''}<button type="button" data-gq="again">Another test, same settings</button><button type="button" data-gq="setup">Change settings</button></div></div></div>`;T.done=true}
+$('#gpTest').addEventListener('click',e=>{const T=gT;if(!T)return;const t=e.target;const q=T.Q[T.i];
+  const gq=t.closest('[data-gq]');
+  if(gq){const a=gq.dataset.gq;
+    if(a==='quit'){if(T.right+T.wrong.length){T.Q=T.Q.slice(0,T.i+(T.ans?1:0));gEnd()}else{gT=null;gTestSetup()}return}
+    if(a==='setup'){gT=null;gTestSetup();return}if(a==='again'){gStart(T.opt);return}
+    if(a==='redo'){const W2=T.wrong.slice();gT={Q:shuf(W2).map(q=>q.type==='gap'?{...q,opts:shuf(q.opts)}:q),i:0,right:0,wrong:[],opt:T.opt,sel:[],done:false};gQ();return}
+    if(a==='next'){T.i++;gQ();return}
+    if(a==='check'&&!T.ans){
+      if(q.type==='gap'){if(!T.sel.length){toast('Tap at least one word');return}const ok=T.sel.length===q.a.length&&T.sel.every(w=>q.a.includes(w));
+        document.querySelectorAll('[data-qo]').forEach(b=>{const w=b.dataset.qo;b.disabled=true;if(q.a.includes(w))b.classList.add('good');else if(T.sel.includes(w))b.classList.add('bad')});
+        gMark(q,ok);gFeedback(q,ok,q.a.length>1?`Both fit: ${q.a.map(esc).join(' and ')}.`:'')}
+      else if(q.type==='type'){const v=($('#qIn').value||'').replace(/[\s，,、.。…]+/g,' ').trim();const want=q.ans.join(' ');const ok=v.replace(/ /g,'')===want.replace(/ /g,'');
+        $('#qIn').disabled=true;gMark(q,ok);gFeedback(q,ok,ok?'':`Answer: <span class="zh" lang="zh">${esc(want)}</span>`)}
+      else if(q.type==='order'){if(T.built.length<q.bl.length){toast('Use all the words');return}const ok=T.built.map(x=>x.t).join('')===q.full;gMark(q,ok);gFeedback(q,ok,ok?'':'Correct order:')}
+      return}
+    return}
+  if(T.ans)return;
+  const o=t.closest('[data-qo]');if(o){const w=o.dataset.qo;T.sel=T.sel.includes(w)?T.sel.filter(x=>x!==w):T.sel.concat(w);o.classList.toggle('sel');return}
+  const tf=t.closest('[data-qtf]');if(tf){const said=tf.dataset.qtf==='1';const ok=said===q.ok;document.querySelectorAll('[data-qtf]').forEach(b=>{b.disabled=true;if((b.dataset.qtf==='1')===q.ok)b.classList.add('good');else if(b===tf)b.classList.add('bad')});
+    gMark(q,ok);gFeedback(q,ok,q.ok?'This sentence is correct.':`With <span class="zh">${esc(q.w)}</span> it is wrong. Correct:`);return}
+  const pk=t.closest('[data-qp]');if(pk){const ok=+pk.dataset.qp===q.a;document.querySelectorAll('[data-qp]').forEach(b=>{b.disabled=true;if(+b.dataset.qp===q.a)b.classList.add('good');else if(b===pk)b.classList.add('bad')});gMark(q,ok);gFeedback(q,ok,'');return}
+  const pl=t.closest('[data-qpool]');if(pl){const n=+pl.dataset.qpool;T.built.push({t:T.pool[n].t,n});gDrawBlocks();return}
+  const bb=t.closest('[data-qb]');if(bb){T.built.splice(+bb.dataset.qb,1);gDrawBlocks();return}});
+$('#gpTest').addEventListener('keydown',e=>{if(e.key==='Enter'&&gT&&!gT.ans&&e.target.id==='qIn'){e.preventDefault();document.querySelector('[data-gq="check"]').click()}else if(e.key==='Enter'&&gT&&gT.ans&&e.target.id!=='qIn'){const n=document.querySelector('[data-gq="next"]');if(n&&document.activeElement===n){}}});
+
 
 // ---------- Ask AI (chat with your data) ----------
 const CHK='hsk-tracker-chat';let chat=[];try{chat=JSON.parse(localStorage.getItem(CHK)||'[]')}catch(e){}
