@@ -601,6 +601,13 @@ textarea{width:100%;min-height:120px;font-size:13px;font-family:ui-monospace,mon
   :root[data-theme="dark"] .gk0,.dark .gk0{color:#ff8a78}:root[data-theme="dark"] .gk1,.dark .gk1{color:#7cc0ff}:root[data-theme="dark"] .gk2,.dark .gk2{color:#7fdcaa}:root[data-theme="dark"] .gk3,.dark .gk3{color:#d1a6ff}
   @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .gk0{color:#ff8a78}:root:not([data-theme="light"]) .gk1{color:#7cc0ff}:root:not([data-theme="light"]) .gk2{color:#7fdcaa}:root:not([data-theme="light"]) .gk3{color:#d1a6ff}}
   .gform label{display:grid;gap:4px}.gform input,.gform textarea,.gform select{width:100%;box-sizing:border-box;font-family:inherit}.gform textarea{font-size:16px;line-height:1.6}
+  .grpblk{border:2px solid var(--acc);border-radius:18px;padding:12px 14px;background:color-mix(in srgb,var(--acc) 5%,transparent);scroll-margin-top:20px}
+  .grpblk>.gh{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;margin-bottom:8px}
+  .grpblk>.gh h3{margin:0;font-size:20px}.grpblk .acts{display:flex;flex-wrap:wrap;gap:6px}.grpblk .acts button{min-height:34px;padding:4px 10px;font-size:13px}
+  .gdiff{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:10px;line-height:1.6}
+  .gdiff .t{white-space:pre-line;font-size:15px}.gdiff textarea{width:100%;box-sizing:border-box;min-height:110px;font-family:inherit;font-size:15px;line-height:1.6}
+  .grpgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:10px}
+  .grpblk.flash{animation:gfl 1.2s}@keyframes gfl{0%,40%{box-shadow:0 0 0 6px color-mix(in srgb,var(--acc) 35%,transparent)}100%{box-shadow:none}}
   .gprev{border:1px dashed var(--line);border-radius:12px;padding:8px 12px;max-height:340px;overflow:auto}
   .gprev ol{margin:0;padding-left:22px}.gprev li{margin:5px 0}.gprev .zh{font-size:17px}
   </style>
@@ -11889,7 +11896,7 @@ var HanziWriter=function(){"use strict";var t,e,r;const i="undefined"==typeof wi
 </script>
 <script>
 {
-const APP_BUILD='50';
+const APP_BUILD='51';
 const LV=['HSK 1','HSK 2','HSK 3','HSK 4','HSK 5','HSK 6','HSK 7–9'];
 const SIZE=[300,200,500,1000,1600,1800,5600];
 const LVC=[['藤黄','gamboge yellow'],['石青','azurite blue'],['橘红','tangerine'],['朱砂','cinnabar red'],['靛青','indigo'],['绛紫','plum purple'],['翡翠','jade green']];const NUMZ=['一','二','三','四','五','六','高'];
@@ -13279,12 +13286,23 @@ function gCmpHTML(){const pts=gCmpPts();if(pts.length<2)return '';const saved=gC
       <div class="gpat" lang="zh">${gPatHL(o.pat)}</div>${o.exp?`<div class="gm"><b>${esc(o.exp)}</b></div>`:''}${o.note?`<div class="gn">${esc(o.note)}</div>`:''}
       <ul>${gExs(o).slice(0,6).map(x=>`<li><span class="zh" lang="zh">${gHLP(x.zh,o.pat)}</span> ${sayBtn(x.zh)}${x.en?`<div class="small mute">${esc(x.en)}</div>`:''}</li>`).join('')}${gExs(o).length>6?`<li class="mute small">+${gExs(o).length-6} more</li>`:''}</ul></div>`).join('')}</div>
     <p class="small mute" style="margin-bottom:0">The test blanks out ${pts.map(o=>`<b lang="zh">${esc(gKey(o))}</b>`).join(' / ')} in your examples and asks which one fits. Saved comparisons are also included when you test “My grammar”.</p></div>`}
-function gCmpQs(ids,tag){const pts=ids.map(id=>gOwn.find(x=>x.id===id)).filter(o=>o&&!o.kind);const keys=pts.map(gKey);const Q=[];if(pts.length<2||keys.some(k=>!k))return Q;
-  const set={id:'cmp:'+ids.join('+'),ws:keys.map(k=>[k,'','']),cmp:1,rule:pts.map((o,i)=>`${keys[i]}: ${o.exp||o.pat.split('\n')[0]}${o.note?' — '+o.note:''}`).join('\n'),lv:0,own:1};
+function gCmpQs(ids,diff){const pts=ids.map(id=>gOwn.find(x=>x.id===id)).filter(o=>o&&!o.kind);const keys=pts.map(gKey);const Q=[];if(pts.length<2||keys.some(k=>!k))return Q;
+  const set={id:'cmp:'+ids.join('+'),ws:keys.map(k=>[k,'','']),cmp:1,rule:(diff?diff+'\n\n':'')+pts.map((o,i)=>`${keys[i]}: ${o.exp||o.pat.split('\n')[0]}`).join('\n'),lv:0,own:1};
   pts.forEach((o,pi)=>gExs(o).forEach((x,i)=>{const k=keys[pi];const j=x.zh.indexOf(k);if(j<0)return;
     if(keys.some((kk,qi)=>qi!==pi&&kk.length>k.length&&kk.includes(k)&&x.zh.includes(kk)))return;
     Q.push({k:'x:'+set.id+':'+o.id+'#'+i,type:'gap',set,s:x.zh.slice(0,j)+'＿＿'+x.zh.slice(j+k.length),opts:shuf(keys),a:[k],why:`This is an example you saved for ${k}${o.exp?` (${o.exp})`:''}.`,en:x.en})}));
   return Q}
+var gDiffEdit=null,gGrpDel=null;
+function gDiffHL(g,txt){const km=new Map();g.ids.forEach((id,i)=>{const o=gOwn.find(x=>x.id===id);const k=o&&gKey(o);if(k&&!km.has(k))km.set(k,i)});
+  const ks=[...km.keys()].sort((a,b)=>b.length-a.length);if(!ks.length)return esc(txt);
+  return String(txt).split(new RegExp('('+ks.join('|')+')')).map((s,i)=>i%2?`<span class="gk${km.get(s)%4}">${esc(s)}</span>`:esc(s)).join('')}
+function gGroupsHTML(pts){const show=new Set(pts.map(o=>o.id));
+  return gGroups().slice().sort((a,b)=>(b.u||b.t)-(a.u||a.t)).filter(g=>g.ids.some(id=>show.has(id))).map(g=>{const mem=g.ids.map(id=>gOwn.find(x=>x.id===id)).filter(Boolean);
+    return `<div class="grpblk" id="grp-${esc(g.id)}"><div class="gh"><h3 lang="zh">⇄ ${mem.map((o,i)=>`<span class="gk${i%4}">${esc(gKey(o)||o.pat.split('\n')[0].slice(0,14))}</span>`).join(' <span class="mute" style="font-size:15px">vs</span> ')}</h3>
+      <div class="acts"><button type="button" class="pri" data-gm="grptest" data-grp="${esc(g.id)}">🎯 Test the difference</button><button type="button" data-gm="diffedit" data-grp="${esc(g.id)}">✎ ${g.diff?'Edit the difference':'Write the difference'}</button><button type="button" data-gm="grpdel" data-grp="${esc(g.id)}">${gGrpDel===g.id?'Tap again to delete':'Delete comparison'}</button></div></div>
+      <div class="gdiff"><div style="font-weight:700;margin-bottom:4px">The difference</div>${gDiffEdit===g.id?`<textarea id="gDiffT" lang="zh" placeholder="In your own words: when do you use each one? e.g.&#10;对于 = attitude / treatment towards something (对于工作很认真, 对于我来说)&#10;关于 = the topic, 'about' (关于…的书)">${esc(g.diff||'')}</textarea><div style="display:flex;gap:6px;margin-top:6px"><button type="button" class="pri" data-gm="diffsave" data-grp="${esc(g.id)}">Save</button><button type="button" data-gm="diffcancel">Cancel</button></div>`:g.diff?`<div class="t" lang="zh">${gDiffHL(g,g.diff)}</div>`:`<div class="small mute">Write how these are different, in your own words: tap <b>✎ Write the difference</b>. It is shown after every answer in the test.</div>`}</div>
+      <div class="grpgrid">${mem.map(o=>gCardHTML(o,g)).join('')}</div></div>`}).join('')}
+function gJump(id){setTimeout(()=>{const el=document.getElementById('grp-'+id);if(!el)return;el.scrollIntoView({behavior:'smooth',block:'start'});el.classList.remove('flash');void el.offsetWidth;el.classList.add('flash')},60)}
 function renderMine(){const box=$('#gpMine');if(gOwn.filter(o=>o.kind!=='cmp').map(gFixExs).some(Boolean)){lsSave();toast('Your pasted examples were split into separate sentences')}const q=gMQ.trim().toLowerCase();
   let pts=gPoints().slice().sort((a,b)=>(b.u||b.t)-(a.u||a.t));
   if(q)pts=pts.filter(o=>[o.pat,o.exp,o.note,(o.tags||[]).join(' '),gExs(o).map(x=>x.zh+' '+x.en).join(' ')].join(' ').toLowerCase().includes(q));
@@ -13292,19 +13310,17 @@ function renderMine(){const box=$('#gpMine');if(gOwn.filter(o=>o.kind!=='cmp').m
   box.innerHTML=`<div class="gbar"><input id="gmq" placeholder="Search my grammar (pattern, meaning, tag…)" value="${esc(gMQ)}" style="flex:1 1 220px">
       <select id="gmst"><option value="">All</option><option value="lrn" ${gMST==='lrn'?'selected':''}>Still learning</option><option value="ok" ${gMST==='ok'?'selected':''}>Confident</option></select>
       <button type="button" class="pri" data-gm="new">＋ Add grammar point</button></div>
-    ${gGroups().length?`<div class="chips" style="margin-bottom:12px"><span class="small mute" style="align-self:center">Comparisons:</span>${gGroups().map(g=>`<button type="button" data-gm="opencmp" data-grp="${esc(g.id)}">⇄ ${esc(gGrpName(g))}</button>`).join('')}</div>`:''}
-    ${gSel.length?`<div class="card" style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px;position:sticky;top:6px;z-index:5"><b>${gSel.length} selected</b>${gSel.length<2?'<span class="small mute">Pick one more grammar point to compare</span>':''}<button type="button" class="pri" data-gm="cmpgo" ${gSel.length<2?'disabled':''}>Compare side by side</button><button type="button" data-gm="cmpclear">Clear</button></div>`:''}
-    ${gCmp?gCmpHTML():''}
+    ${gSel.length?`<div class="card" style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px;position:sticky;top:6px;z-index:5"><b>${gSel.length} selected</b>${gSel.length<2?'<span class="small mute">Now tap ⇄ Compare on the grammar it gets confused with</span>':''}<button type="button" class="pri" data-gm="grpnew" ${gSel.length<2?'disabled':''}>⇄ Make a comparison</button>${gGroups().length?`<span class="small mute">or add to:</span>${gGroups().map(g=>`<button type="button" data-gm="grpadd" data-grp="${esc(g.id)}">＋ ${esc(gGrpName(g))}</button>`).join('')}`:''}<button type="button" data-gm="cmpclear">Clear</button></div>`:''}
     ${gEdit?gFormHTML(gEdit==='new'?null:gOwn.find(o=>o.id===gEdit)):''}
-    <div class="gcards">${pts.map(gCardHTML).join('')||(gPoints().length?'<p class="mute">Nothing matches.</p>':`<div class="card"><h3 style="margin-top:0">Your grammar notebook</h3><p>Add each grammar point you learn: the pattern, what it means, how to use it, and your own example sentences. Then test yourself in <b>🎯 Test</b>.</p><p class="small mute">Tip: in <b>📚 HSK grammar list</b> you can copy any official point here with <b>＋ My grammar</b>.</p></div>`)}</div>`;gPrev()}
-function gCardHTML(o){const ex=gExs(o);const st=o.st||'lrn';const nt=noteFor('g:'+o.id);
+    <div class="gcards">${(gGroupsHTML(pts)+pts.filter(o=>!gGroups().some(g=>g.ids.includes(o.id))).map(o=>gCardHTML(o)).join(''))||(gPoints().length?'<p class="mute">Nothing matches.</p>':`<div class="card"><h3 style="margin-top:0">Your grammar notebook</h3><p>Add each grammar point you learn: the pattern, what it means, how to use it, and your own example sentences. Then test yourself in <b>🎯 Test</b>.</p><p class="small mute">Tip: in <b>📚 HSK grammar list</b> you can copy any official point here with <b>＋ My grammar</b>.</p></div>`)}</div>`;gPrev()}
+function gCardHTML(o,grp){grp=grp&&grp.kind==='grp'?grp:null;const og=gGroups().filter(g=>g.ids.includes(o.id)&&g!==grp);const ex=gExs(o);const st=o.st||'lrn';const nt=noteFor('g:'+o.id);
   return `<div class="gcard" style="--gc:${o.lv!==''&&o.lv!=null?`var(--l${o.lv})`:'var(--lx)'}" data-gid="${esc(o.id)}">
     <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center"><span class="gpat" lang="zh">${gPatHL(o.pat)}</span>${o.lv!==''&&o.lv!=null?lvChip(+o.lv):''}${(o.tags||[]).map(t=>`<span class="pill">${esc(t)}</span>`).join('')}<span class="pill ${st==='ok'?'ok':'lrn'}">${st==='ok'?'✓ Confident':'Still learning'}</span></div>
-    ${o.exp?`<div class="gm">${esc(o.exp)}</div>`:''}${o.note?`<div class="gn">${esc(o.note)}</div>`:''}
+    ${og.length?`<div class="small" style="margin-top:4px">⇄ ${grp?'Also compared with':'Compared with'}: ${og.map(g=>`<button type="button" class="link" data-gm="jump" data-grp="${esc(g.id)}">${esc(g.ids.filter(x=>x!==o.id).map(id=>{const m=gOwn.find(y=>y.id===id);return m?(gKey(m)||m.pat.split('\n')[0].slice(0,12)):''}).join(', '))}</button>`).join(' · ')}</div>`:''}${o.exp?`<div class="gm">${esc(o.exp)}</div>`:''}${o.note?`<div class="gn">${esc(o.note)}</div>`:''}
     ${ex.length?`<ul>${ex.map(x=>`<li><span class="zh" lang="zh">${gHLP(x.zh,o.pat)}</span> ${sayBtn(x.zh)}${x.en?`<div class="small mute">${esc(x.en)}</div>`:''}</li>`).join('')}</ul>`:'<div class="small mute">No example sentences yet: add your own, or find real ones below.</div>'}
     ${nt?`<div class="small" style="margin-top:6px;color:var(--acc)">✎ ${esc(nt.text)}</div>`:''}
     <div class="grs" id="grs-${esc(o.id)}"></div>
-    <div class="acts"><button type="button" data-gm="sel" class="${gSel.includes(o.id)?'pri':''}">${gSel.includes(o.id)?'✓ Selected to compare':'⇄ Compare'}</button><button type="button" data-gm="edit">Edit</button><button type="button" data-gm="real">🔎 Real sentences</button><button type="button" data-gm="st">${st==='ok'?'Mark as still learning':'Mark as confident'}</button><button type="button" data-gm="test">🎯 Test this</button><button type="button" data-gm="note">${nt?'Edit note':'Add note'}</button><button type="button" data-gm="del">${gDelAsk===o.id?'Tap again to delete':'Delete'}</button></div></div>`}
+    <div class="acts"><button type="button" data-gm="sel" class="${gSel.includes(o.id)?'pri':''}">${gSel.includes(o.id)?'✓ Selected to compare':grp||og.length?'⇄ Compare with another':'⇄ Compare'}</button><button type="button" data-gm="edit">Edit</button><button type="button" data-gm="real">🔎 Real sentences</button><button type="button" data-gm="st">${st==='ok'?'Mark as still learning':'Mark as confident'}</button><button type="button" data-gm="test">🎯 Test this</button><button type="button" data-gm="note">${nt?'Edit note':'Add note'}</button>${grp?`<button type="button" data-gm="grprm" data-grp="${esc(grp.id)}">✕ Out of this comparison</button>`:''}<button type="button" data-gm="del">${gDelAsk===o.id?'Tap again to delete':'Delete'}</button></div></div>`}
 function gFormHTML(o){o=o||{};const ex=gExs(o);
   return `<div class="card gform" style="margin-bottom:14px"><h3 style="margin:0">${o.id?'Edit grammar point':'New grammar point'}</h3>
     <label>Pattern <span class="mute" style="font-weight:400">— one structure per line, as many as you need</span><textarea id="gfPat" lang="zh" style="min-height:70px" placeholder="对于 + Object, Subject + Predicate&#10;Subject + 对于 + Object + Predicate&#10;对于 + Person + 来说, Statement">${esc(o.pat||'')}</textarea></label>
@@ -13366,6 +13382,17 @@ $('#gpMine').addEventListener('change',e=>{if(e.target.id==='gmst'){gMST=e.targe
 $('#gpMine').addEventListener('click',e=>{const b=e.target.closest('[data-gm]');if(!b)return;const a=b.dataset.gm;const card=b.closest('[data-gid]');const o=card?gOwn.find(x=>x.id===card.dataset.gid):null;
   if(a==='new'){gEdit='new';renderMine();$('#gfPat').focus();scrollTo({top:$('#gpMine').getBoundingClientRect().top+scrollY-20,behavior:'smooth'})}
   else if(a==='cmpclear'){gSel=[];renderMine()}
+  else if(a==='grpnew'){const ids=gSel.slice();const same=gGroups().find(g=>g.ids.length===ids.length&&ids.every(x=>g.ids.includes(x)));
+    if(same){gSel=[];renderMine();gJump(same.id);toast('This comparison already exists');return}
+    const g={id:newId(),kind:'grp',ids,diff:'',pat:'',d:today(),t:Date.now(),u:Date.now()};gOwn.push(g);g.pat=gGrpName(g);gSel=[];gDiffEdit=g.id;lsSave();renderMine();gJump(g.id);setTimeout(()=>{const t=$('#gDiffT');t&&t.focus()},400)}
+  else if(a==='grpadd'){const g=gOwn.find(x=>x.id===b.dataset.grp);if(!g)return;const add=gSel.filter(x=>!g.ids.includes(x));if(!add.length){toast('Already in this comparison');return}g.ids=g.ids.concat(add);g.pat=gGrpName(g);g.u=Date.now();gSel=[];lsSave();renderMine();gJump(g.id)}
+  else if(a==='diffedit'){gDiffEdit=b.dataset.grp;renderMine();const t=$('#gDiffT');t&&t.focus()}
+  else if(a==='diffcancel'){gDiffEdit=null;renderMine()}
+  else if(a==='diffsave'){const g=gOwn.find(x=>x.id===b.dataset.grp);if(g){g.diff=$('#gDiffT').value.trim();g.u=Date.now();lsSave()}gDiffEdit=null;renderMine();toast('Saved')}
+  else if(a==='grptest'){const g=gOwn.find(x=>x.id===b.dataset.grp);if(!g)return;gTab='test';gT=null;renderGPanes();gStart({src:['cmp'],cmp:g.ids.slice(),diff:g.diff,n:'all'})}
+  else if(a==='jump')gJump(b.dataset.grp);
+  else if(a==='grpdel'){const id=b.dataset.grp;if(gGrpDel!==id){gGrpDel=id;renderMine();setTimeout(()=>{if(gGrpDel===id){gGrpDel=null;if(gTab==='mine')renderMine()}},3000);return}
+    gOwn=gOwn.filter(x=>x.id!==id);gGrpDel=null;lsSave();renderMine();toast('Comparison deleted (the grammar points are kept)')}
   else if(a==='cmpgo'){gCmp={ids:gSel.slice()};gSel=[];renderMine();scrollTo({top:$('#gpMine').getBoundingClientRect().top+scrollY-20,behavior:'smooth'})}
   else if(a==='opencmp'){const g=gOwn.find(x=>x.id===b.dataset.grp);if(g){gCmp={ids:g.ids.slice(),grp:g.id};renderMine()}}
   else if(a==='cmpclose'){gCmp=null;renderMine()}
@@ -13376,6 +13403,7 @@ $('#gpMine').addEventListener('click',e=>{const b=e.target.closest('[data-gm]');
   else if(a==='addex'){$('#gfExs').insertAdjacentHTML('beforeend','<div class="gexrow"><input class="zh" lang="zh" placeholder="Chinese sentence"><input class="en" placeholder="English (optional)"><button type="button" data-gm="rmex" aria-label="Remove">✕</button></div>')}
   else if(a==='rmex'){b.closest('.gexrow').remove()}
   else if(!o)return;
+  else if(a==='grprm'){const g=gOwn.find(x=>x.id===b.dataset.grp);if(!g)return;g.ids=g.ids.filter(x=>x!==o.id);g.u=Date.now();if(g.ids.length<2)gOwn=gOwn.filter(x=>x!==g);else g.pat=gGrpName(g);lsSave();renderMine()}
   else if(a==='sel'){gSel=gSel.includes(o.id)?gSel.filter(x=>x!==o.id):gSel.concat(o.id);renderMine()}
   else if(a==='edit'){gEdit=o.id;renderMine();scrollTo({top:$('#gpMine').getBoundingClientRect().top+scrollY-20,behavior:'smooth'})}
   else if(a==='real')gReal(o);
@@ -13452,8 +13480,8 @@ async function gStart(opt){const box=$('#gpTest');box.innerHTML='<p class="mute"
         if(parts.length&&gHasParts(x.zh,parts)){let s=x.zh,ans=[];let from=0;for(const t of parts){const j=s.indexOf(t,from);ans.push(t);s=s.slice(0,j)+'＿＿'+s.slice(j+t.length);from=j+2}
           Q.push({k:key,type:'type',pt:o,s,ans,full:x.zh,en:x.en})}
         const bl=gBlocks(x.zh);if(bl.length>=3&&bl.length<=12)Q.push({k:key+'o',type:'order',pt:o,full:x.zh,bl,en:x.en})})}}
-  if(opt.src.includes('cmp')&&opt.cmp)Q.push(...gCmpQs(opt.cmp));
-  if(opt.src.includes('mine')&&!opt.only)for(const g of gGroups())Q.push(...gCmpQs(g.ids));
+  if(opt.src.includes('cmp')&&opt.cmp)Q.push(...gCmpQs(opt.cmp,opt.diff));
+  if(opt.src.includes('mine')&&!opt.only)for(const g of gGroups())Q.push(...gCmpQs(g.ids,g.diff));
   if(opt.src.includes('own')){for(const o of gSets()){if(opt.own&&o.id!==opt.own)continue;
       gExs(o).forEach((x,i)=>{const w=o.words.filter(w=>x.zh.includes(w)).sort((a,b)=>b.length-a.length)[0];if(!w)return;
         Q.push({k:'c:'+o.id+'#'+i,type:'gap',set:{id:o.id,ws:o.words.map(w=>[w,'','']),rule:o.exp||'',lv:0,own:1},s:x.zh.replace(w,'＿＿'),opts:shuf(o.words),a:[w],why:'From your own example sentence.',en:x.en})})}}
@@ -13485,7 +13513,7 @@ function gDrawBlocks(){const T=gT;const used=new Set(T.built.map(x=>x.n));
 function gMark(q,ok){const g=GP[q.k]||(GP[q.k]={r:0,w:0});if(ok)g.r++;else g.w++;g.l=ok?1:0;g.t=Date.now();gpSave();
   if(ok)gT.right++;else gT.wrong.push(q);gT.ans=true}
 function gFeedback(q,ok,extra){const full=q.type==='gap'||q.type==='tf'?gFill(q.s,q.a.join(' / ')):q.type==='pick'?esc(q.o[q.a]):q.pt?gHLP(q.full,q.pt.pat):esc(q.full);
-  const rule=q.set&&q.set.rule?`<details style="margin-top:6px"><summary>Rule: ${q.set.ws.map(w=>esc(w[0])).join(' / ')}</summary><div style="margin-top:4px;white-space:pre-line">${esc(q.set.rule)}</div></details>`:'';
+  const rule=q.set&&q.set.rule?`<details style="margin-top:6px"${q.set.cmp?' open':''}><summary>${q.set.cmp?'The difference':'Rule'}: ${q.set.ws.map(w=>esc(w[0])).join(' / ')}</summary><div style="margin-top:4px;white-space:pre-line">${esc(q.set.rule)}</div></details>`:'';
   $('#qFb').innerHTML=`<div class="qfb ${ok?'ok':'no'}"><b>${ok?'✓ Right!':'✗ Not quite.'}</b> ${extra||''}<div class="full" lang="zh">${full} ${sayBtn((q.type==='pick'?q.o[q.a]:q.full||q.s.replace('＿＿',q.a[0])))}</div>${q.en?`<div class="small">${esc(q.en)}</div>`:''}${q.why?`<div style="margin-top:4px">${esc(q.why)}</div>`:''}${rule}</div>
     <div style="margin-top:12px"><button type="button" class="pri" data-gq="next">${gT.i+1<gT.Q.length?'Next →':'See results'}</button></div>`;
   const nb=document.querySelector('[data-gq="next"]');nb&&nb.focus()}
