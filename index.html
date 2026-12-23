@@ -770,7 +770,7 @@ textarea{width:100%;min-height:120px;font-size:13px;font-family:ui-monospace,mon
 </section>
 </div>
 <div id="edDlg" class="card" role="dialog" aria-label="Edit word" style="display:none;position:fixed;z-index:10;left:50%;top:50%;transform:translate(-50%,-50%);width:min(460px,94vw);max-height:88vh;overflow:auto;box-shadow:0 20px 60px rgba(0,0,0,.25)"></div>
-<div id="exDlg" class="card" role="dialog" aria-label="Example sentences" style="display:none;position:fixed;z-index:10;left:50%;top:50%;transform:translate(-50%,-50%);width:min(560px,94vw);max-height:88vh;overflow:auto;box-shadow:0 20px 60px rgba(0,0,0,.25)"></div>
+<div id="exDlg" class="card" role="dialog" aria-label="Example sentences" style="display:none;position:fixed;z-index:97;left:50%;top:50%;transform:translate(-50%,-50%);width:min(560px,94vw);max-height:88vh;overflow:auto;box-shadow:0 20px 60px rgba(0,0,0,.25)"></div>
 <style>
 .exs{display:grid;gap:12px;margin:12px 0}
 .ex{border-top:1px solid var(--line);padding-top:10px}
@@ -11844,7 +11844,7 @@ var HanziWriter=function(){"use strict";var t,e,r;const i="undefined"==typeof wi
 </script>
 <script>
 {
-const APP_BUILD='45';
+const APP_BUILD='46';
 const LV=['HSK 1','HSK 2','HSK 3','HSK 4','HSK 5','HSK 6','HSK 7–9'];
 const SIZE=[300,200,500,1000,1600,1800,5600];
 const LVC=[['藤黄','gamboge yellow'],['石青','azurite blue'],['橘红','tangerine'],['朱砂','cinnabar red'],['靛青','indigo'],['绛紫','plum purple'],['翡翠','jade green']];const NUMZ=['一','二','三','四','五','六','高'];
@@ -12735,7 +12735,7 @@ function showPop(w,py,rect,extra){popW={w,py,extra};const M=meaningOf(w);const l
     ${many||!m?`<div class="chl" data-chw="${esc(w)}">…</div>`:''}
     <div class="acts">${lrn?(inL?'<span class="pill ok">✓ Learned · in this story\'s list</span>':`<span class="pill ok">✓ Learned</span><button type="button" data-sp="save">Save to “${esc(stStory.zh)}” list</button>`):`<button type="button" class="pri" data-sp="add">＋ Add to learned words</button>`}
       ${extra&&extra.next?'<button type="button" data-sp="join" title="If the word is longer, join it with the next one">Join next ⟶</button>':''}
-      ${AU&&AU.key===auKey()&&extra&&extra.T&&extra.T.k==='p'?'<button type="button" data-sp="play">▶ Play from here</button>':''}<button type="button" data-sp="write">✍ Write</button><a class="small" style="align-self:center" href="https://hanzii.net/search/word/${encodeURIComponent(w)}?hl=en" target="_blank" rel="noopener">Hanzii ↗</a></div>`;
+      ${AU&&AU.key===auKey()&&extra&&extra.T&&extra.T.k==='p'?'<button type="button" data-sp="play">▶ Play from here</button>':''}<button type="button" data-sp="ex">💬 Examples</button><button type="button" data-sp="write">✍ Write</button><a class="small" style="align-self:center" href="https://hanzii.net/search/word/${encodeURIComponent(w)}?hl=en" target="_blank" rel="noopener">Hanzii ↗</a></div>`;
   stPopEl.hidden=false;stPopEl._y=scrollY;
   const W0=stPopEl.offsetWidth,H0=stPopEl.offsetHeight;let x=rect.left+rect.width/2-W0/2,y=rect.bottom+8;x=Math.max(10,Math.min(innerWidth-W0-10,x));if(y+H0>innerHeight-10)y=Math.max(10,rect.top-H0-8);
   stPopEl.style.left=x+'px';stPopEl.style.top=y+'px';
@@ -12783,6 +12783,7 @@ stPopEl.addEventListener('click',e=>{const b=e.target.closest('[data-sp]');if(!b
   if(a==='close')stClose();
   else if(a==='add'||a==='save'){stAdd(w,py,a==='add');const r=stPopEl.getBoundingClientRect();renderReader();showPop(w,py,{left:r.left+r.width/2,width:0,bottom:r.top-8,top:r.top-8},null)}
   else if(a==='write'){stClose();openWriter(w)}
+  else if(a==='ex'){stClose();openExamples(wKey(w))}
   else if(a==='play'&&extra&&extra.T&&AU){const pi=extra.T.pi,o=extra.i;const ci=AU.cl.findIndex(c=>c.pi===pi&&o>=c.a&&o<c.z);const c2=ci>=0?ci:AU.cl.findIndex(c=>c.pi>=pi);if(c2>=0){stClose();const au=document.querySelector('#viewS .player audio');au.currentTime=Math.max(0,AU.times[c2]-0.05);AU.stopAt=null;AU.cur=-2;au.play().catch(()=>{});if(!auRaf)auRaf=requestAnimationFrame(auTick)}}
   else if(a==='join'&&extra&&extra.next!=null){const T=extra.T;const [i]=T.sg[T.ti];const [j,t2]=T.sg[extra.next];const t=T.p.t.slice(i,j+t2.length);
     let nx=null;for(let k=extra.next+1;k<T.sg.length;k++){if(/[\u3400-\u9fff]/.test(T.sg[k][1])){nx=k;break}else break}
@@ -13055,13 +13056,42 @@ function markup(zh,target,color){
   }
   return out;
 }
+// ---- real example sentences (Tatoeba, CC BY 2.0 FR) chosen from words you know ----
+let SENT=null,SENTP=null;
+function sentLoad(){if(SENT)return Promise.resolve(SENT);if(SENTP)return SENTP;
+  SENTP=fetch('sentences.json').then(r=>{if(!r.ok)throw new Error(r.status);return r.json()}).then(d=>{const idx=new Map();const names=new Set(d.names||[]);
+    const S=d.s.map((r,i)=>{const toks=[];let o=0;for(const n of String(r[3]).split(',').map(Number)){const t=r[0].slice(o,o+n);o+=n;toks.push(t);if(/[\u3400-\u9fff]/.test(t)){let a=idx.get(t);if(!a)idx.set(t,a=[]);a.push(i)}}return {zh:r[0],py:r[1],en:r[2],toks,id:r[4]}});
+    SENT={S,idx,names};return SENT}).catch(e=>{SENTP=null;throw e});return SENTP}
+function sentFor(w){const {S,idx,names}=SENT;const known=knownSet();let ids=idx.get(w)||[];
+  if(ids.length<8){const seen=new Set(ids);ids=ids.slice();for(let i=0;i<S.length&&ids.length<400;i++){if(!seen.has(i)&&S[i].zh.includes(w)){ids.push(i);seen.add(i)}}}
+  return ids.map(i=>{const s=S[i];const nw=[];for(const t of s.toks){if(!/[\u3400-\u9fff]/.test(t)||t===w||w.includes(t)||known.has(t)||names.has(t))continue;
+      if(t.length>1&&[...t].every(c=>known.has(c)))continue;if(!nw.includes(t))nw.push(t)}
+    const nm=s.toks.filter(t=>names.has(t)).length;const n=[...s.zh].filter(c=>/[\u3400-\u9fff]/.test(c)).length;return {...s,nw,score:nw.length*10+Math.abs(n-11)*0.35+nm*2.5}}).sort((a,b)=>a.score-b.score).reduce((acc,s)=>{
+    // skip near-duplicates of a sentence already chosen
+    const cs=new Set(s.zh);const e0=s.en.split(' / ')[0].toLowerCase();
+    if(!acc.some(o=>{if(o.en.split(' / ')[0].toLowerCase()===e0)return true;const oc=new Set(o.zh);let c=0;for(const x of cs)if(oc.has(x))c++;return c/Math.max(cs.size,oc.size)>0.8}))acc.push(s);return acc},[])}
+function sentHTML(list,target,color){return `<div class="exs">${list.map(s=>`<div class="ex"><div class="zh">${markup(s.zh,target,color)}${sayBtn(s.zh)}</div><div class="py">${esc(s.py)}</div><div>${esc(s.en)}</div>
+    <div class="small" style="margin-top:3px;display:flex;gap:8px;flex-wrap:wrap;align-items:center">${s.nw.length?`<span class="mute">New: <span class="zh" style="font-size:15px;color:var(--ink)">${s.nw.map(esc).join(' · ')}</span></span>`:'<span style="color:#2f6b46">✓ Every other word is in your list</span>'}<a class="mute" href="https://tatoeba.org/en/sentences/show/${s.id}" target="_blank" rel="noopener" style="margin-left:auto">Tatoeba #${s.id} ↗</a></div></div>`).join('')}</div>`}
+async function openExamples(k,fresh=false){if(fresh)return openExamplesAI(k,true);
+  const d=$('#exDlg');const info=wordInfo(k);const color=info.L>=0?css('--l'+info.L):css('--lx');let shown=5;
+  const head=`<div style="display:flex;justify-content:space-between;gap:10px;align-items:start"><div><span class="zh" style="font-size:32px;font-weight:500">${esc(info.w)}</span> <span>${esc(info.py)}</span> ${lvChip(info.L)}<div class="small mute">${esc(info.m)}</div></div><button type="button" id="exClose">Close</button></div>`;
+  const aiPart=()=>{const c=exCache[k];return (c?`<h3 style="margin:16px 0 0">Your AI examples</h3>${exHTML(c,info.w,color)}`:'')+(aiOn()?`<button type="button" id="exAI">${copyMode()?'Copy prompt for ChatGPT':'✨ Make new examples with AI'}</button>`:'')};
+  const show=(body,more)=>{d.innerHTML=head+body+`<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:6px">${more?'<button type="button" class="pri" id="exMore">Show more sentences</button>':''}</div>`+aiPart()
+      +`<p class="small mute" style="margin:12px 0 0">Real sentences written and translated by people at <a href="https://tatoeba.org" target="_blank" rel="noopener">Tatoeba.org</a> (CC BY 2.0 FR), chosen so the other words are ones you already know.</p>`;
+    d.style.display='block';$('#exClose').onclick=()=>d.style.display='none';const a=$('#exAI');if(a)a.onclick=()=>openExamplesAI(k,true);const m=$('#exMore');if(m)m.onclick=()=>{shown+=5;draw()}};
+  let list=null;
+  const draw=()=>{if(!list.length){show(`<p>No sentence in the collection uses <b class="zh">${esc(info.w)}</b> yet.</p>`,false);return}
+    const easy=list.filter(s=>!s.nw.length).length;
+    show(`<p class="small mute" style="margin:10px 0 0">${list.length} sentence${list.length>1?'s':''} use this word${easy?` · <b style="color:#2f6b46">${easy}</b> with only words you know`:''}. Underlined = in your list · <span style="color:var(--acc);font-weight:700">red</span> = this word.</p>`+sentHTML(list.slice(0,shown),info.w,color),list.length>shown)};
+  show('<p class="mute">Finding sentences…</p>',false);
+  try{await sentLoad();list=sentFor(info.w);draw()}catch(e){show('<p>Couldn’t load the sentence collection. Check your internet once; after that it works offline.</p>',false)}}
 function exHTML(list,target,color){return `<div class="exs">${list.map(s=>`<div class="ex"><div class="zh">${markup(String(s.zh||''),target,color)}${sayBtn(String(s.zh||''))}</div><div class="py">${esc(s.py||'')}</div><div>${esc(s.en||'')}</div></div>`).join('')}</div>`}
 const exLegend=c=>`<p class="small mute" style="margin:0">Underlined = words already in your list. <span style="color:var(--acc);font-weight:700">Red</span> = the word you’re practising.</p>`;
-async function openExamples(k,fresh=false){
+async function openExamplesAI(k,fresh=false){
   const d=$('#exDlg');const info=wordInfo(k);const color=info.L>=0?css('--l'+info.L):css('--lx');
   const head=`<div style="display:flex;justify-content:space-between;gap:10px;align-items:start"><div><span class="zh" style="font-size:32px;font-weight:500">${esc(info.w)}</span> <span>${esc(info.py)}</span> ${lvChip(info.L)}<div class="small mute">${esc(info.m)}</div></div><button type="button" id="exClose">Close</button></div>`;
   const foot=`<div style="display:flex;gap:8px;flex-wrap:wrap">${aiOn()?`<button type="button" class="pri" id="exNew">${copyMode()?'Copy prompt for ChatGPT':'Make new examples'}</button>`:'<button type="button" class="pri" id="exSetup">Set up AI</button>'}</div>`;
-  const show=body=>{d.innerHTML=head+body+foot;d.style.display='block';$('#exClose').onclick=()=>d.style.display='none';const n=$('#exNew');if(n)n.onclick=()=>openExamples(k,true);const su=$('#exSetup');if(su)su.onclick=()=>{d.style.display='none';openAI()}};
+  const show=body=>{d.innerHTML=head+body+foot;d.style.display='block';$('#exClose').onclick=()=>d.style.display='none';const n=$('#exNew');if(n)n.onclick=()=>openExamplesAI(k,true);const su=$('#exSetup');if(su)su.onclick=()=>{d.style.display='none';openAI()}};
   const cached=exCache[k];
   if(cached&&!fresh){show(exLegend()+exHTML(cached,info.w,color));return}
   if(copyMode()&&!fresh){show('<p>Press <b>Copy prompt for ChatGPT</b>. The prompt includes your learned words, so the free ChatGPT can write example sentences with them.</p>');return}
