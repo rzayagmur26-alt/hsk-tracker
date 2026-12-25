@@ -758,8 +758,29 @@ textarea{width:100%;min-height:120px;font-size:13px;font-family:ui-monospace,mon
 .lw{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:10px;padding:4px 6px 4px 10px;background:var(--card)}
 .lw .zh{font-size:20px}.lw .x{min-height:28px;width:28px;padding:0;border:0;background:none;color:var(--mute);font-size:18px}
 .lw.no{border-style:dashed;opacity:.75}
+.lw .zh[data-hwt]{cursor:pointer}.lw .zh[data-hwt]:hover{color:var(--acc)}
+td.zh[data-hwt]{cursor:pointer}td.zh[data-hwt]:hover{color:var(--acc)}
+.lpics{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.lpc{border:1px solid var(--line);border-radius:14px;background:var(--card);overflow:hidden;display:flex;flex-direction:column;position:relative}
+.lpc.no{border-style:dashed}
+.lpc.drop{outline:3px dashed var(--acc);outline-offset:-3px}
+.lpc .im{aspect-ratio:1/1;background:color-mix(in srgb,var(--line) 45%,transparent);display:grid;place-items:center;cursor:pointer;position:relative}
+.lpc .im img{width:100%;height:100%;object-fit:cover;display:block}
+.lpc .im .ph{color:var(--mute);font-size:13px;text-align:center;padding:8px;line-height:1.4}
+.lpc .im .ph b{display:block;font-size:30px;font-weight:400;color:var(--acc)}
+.lpc .im.hide img{filter:blur(14px) saturate(.4)}
+.lpc .bd{padding:8px 10px 10px;display:grid;gap:1px}
+.lpc .bd .zh{font-size:26px;font-family:"Noto Serif SC","Songti SC",serif;cursor:pointer;line-height:1.25}.lpc .bd .zh:hover{color:var(--acc)}
+.lpc .bd .py{color:var(--acc);font-size:13px}.lpc .bd .mn{font-size:12px;color:var(--mute);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.lpc .pm{position:absolute;inset:0;background:var(--card);display:grid;align-content:center;gap:5px;padding:8px;z-index:3;overflow:auto}
+.lwords[hidden]{display:none!important}
+.lpc .pm button{min-height:32px;font-size:13px;padding:3px 6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lpc .xx{position:absolute;top:4px;right:4px;z-index:2;width:28px;height:28px;min-height:28px;padding:0;border-radius:50%;background:rgba(0,0,0,.45);color:#fff;border:0;font-size:15px}
+.lpc.quiz .bd .zh,.lpc.quiz .bd .py,.lpc.quiz .bd .mn{visibility:hidden}.lpc.quiz.show .bd .zh,.lpc.quiz.show .bd .py,.lpc.quiz.show .bd .mn{visibility:visible}
+.lpc.quiz .bd{cursor:pointer;position:relative}.lpc.quiz:not(.show) .bd::after{content:'Tap to show';position:absolute;inset:0;display:grid;place-items:center;color:var(--mute);font-size:13px}
+.lvbar{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.lvbar button.on{background:var(--acc);color:#fff;border-color:var(--acc)}
 </style>
-<section class="band" style="padding-top:18px" id="lBox"></section>
+<section class="band" style="padding-top:18px" id="lBox"></section><input type="file" id="lPicFile" accept="image/*" hidden>
 </div>
 <div id="lsDlg" class="card" role="dialog" aria-label="Add to lists" style="display:none;position:fixed;z-index:10;left:50%;top:50%;transform:translate(-50%,-50%);width:min(420px,94vw);max-height:88vh;overflow:auto;box-shadow:0 20px 60px rgba(0,0,0,.25)"></div>
 <div class="view" id="viewT" hidden>
@@ -11904,7 +11925,7 @@ var HanziWriter=function(){"use strict";var t,e,r;const i="undefined"==typeof wi
 </script>
 <script>
 {
-const APP_BUILD='54';
+const APP_BUILD='55';
 const LV=['HSK 1','HSK 2','HSK 3','HSK 4','HSK 5','HSK 6','HSK 7–9'];
 const SIZE=[300,200,500,1000,1600,1800,5600];
 const LVC=[['藤黄','gamboge yellow'],['石青','azurite blue'],['橘红','tangerine'],['朱砂','cinnabar red'],['靛青','indigo'],['绛紫','plum purple'],['翡翠','jade green']];const NUMZ=['一','二','三','四','五','六','高'];
@@ -13696,6 +13717,43 @@ function renderLists(){fillAddList();const box=$('#lBox');
   box.innerHTML=`<div class="card" style="display:grid;gap:10px"><h2 style="margin:0">Word lists</h2><p class="small mute" style="margin:0">Group words your own way — Colors, Food, Transport, words from Lesson 5… Then test one list or a mix of several in the Test tab.</p>
     <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><input id="lName" placeholder="New list name, e.g. Colors" style="flex:1 1 220px" aria-label="New list name"><div class="cpick" id="lCols">${LCOL.map(c=>`<button type="button" style="--c:${c}" data-col="${c}" aria-pressed="${c===lNewColor}" aria-label="Colour"></button>`).join('')}</div><button type="button" class="pri" id="lCreate">Create list</button></div></div>
     ${lists.length?`<div class="lgrid">${lists.slice().sort((a,b)=>(b.u||b.t)-(a.u||a.t)).map(l=>{const ln=l.words.filter(k=>learned.has(k)).length;return `<div class="lcard" style="--c:${esc(l.color)}"><h3>${esc(l.name)}</h3><div class="small mute">${l.words.length} word${l.words.length===1?'':'s'} · ${ln} learned</div><div class="zhs">${esc(l.words.slice(0,12).map(k=>infoAny(k)?.w).filter(Boolean).join(' '))||'—'}</div><div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" data-lopen="${esc(l.id)}">Open</button><button type="button" class="pri" data-ltest="${esc(l.id)}" ${l.words.length?'':'disabled'}>Test</button></div></div>`}).join('')}</div>`:'<p class="mute" style="margin-top:14px">No lists yet.</p>'}`}
+var lViews={};try{lViews=JSON.parse(localStorage.getItem('hsk-tracker-lview')||'{}')}catch(e){}
+var lPicMenu=null,lPicTarget=null,lPicBusy=null;
+function lView(l){const v=lViews[l.id];if(v==='quiz'&&!Object.keys(l.pics||{}).length)return 'pics';return v||(Object.keys(l.pics||{}).length?'pics':'chips')}
+function lPicCard(l,k){const x=infoAny(k);if(!x)return '';const src=(l.pics||{})[k];const quiz=lView(l)==='quiz';
+  if(quiz&&!src)return '';
+  return `<div class="lpc ${learned.has(k)?'':'no'} ${quiz?'quiz':''}" data-pk="${esc(k)}">
+    <div class="im" data-lpic="${esc(k)}" title="${quiz?'':'Add or change the picture'}">${src?`<img src="${src}" alt="${esc(x.w)}" loading="lazy">`:`<div class="ph"><b>＋</b>Add a picture</div>`}</div>${lPicBusy===k?'<div class="pm"><div class="small mute" style="text-align:center">Finding a picture…</div></div>':''}${lPicMenu===k&&!quiz?`<div class="pm">
+      <div class="small" style="font-weight:700;text-align:center">Picture for <span lang="zh">${esc(x.w)}</span></div>
+      <button type="button" data-lp="file">📁 Photo / file</button>
+      <button type="button" data-lp="paste">📋 Paste</button>
+      <button type="button" data-lp="auto">🔎 Auto find</button>
+      <button type="button" data-lp="web">🌐 Search Baidu</button>
+      ${src?'<button type="button" data-lp="rm">🗑 Remove</button>':''}
+      <button type="button" data-lp="close" class="link">Cancel</button></div>`:''}
+    <div class="bd" ${quiz?'data-lshow="1"':''}><span class="zh" lang="zh" data-hwt="${esc(x.w)}" title="Tap to see how to write it">${esc(x.w)}</span><span class="py">${esc(x.py)}</span>${x.m?`<span class="mn">${esc(x.m)}</span>`:''}</div></div>`}
+function lPicSize(){let n=0;for(const l of lists)for(const v of Object.values(l.pics||{}))n+=v.length;return n}
+function lShrink(blob){return new Promise((ok,no)=>{const url=URL.createObjectURL(blob);const im=new Image();
+  im.onload=()=>{const S=320;const s=Math.min(1,S/Math.max(im.width,im.height));const c=document.createElement('canvas');
+    // square crop from the centre keeps cards tidy
+    const side=Math.min(im.width,im.height);const sx=(im.width-side)/2,sy=(im.height-side)/2;const out=Math.min(S,side);c.width=c.height=out;
+    const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,out,out);g.drawImage(im,sx,sy,side,side,0,0,out,out);URL.revokeObjectURL(url);
+    let d=c.toDataURL('image/webp',.72);if(!d.startsWith('data:image/webp'))d=c.toDataURL('image/jpeg',.75);ok(d)};
+  im.onerror=()=>{URL.revokeObjectURL(url);no(new Error('not an image'))};im.src=url})}
+async function lSetPic(k,blob){const l=lists.find(x=>x.id===lOpen);if(!l)return;try{const d=await lShrink(blob);l.pics=Object.assign({},l.pics||{},{[k]:d});
+  lPicMenu=null;lsSave();renderLists();if(lPicSize()>2.5e6)toast('Pictures are using a lot of storage — consider removing some');else toast('Picture saved')}catch(e){toast('That file isn’t a picture I can read')}}
+async function lAutoPic(k){const x=infoAny(k);if(!x)return;lPicBusy=k;lPicMenu=null;renderLists();
+  const tryWiki=async(lang,q)=>{const ctl=new AbortController();const t=setTimeout(()=>ctl.abort(),9000);
+    try{const r=await fetch(`https://${lang}.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(q)}`,{signal:ctl.signal});if(!r.ok)return null;const j=await r.json();if(j.type==='disambiguation')return null;return (j.thumbnail||j.originalimage||{}).source||null}catch(e){return null}finally{clearTimeout(t)}};
+  let src=await tryWiki('zh',x.w);
+  if(!src&&x.m){const en=x.m.split(/[;,(]/)[0].replace(/^(to|a|an|the)\s+/i,'').trim();if(en)src=await tryWiki('en',en)}
+  if(!src){lPicBusy=null;renderLists();toast('No picture found automatically — try “Search the web” or your own picture');return}
+  try{const r=await fetch(src.replace(/\/(\d+)px-/,'/400px-'));if(!r.ok)throw 0;const b=await r.blob();lPicBusy=null;await lSetPic(k,b)}
+  catch(e){lPicBusy=null;renderLists();toast('Found a picture but couldn’t download it (Wikipedia may be blocked on this network)')}}
+async function lPastePic(k){try{if(!navigator.clipboard||!navigator.clipboard.read)throw new Error('no');const items=await navigator.clipboard.read();
+    for(const it of items){const t=it.types.find(x=>x.startsWith('image/'));if(t){await lSetPic(k,await it.getType(t));return}}toast('No picture on the clipboard — copy an image first');}
+  catch(e){lPicTarget=k;toast('Press Ctrl+V now to paste the picture')}}
+$('#lPicFile').addEventListener('change',e=>{const f=e.target.files[0];if(f)lSetPic(e.target.dataset.k,f)});
 function renderListDetail(){const l=lists.find(x=>x.id===lOpen);const box=$('#lBox');const ln=l.words.filter(k=>learned.has(k)).length;
   box.innerHTML=`<div class="card" style="display:grid;gap:14px;border-left:6px solid ${esc(l.color)}">
    <div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center"><button type="button" class="link" data-lback="1">← All lists</button><div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="pri" data-ltest="${esc(l.id)}" ${l.words.length?'':'disabled'}>Test this list</button>${l.words.length>ln?`<button type="button" data-llearn="1">Mark all as learned</button>`:''}<button type="button" data-ldel="1">Delete list</button></div></div>
@@ -13703,8 +13761,10 @@ function renderListDetail(){const l=lists.find(x=>x.id===lOpen);const box=$('#lB
    <div class="small mute">${l.words.length} word${l.words.length===1?'':'s'} · ${ln} learned${l.words.length>ln?' · dashed = not marked as learned yet':''}</div>
    <div style="display:flex;gap:8px;flex-wrap:wrap"><input id="lAdd" placeholder="Add words: 红色 蓝色 绿色…" lang="zh" style="flex:1 1 260px;font-size:18px" aria-label="Words to add"><button type="button" class="pri" id="lAddBtn">Add to list</button></div>
    <p class="small mute" style="margin:-6px 0 0" id="lAddMsg">Separate words with spaces or commas. Words that aren’t on the HSK list are saved as your own words.</p>
-   <div class="lwords">${l.words.map(k=>{const x=infoAny(k);if(!x)return '';return `<span class="lw ${learned.has(k)?'':'no'}" title="${esc(x.py+' — '+x.m)}"><span class="dot" style="background:var(--${x.L<7?'l'+x.L:'lx'})"></span><span class="zh" ${learned.has(k)?`data-edit="${esc(k)}" style="cursor:pointer"`:''}>${esc(x.w)}</span><span class="small mute">${esc(x.py)}</span><button type="button" class="x" data-lrm="${esc(k)}" aria-label="Remove ${esc(x.w)}">×</button></span>`}).join('')||'<span class="mute">Empty — add some words above.</span>'}</div>
-   ${l.words.length?`<table class="stack"><thead><tr><th>Word</th><th>Pinyin</th><th>Level</th><th>Meaning</th><th></th></tr></thead><tbody>${l.words.map(k=>{const x=infoAny(k);if(!x)return '';return `<tr><td class="zh">${esc(x.w)}</td><td>${esc(x.py)}</td><td>${lvChip(x.L<7?x.L:-1)}${learned.has(k)?'':' <span class="small mute">not learned</span>'}</td><td>${x.m?esc(x.m):(learned.has(k)?`<button type="button" class="link" data-edit="${esc(k)}" style="padding:0">+ Add pinyin &amp; meaning</button>`:'')}${chl(x.w)}</td><td style="white-space:nowrap">${learned.has(k)?`<button type="button" class="link" data-edit="${esc(k)}">Edit</button>`:`<button type="button" class="link" data-lmark="${esc(k)}">Mark learned</button>`}<button type="button" class="link" data-ex="${esc(k)}">Examples</button><button type="button" class="link" data-lrm="${esc(k)}">Remove from list</button>${learned.has(k)?`<button type="button" class="link" data-ldelw="${esc(k)}" style="color:#c8402a">Delete word</button>`:''}</td></tr>`}).join('')}</tbody></table>`:''}
+   <div class="lvbar"><span class="small mute">View:</span><button type="button" data-lview="chips" class="${lView(l)==='chips'?'on':''}">Words</button><button type="button" data-lview="pics" class="${lView(l)==='pics'?'on':''}">🖼 Picture cards</button><button type="button" data-lview="quiz" class="${lView(l)==='quiz'?'on':''}" ${Object.keys(l.pics||{}).length?'':'disabled title="Add some pictures first"'}>🧠 Guess from picture</button>${lView(l)!=='chips'?`<span class="small mute" style="margin-left:4px">Tap a word to see how to write it${lView(l)==='pics'?' · tap the picture area to add or change a picture (or drag one in, or paste it)':''}</span>`:''}</div>
+   ${lView(l)!=='chips'?`<div class="lpics">${(lView(l)==='quiz'?l.words.slice().sort(()=>Math.random()-.5):l.words).map(k=>lPicCard(l,k)).join('')||'<span class="mute">Empty — add some words above.</span>'}</div>`:''}
+   <div class="lwords" ${lView(l)!=='chips'?'hidden':''}>${l.words.map(k=>{const x=infoAny(k);if(!x)return '';return `<span class="lw ${learned.has(k)?'':'no'}" title="${esc(x.py+' — '+x.m)}"><span class="dot" style="background:var(--${x.L<7?'l'+x.L:'lx'})"></span><span class="zh" data-hwt="${esc(x.w)}" title="Tap to see how to write it">${esc(x.w)}</span><span class="small mute">${esc(x.py)}</span><button type="button" class="x" data-lrm="${esc(k)}" aria-label="Remove ${esc(x.w)}">×</button></span>`}).join('')||'<span class="mute">Empty — add some words above.</span>'}</div>
+   ${l.words.length&&lView(l)!=='quiz'?`<table class="stack"><thead><tr><th>Word</th><th>Pinyin</th><th>Level</th><th>Meaning</th><th></th></tr></thead><tbody>${l.words.map(k=>{const x=infoAny(k);if(!x)return '';return `<tr><td class="zh" data-hwt="${esc(x.w)}" title="Tap to see how to write it">${esc(x.w)}</td><td>${esc(x.py)}</td><td>${lvChip(x.L<7?x.L:-1)}${learned.has(k)?'':' <span class="small mute">not learned</span>'}</td><td>${x.m?esc(x.m):(learned.has(k)?`<button type="button" class="link" data-edit="${esc(k)}" style="padding:0">+ Add pinyin &amp; meaning</button>`:'')}${chl(x.w)}</td><td style="white-space:nowrap">${learned.has(k)?`<button type="button" class="link" data-edit="${esc(k)}">Edit</button>`:`<button type="button" class="link" data-lmark="${esc(k)}">Mark learned</button>`}<button type="button" class="link" data-ex="${esc(k)}">Examples</button><button type="button" class="link" data-lrm="${esc(k)}">Remove from list</button>${learned.has(k)?`<button type="button" class="link" data-ldelw="${esc(k)}" style="color:#c8402a">Delete word</button>`:''}</td></tr>`}).join('')}</tbody></table>`:''}
   </div>`;
   $('#lAdd').focus()}
 $('#lBox').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
@@ -13717,6 +13777,15 @@ $('#lBox').addEventListener('click',e=>{const b=e.target.closest('button');if(!b
   if(d.ldelw){deleteWords([d.ldelw]);return}
   const l=lists.find(x=>x.id===lOpen);if(!l)return;
   if(d.lcol){l.color=d.lcol;lsSave();renderLists();return}
+  if(d.lview){lViews[l.id]=d.lview;try{localStorage.setItem('hsk-tracker-lview',JSON.stringify(lViews))}catch(x){}lPicMenu=null;renderLists();return}
+  if(d.lp){const k=b.closest('[data-pk]').dataset.pk;const a=d.lp;
+    if(a==='close'){lPicMenu=null;renderLists()}
+    else if(a==='file'){const f=$('#lPicFile');f.dataset.k=k;f.value='';f.click()}
+    else if(a==='paste')lPastePic(k);
+    else if(a==='auto')lAutoPic(k);
+    else if(a==='web'){const x=infoAny(k);window.open('https://image.baidu.com/search/index?tn=baiduimage&word='+encodeURIComponent(x.w),'_blank');lPicTarget=k;toast('Copy a picture you like (right-click → Copy image), then come back and press Ctrl+V or “Paste”')}
+    else if(a==='rm'){const p2=Object.assign({},l.pics||{});delete p2[k];l.pics=p2;lPicMenu=null;lsSave();renderLists()}
+    return}
   if(b.id==='lAddBtn'){addToOpen();return}
   if(d.lmark){lastAdded=[];addHSK(+d.lmark.slice(1),today());const k2=lastAdded.slice();commit();renderLists();toast('Marked as learned today',k2);return}
   if(d.lrm){const x=infoAny(d.lrm);l.words=l.words.filter(k=>k!==d.lrm);lsSave();renderLists();toast('Removed '+(x?.w||'')+' from this list. It’s still in My words.');const rk=d.lrm;if(learned.has(rk))toastAct('Delete word completely',()=>deleteWords([rk]));const u=$('#toastUndo');u.style.display='';u.onclick=()=>{if(!l.words.includes(rk))l.words.push(rk);lsSave();renderLists();$('#toast').style.display='none'};return}
@@ -13728,6 +13797,16 @@ function addToOpen(){const l=lists.find(x=>x.id===lOpen);const txt=$('#lAdd').va
   $('#lAddMsg').textContent=`Added ${n} word${n===1?'':'s'}`+(own.length?` · ${own.join('、')} saved as your own word${own.length>1?'s':''} (not in HSK)`:'')+(keys.length>n?` · ${keys.length-n} already in the list`:'');
   if(own.length)$('#lAddMsg').insertAdjacentHTML('beforeend',`<span style="display:flex;flex-wrap:wrap;gap:6px;margin-top:6px;align-items:center">${own.map(w=>`<button type="button" class="chip" data-edit="${esc(keyX(w))}" style="background:var(--acc);color:#fff;border-color:var(--acc)">✎ Add pinyin &amp; meaning: <span class="zh">${esc(w)}</span></button>`).join('')}</span>`);
   if(sug.length)$('#lAddMsg').insertAdjacentHTML('beforeend',`<span style="display:flex;flex-wrap:wrap;gap:6px;margin-top:6px;align-items:center">${sug.map(([w,i])=>`<span>${esc(w)} → HSK word:</span><button type="button" class="chip" data-lswap="${esc(keyX(w))}" data-li="${i}"><span class="dot" style="background:var(--l${W[i][2]})"></span><span class="zh">${esc(W[i][0])}</span> ${esc(W[i][1])} · ${LV[W[i][2]]} — use this instead</button>`).join('')}</span>`)}
+$('#lBox').addEventListener('click',e=>{if(e.target.closest('button,[data-hwt]'))return;
+  const im=e.target.closest('[data-lpic]');const l=lists.find(x=>x.id===lOpen);
+  if(im&&l&&lView(l)==='pics'){const k=im.dataset.lpic;lPicMenu=lPicMenu===k?null:k;lPicTarget=k;renderLists();return}
+  const sh=e.target.closest('[data-lshow]');if(sh){sh.closest('.lpc').classList.toggle('show');return}});
+$('#lBox').addEventListener('dragover',e=>{const c=e.target.closest('.lpc');if(!c)return;e.preventDefault();document.querySelectorAll('.lpc.drop').forEach(x=>x!==c&&x.classList.remove('drop'));c.classList.add('drop')});
+$('#lBox').addEventListener('dragleave',e=>{const c=e.target.closest('.lpc');if(c&&!c.contains(e.relatedTarget))c.classList.remove('drop')});
+$('#lBox').addEventListener('drop',e=>{const c=e.target.closest('.lpc');if(!c)return;e.preventDefault();c.classList.remove('drop');const f=[...(e.dataTransfer.files||[])].find(f=>f.type.startsWith('image/'));
+  if(f){lSetPic(c.dataset.pk,f);return}const u=e.dataTransfer.getData('text/uri-list')||e.dataTransfer.getData('text/plain');
+  if(u&&/^https?:/.test(u))fetch(u).then(r=>r.blob()).then(b=>lSetPic(c.dataset.pk,b)).catch(()=>toast('Couldn’t load that picture — save it first, then drag the file in'));});
+document.addEventListener('paste',e=>{if(!lOpen||$('#viewL').hidden||!lPicTarget)return;const it=[...(e.clipboardData?.items||[])].find(i=>i.type.startsWith('image/'));if(!it)return;e.preventDefault();lSetPic(lPicTarget,it.getAsFile())});
 $('#lBox').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='lAdd'){e.preventDefault();addToOpen()}if(e.key==='Enter'&&e.target.id==='lName'){e.preventDefault();$('#lCreate').click()}});
 $('#lBox').addEventListener('change',e=>{if(e.target.id==='lRename'){const l=lists.find(x=>x.id===lOpen);const v=e.target.value.trim();if(l&&v&&v!==l.name){l.name=v.slice(0,60);lsSave();fillAddList()}}});
 function openToList(keys){const d=$('#lsDlg');const x=infoAny(keys[0]);
