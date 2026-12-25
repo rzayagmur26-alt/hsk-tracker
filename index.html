@@ -11904,7 +11904,7 @@ var HanziWriter=function(){"use strict";var t,e,r;const i="undefined"==typeof wi
 </script>
 <script>
 {
-const APP_BUILD='52';
+const APP_BUILD='53';
 const LV=['HSK 1','HSK 2','HSK 3','HSK 4','HSK 5','HSK 6','HSK 7–9'];
 const SIZE=[300,200,500,1000,1600,1800,5600];
 const LVC=[['藤黄','gamboge yellow'],['石青','azurite blue'],['橘红','tangerine'],['朱砂','cinnabar red'],['靛青','indigo'],['绛紫','plum purple'],['翡翠','jade green']];const NUMZ=['一','二','三','四','五','六','高'];
@@ -12029,7 +12029,26 @@ function toastAct(label,fn){const b=document.createElement('button');b.type='but
 function toast(msg,undoKeys){$('#toastExtra').innerHTML='';$('#toastMsg').textContent=msg;const u=$('#toastUndo');u.style.display=undoKeys?.length?'':'none';u.onclick=()=>{removeKeys(undoKeys);$('#toast').style.display='none'};$('#toast').style.display='flex';clearTimeout(toastT);toastT=setTimeout(()=>$('#toast').style.display='none',6000)}
 
 const lvChip=L=>L<0?'<span class="lv" style="background:var(--lx)">Own word</span>':`<span class="lv" style="background:var(--l${L})">${LV[L]}</span>`;
-function sugChip(i,label){const x=W[i];const have=learned.has(keyH(i));return `<button type="button" class="chip" data-addi="${i}" ${have?'disabled':''}><span class="dot" style="background:var(--l${x[2]})"></span><span class="zh">${esc(x[0])}</span> ${esc(x[1])} · ${LV[x[2]]}${have?' ✓':''}</button>`}
+(()=>{const tip=document.createElement('div');tip.id='hzTip';tip.hidden=true;tip.setAttribute('role','tooltip');let tmr=null,cur=null,lp=null,lpShown=false,hideT=null;
+  function show(el){if(tip.parentElement!==document.body)document.body.appendChild(tip);const i=+el.dataset.tip;const x=W[i];if(!x)return;const have=learned.has(keyH(i));
+    tip.innerHTML=`<div><span class="tz" lang="zh">${esc(x[0])}</span><span class="tp">${esc(x[1])}</span> ${lvChip(x[2])}</div><div class="tm">${esc(x[3])}</div><div class="th">${have?'✓ Already in your words':(matchMedia('(hover:hover)').matches?'Click to add it to your words':'Tap to add it to your words')}</div>`;
+    tip.hidden=false;const r=el.getBoundingClientRect(),tw=tip.offsetWidth,th=tip.offsetHeight;
+    let x2=Math.min(Math.max(8,r.left+r.width/2-tw/2),innerWidth-tw-8),y2=r.top-th-8;if(y2<8)y2=r.bottom+8;
+    tip.style.left=x2+'px';tip.style.top=y2+'px';cur=el}
+  function hide(){clearTimeout(tmr);tip.hidden=true;cur=null}
+  let lastT=0;document.addEventListener('mouseover',e=>{if(Date.now()-lastT<1200)return;const el=e.target.closest&&e.target.closest('[data-tip]');if(el===cur)return;clearTimeout(tmr);
+    if(!el){hide();return}tmr=setTimeout(()=>show(el),120)});
+  document.addEventListener('scroll',()=>{if(Date.now()-lastT>600)hide()},true);
+  // touch: press and hold to see the meaning without adding the word
+  document.addEventListener('touchstart',e=>{const el=e.target.closest&&e.target.closest('[data-tip]');lpShown=false;clearTimeout(lp);if(!el)return;
+    lp=setTimeout(()=>{lpShown=true;show(el);clearTimeout(hideT);hideT=setTimeout(hide,3500)},420)},{passive:true});
+  document.addEventListener('touchmove',()=>clearTimeout(lp),{passive:true});
+  document.addEventListener('touchend',()=>{clearTimeout(lp);lastT=Date.now()},{passive:true});
+  document.addEventListener('contextmenu',e=>{if(e.target.closest&&e.target.closest('[data-tip]')&&matchMedia('(hover:none)').matches)e.preventDefault()});
+  document.addEventListener('click',e=>{if(lpShown&&e.target.closest&&e.target.closest('[data-tip]')){e.preventDefault();e.stopPropagation();lpShown=false;return}hide()},true);
+})();
+
+function sugChip(i,label){const x=W[i];const have=learned.has(keyH(i));return `<button type="button" class="chip" data-addi="${i}" data-tip="${i}" aria-label="${esc(x[0]+' '+x[1]+': '+x[3])}" ${have?'disabled':''}><span class="dot" style="background:var(--l${x[2]})"></span><span class="zh">${esc(x[0])}</span> ${esc(x[1])} · ${LV[x[2]]}${have?' ✓':''}</button>`}
 
 $('#add').addEventListener('submit',e=>{
   e.preventDefault();
@@ -12597,7 +12616,7 @@ function fillCharList(el,word){if(!el)return;loadChars().then(()=>{el.innerHTML=
   function later(){clearTimeout(hideT);hi.hidden=true;hiKey='';hideT=setTimeout(hide,260)}
   let pend=false,lx=0,ly=0,tgt=null,dwT=0,dwK='';
   const hkey=h=>h.ch+'|'+Math.round(h.rect.left)+'|'+Math.round(h.rect.top);
-  const NOHINT='#viewS .stx,#stPop,.seal,.stamp,.sub-zh,.logo,header h1,nav,[role="tablist"],a[id^="tab"],button:not(.chip),.side,#world,#wFade,.boatHit,.pearlHit,.hutHit,#rmScene,.rmTop,select,option,label,#buildTag,svg,canvas';
+  const NOHINT='[data-tip],#viewS .stx,#stPop,.seal,.stamp,.sub-zh,.logo,header h1,nav,[role="tablist"],a[id^="tab"],button:not(.chip),.side,#world,#wFade,.boatHit,.pearlHit,.hutHit,#rmScene,.rmTop,select,option,label,#buildTag,svg,canvas';
   document.addEventListener('mousemove',e=>{lx=e.clientX;ly=e.clientY;tgt=e.target;if(pend)return;pend=true;requestAnimationFrame(()=>{pend=false;
     if(tip.contains(tgt)){clearTimeout(hideT);return}
     if(!tgt||tgt.closest('input,textarea,select,[contenteditable],dialog,#rmGate')||(tgt.closest('#realm')&&!tgt.closest('.wcard,.fcard'))){later();return}
@@ -14140,5 +14159,13 @@ document.body.insertAdjacentHTML('beforeend',`<div id="buildTag" style="text-ali
 boot().catch(e=>{console.error(e);$('#store').textContent='Couldn’t load the word list.'});
 }
 </script>
+<style>
+#hzTip{position:fixed;z-index:140;max-width:330px;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:14px;padding:10px 13px;box-shadow:0 10px 28px rgba(0,0,0,.25);pointer-events:none;font-size:14px;line-height:1.5}
+#hzTip .tz{font-size:28px;font-family:"Noto Serif SC","Songti SC",serif;font-weight:600;margin-right:8px}
+#hzTip .tp{color:var(--acc);font-size:15px}
+#hzTip .tm{margin-top:4px}
+#hzTip .th{margin-top:6px;font-size:12px;color:var(--mute)}
+.chip[data-tip]:disabled{cursor:help;pointer-events:auto}
+</style>
 </body>
 </html>
