@@ -11904,7 +11904,7 @@ var HanziWriter=function(){"use strict";var t,e,r;const i="undefined"==typeof wi
 </script>
 <script>
 {
-const APP_BUILD='53';
+const APP_BUILD='54';
 const LV=['HSK 1','HSK 2','HSK 3','HSK 4','HSK 5','HSK 6','HSK 7–9'];
 const SIZE=[300,200,500,1000,1600,1800,5600];
 const LVC=[['藤黄','gamboge yellow'],['石青','azurite blue'],['橘红','tangerine'],['朱砂','cinnabar red'],['靛青','indigo'],['绛紫','plum purple'],['翡翠','jade green']];const NUMZ=['一','二','三','四','五','六','高'];
@@ -12031,7 +12031,7 @@ function toast(msg,undoKeys){$('#toastExtra').innerHTML='';$('#toastMsg').textCo
 const lvChip=L=>L<0?'<span class="lv" style="background:var(--lx)">Own word</span>':`<span class="lv" style="background:var(--l${L})">${LV[L]}</span>`;
 (()=>{const tip=document.createElement('div');tip.id='hzTip';tip.hidden=true;tip.setAttribute('role','tooltip');let tmr=null,cur=null,lp=null,lpShown=false,hideT=null;
   function show(el){if(tip.parentElement!==document.body)document.body.appendChild(tip);const i=+el.dataset.tip;const x=W[i];if(!x)return;const have=learned.has(keyH(i));
-    tip.innerHTML=`<div><span class="tz" lang="zh">${esc(x[0])}</span><span class="tp">${esc(x[1])}</span> ${lvChip(x[2])}</div><div class="tm">${esc(x[3])}</div><div class="th">${have?'✓ Already in your words':(matchMedia('(hover:hover)').matches?'Click to add it to your words':'Tap to add it to your words')}</div>`;
+    tip.innerHTML=`<div><span class="tz" lang="zh">${esc(x[0])}</span><span class="tp">${esc(x[1])}</span> ${lvChip(x[2])}</div><div class="tm">${esc(x[3])}</div>${have?'<div class="th">✓ Already in your words</div>':el.dataset.addi!=null?`<div class="th">${matchMedia('(hover:hover)').matches?'Click':'Tap'} to add it to your words</div>`:''}`;
     tip.hidden=false;const r=el.getBoundingClientRect(),tw=tip.offsetWidth,th=tip.offsetHeight;
     let x2=Math.min(Math.max(8,r.left+r.width/2-tw/2),innerWidth-tw-8),y2=r.top-th-8;if(y2<8)y2=r.bottom+8;
     tip.style.left=x2+'px';tip.style.top=y2+'px';cur=el}
@@ -12100,7 +12100,7 @@ Reply with JSON only, no other text: {"simplified": the word in simplified Chine
 }
 $('#inp').addEventListener('input',()=>{
   const parts=$('#inp').value.split(SPLIT).filter(Boolean).slice(-6);
-  $('#preview').innerHTML=parts.map(p=>{const r=lookup(p);if(!r)return'';const i=r.hits[0];return i!=null?`<span class="chip"><span class="dot" style="background:var(--l${W[i][2]})"></span><span class="zh">${esc(W[i][0])}</span> ${LV[W[i][2]]}${learned.has(keyH(i))?' ✓':''}</span>`:`<span class="chip"><span class="dot" style="background:var(--lx)"></span><span class="zh">${esc(r.w)}</span> not in HSK</span>`}).join('');
+  $('#preview').innerHTML=parts.map(p=>{const r=lookup(p);if(!r)return'';const i=r.hits[0];return i!=null?`<span class="chip" data-tip="${i}" style="cursor:help"><span class="dot" style="background:var(--l${W[i][2]})"></span><span class="zh">${esc(W[i][0])}</span> ${esc(W[i][1])} · ${LV[W[i][2]]}${learned.has(keyH(i))?' ✓':''}</span>`:`<span class="chip"><span class="dot" style="background:var(--lx)"></span><span class="zh">${esc(r.w)}</span> not in HSK</span>`}).join('');
 });
 $('#when').addEventListener('change',()=>{const pk=$('#pickDate');pk.hidden=$('#when').value!=='pick';if(!pk.value)pk.value=today();pk.max=today()});
 
