@@ -158,7 +158,7 @@ claude-header{flex:1 1 100%}
       </select>
       <button class="pri" id="addBtn" type="submit">Add</button>
     </div>
-    <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap" id="addListRow"><label for="addList" class="small mute">Also put them in a list:</label><select id="addList" style="min-height:38px;padding:4px 10px"></select>
+    <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap" id="addListRow"><label for="addList" class="small mute">Also put them in a list:</label><select id="addList" style="min-height:38px;padding:4px 10px"></select></div><div style="display:flex"><label class="small mute" style="display:inline-flex;gap:6px;align-items:center;cursor:pointer" title="They are saved and can be tested, but don’t count in your totals, streak or level grid"><input type="checkbox" id="addNc" style="width:18px;height:18px;min-height:0"> Don’t count these words (e.g. from films)</label>
     </div>
     <input type="date" id="pickDate" hidden aria-label="Date learned" style="max-width:220px">
     <div id="preview" class="small mute"></div>
@@ -532,7 +532,7 @@ textarea{width:100%;min-height:120px;font-size:13px;font-family:ui-monospace,mon
         <select id="fl" aria-label="Filter by level"></select>
       </div>
     </div>
-    <div id="selBar" style="display:none;position:sticky;top:0;z-index:3;gap:8px;align-items:center;flex-wrap:wrap;padding:10px 12px;margin-bottom:8px;border-radius:12px;background:var(--ink);color:var(--bg)"><b id="selN"></b><button type="button" id="selList" style="min-height:38px;color:var(--ink);background:var(--card)">Put in a list</button><button type="button" id="selDel" style="min-height:38px;color:#fff;background:#c8402a;border-color:#c8402a">Remove</button><button type="button" id="selNone" class="link" style="color:var(--bg)">Clear</button></div>
+    <div id="selBar" style="display:none;position:sticky;top:0;z-index:3;gap:8px;align-items:center;flex-wrap:wrap;padding:10px 12px;margin-bottom:8px;border-radius:12px;background:var(--ink);color:var(--bg)"><b id="selN"></b><button type="button" id="selList" style="min-height:38px;color:var(--ink);background:var(--card)">Put in a list</button><button type="button" id="selNc" style="min-height:38px;color:var(--ink);background:var(--card)">Don’t count</button><button type="button" id="selCount" style="min-height:38px;color:var(--ink);background:var(--card)">Count</button><button type="button" id="selDel" style="min-height:38px;color:#fff;background:#c8402a;border-color:#c8402a">Remove</button><button type="button" id="selNone" class="link" style="color:var(--bg)">Clear</button></div>
     <table class="stack"><thead><tr><th style="width:34px"><input type="checkbox" id="selAll" aria-label="Select all shown" style="width:20px;height:20px;min-height:0"></th><th>Word</th><th>Pinyin</th><th>Level</th><th>Meaning</th><th>Learned</th><th></th></tr></thead><tbody id="tb"></tbody></table>
     <div id="more" style="margin-top:10px"></div>
     <details style="margin-top:14px" open>
@@ -758,6 +758,9 @@ textarea{width:100%;min-height:120px;font-size:13px;font-family:ui-monospace,mon
 .lw{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:10px;padding:4px 6px 4px 10px;background:var(--card)}
 .lw .zh{font-size:20px}.lw .x{min-height:28px;width:28px;padding:0;border:0;background:none;color:var(--mute);font-size:18px}
 .lw.no{border-style:dashed;opacity:.75}
+.ncb{display:inline-block;font-size:11px;font-weight:700;border-radius:999px;padding:1px 7px;background:color-mix(in srgb,var(--mute) 20%,transparent);color:var(--mute);vertical-align:middle;white-space:nowrap}
+.lw.nc .zh{text-decoration:underline dotted var(--mute);text-underline-offset:4px}
+tr.nc td.zh{opacity:.7}
 .lw .zh[data-hwt]{cursor:pointer}.lw .zh[data-hwt]:hover{color:var(--acc)}
 td.zh[data-hwt]{cursor:pointer}td.zh[data-hwt]:hover{color:var(--acc)}
 .lpics{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
@@ -11928,7 +11931,7 @@ var HanziWriter=function(){"use strict";var t,e,r;const i="undefined"==typeof wi
 </script>
 <script>
 {
-const APP_BUILD='56';
+const APP_BUILD='58';
 const LV=['HSK 1','HSK 2','HSK 3','HSK 4','HSK 5','HSK 6','HSK 7–9'];
 const SIZE=[300,200,500,1000,1600,1800,5600];
 const LVC=[['藤黄','gamboge yellow'],['石青','azurite blue'],['橘红','tangerine'],['朱砂','cinnabar red'],['靛青','indigo'],['绛紫','plum purple'],['翡翠','jade green']];const NUMZ=['一','二','三','四','五','六','高'];
@@ -12084,11 +12087,11 @@ $('#add').addEventListener('submit',e=>{
     if(r.hits.length){const i=r.hits[0];const already=learned.has(keyH(i));addHSK(i);res.push({type:'hsk',i,already,others:r.hits.slice(1),rel:related(i).filter(j=>!r.hits.includes(j))})}
     else{const already=learned.has(keyX(r.w));addX(r.w);res.push({type:'x',w:r.w,already,sug:r.sug})}
   }
-  const added=lastAdded.slice();commit();
+  const added=lastAdded.slice();if($('#addNc').checked)for(const k of added){const v=learned.get(k);if(v&&!isIdiomRec(v))v.nc=1}commit();
   const toList=$('#addList').value;if(toList){const l=lists.find(x=>x.id===toList);if(l){const ks=res.map(r=>r.type==='hsk'?keyH(r.i):keyX(r.w));let n2=0;for(const k of [...ks].reverse())if(!l.words.includes(k)){l.words.unshift(k);n2++}if(n2)lsSave()}}
   showResults(res);
   $('#inp').value='';$('#preview').textContent='';
-  const n=added.length;toast(n?`Added ${n} word${n>1?'s':''}`:'Already in your list',added);
+  const n=added.length;toast(n?`Added ${n} word${n>1?'s':''}${$('#addNc').checked?' (not counted)':''}`:'Already in your list',added);
 });
 function showResults(res){
   $('#results').innerHTML=res.map((r,n)=>{
@@ -12130,8 +12133,12 @@ $('#when').addEventListener('change',()=>{const pk=$('#pickDate');pk.hidden=$('#
 
 // ---------- stats ----------
 const isIdiomRec=v=>v.i<0&&!!v.idm;
-function counts(){const per=[0,0,0,0,0,0,0];let x=0;for(const v of learned.values()){if(isIdiomRec(v))continue;if(v.i>=0)per[W[v.i]?.[2]??0]++;else x++}return {per,x,tot:per.reduce((a,b)=>a+b,0)}}
-function byDay(){const m=new Map();for(const v of learned.values())if(v.d&&!isIdiomRec(v))m.set(v.d,(m.get(v.d)||0)+1);return m}
+function uncounted(v){return isIdiomRec(v)||!!v.nc}
+function lhc(i){const v=learned.get(keyH(i));return !!v&&!v.nc}
+function setCounted(keys,on){const dates=[];let n=0;for(const k of keys){const v=learned.get(k);if(!v||isIdiomRec(v))continue;if(on){if(v.nc){delete v.nc;n++}}else if(!v.nc){v.nc=1;n++}dates.push(dateKey(v.d))}
+  saveDates(dates);renderAll();if(typeof renderLists==='function'&&lOpen)renderLists();return n}
+function counts(){const per=[0,0,0,0,0,0,0];let x=0;for(const v of learned.values()){if(uncounted(v))continue;if(v.i>=0)per[W[v.i]?.[2]??0]++;else x++}return {per,x,tot:per.reduce((a,b)=>a+b,0)}}
+function byDay(){const m=new Map();for(const v of learned.values())if(v.d&&!uncounted(v))m.set(v.d,(m.get(v.d)||0)+1);return m}
 let range=30;
 function renderStats(){
   const c=counts();const days=byDay();const t=today();
@@ -12166,7 +12173,7 @@ function drawDaily(){
   const lbl={14:'14 days',30:'30 days',90:'90 days',182:'6 months',365:'year'}[range];
   $('#dnote').textContent=tot?`${tot.toLocaleString()} new words in the last ${lbl} · ${act} active day${act===1?'':'s'} · about ${(tot/Math.max(1,act)).toFixed(1)} per active day · best ${weekly?'week':'day'} ${max}`:`No words logged in the last ${lbl} yet. Words marked “knew before tracking” don’t count here.`;
 }
-function wordsBetween(a,b){const out=[];for(const v of learned.values()){if(!v.d||v.d<a||v.d>b||isIdiomRec(v))continue;out.push(v)}return out.sort((x,y)=>x.t-y.t)}
+function wordsBetween(a,b){const out=[];for(const v of learned.values()){if(!v.d||v.d<a||v.d>b||uncounted(v))continue;out.push(v)}return out.sort((x,y)=>x.t-y.t)}
 function dayTip(e){const s=$('#dchart');const B=s._bars;const tip=$('#tip');if(!B){return}const r=s.getBoundingClientRect();const x=e.clientX-r.left;const k=Math.floor((x-B.left)/B.bw);
   if(k<0||k>=B.arr.length){tip.style.display='none';$('#dHi')?.setAttribute('width',0);return}
   const [ds,n,de]=B.arr[k];const hi=$('#dHi');if(hi){hi.setAttribute('x',(B.left+k*B.bw).toFixed(1));hi.setAttribute('width',B.bw.toFixed(1))}
@@ -12195,7 +12202,7 @@ function buildPanels(){
 function drawPanel(P){
   const ids=levelIdx[P.L];const gap=tile>=30?2:1;const s=tile;
   let ord=ids;
-  if(order==='learned'){const a=[],b=[];for(const i of ids)(learned.has(keyH(i))?a:b).push(i);a.sort((x,y)=>(learned.get(keyH(y)).t)-(learned.get(keyH(x)).t));ord=a.concat(b)}
+  if(order==='learned'){const a=[],b=[];for(const i of ids)(lhc(i)?a:b).push(i);a.sort((x,y)=>(learned.get(keyH(y)).t)-(learned.get(keyH(x)).t));ord=a.concat(b)}
   P.ord=ord;
   const Wd=P.cv.clientWidth||P.el.clientWidth;if(!Wd)return;
   const cols=Math.max(1,Math.floor((Wd+gap)/(s+gap)));const rows=Math.ceil(ord.length/cols);P.cols=cols;P.gap=gap;
@@ -12204,7 +12211,7 @@ function drawPanel(P){
   const g=P.cv.getContext('2d');g.setTransform(dpr,0,0,dpr,0,0);g.clearRect(0,0,Wd,H);
   const col=css('--l'+P.L),off=css('--off'),offtx=css('--offtx');let n=0;
   g.textAlign='center';g.textBaseline='middle';
-  ord.forEach((i,k)=>{const x=(k%cols)*(s+gap),y=Math.floor(k/cols)*(s+gap);const on=learned.has(keyH(i));if(on)n++;
+  ord.forEach((i,k)=>{const x=(k%cols)*(s+gap),y=Math.floor(k/cols)*(s+gap);const on=lhc(i);if(on)n++;
     g.fillStyle=on?col:off;g.fillRect(x,y,s,s);
     if(s>=30){const w=baseOf(W[i][0]);const fs=Math.min(14,Math.floor((s-4)/Math.max(1,w.length)));g.font=`${on?500:400} ${Math.max(6,fs)}px "PingFang SC","Microsoft YaHei","Noto Sans SC",sans-serif`;g.fillStyle=on?'#fff':offtx;g.fillText(w.length>5?w.slice(0,5):w,x+s/2,y+s/2+1)}
   });
@@ -12236,7 +12243,7 @@ function renderList(){
   rows=rows.filter(([k,v])=>{const L=v.i>=0?W[v.i][2]:-1;if(f!==''&&+f!==L)return false;if(!q)return true;const x=v.i>=0?W[v.i]:null;return (v.w+' '+(x?x[1]+' '+x[3]:(v.py||'')+' '+(v.m||''))).toLowerCase().includes(q)});
   $('#listCount').textContent=`(${learned.size.toLocaleString()})`;
   lastRows=rows;
-  $('#tb').innerHTML=rows.slice(0,shown).map(([k,v])=>{const x=v.i>=0?W[v.i]:null;return `<tr><td><input type="checkbox" data-sel="${esc(k)}" ${sel.has(k)?'checked':''} aria-label="Select ${esc(v.w)}" style="width:20px;height:20px;min-height:0"></td><td class="zh"><span data-hwt>${esc(v.w)}</span>${sayBtn(v.w)}</td><td>${esc(x?x[1]:v.py||'')}</td><td>${lvChip(x?x[2]:-1)}</td><td>${x?esc(x[3]):v.m?esc(v.m):`<button type="button" class="link" data-edit="${esc(k)}" style="padding:0">+ Add pinyin &amp; meaning</button>`}${chl(v.w)}${noteFor('w:'+k)?`<div class="small" style="margin-top:4px;color:var(--acc)">✎ ${esc(noteFor('w:'+k).text.slice(0,140))}</div>`:''}</td><td class="d">${v.d?esc(parseD(v.d).toLocaleDateString(undefined,{month:'short',day:'numeric',year:'numeric'})):'before tracking'}</td><td style="white-space:nowrap"><button class="link" data-edit="${esc(k)}">Edit</button><button class="link" data-tolist="${esc(k)}">List</button><button class="link" data-ex="${esc(k)}">Examples</button><button class="link" data-del="${esc(k)}" aria-label="Delete ${esc(v.w)}" style="color:#c8402a">Delete</button></td></tr>`}).join('')||`<tr><td colspan="7" class="mute">${learned.size?'No words match.':'No words yet — add your first ones above.'}</td></tr>`;
+  $('#tb').innerHTML=rows.slice(0,shown).map(([k,v])=>{const x=v.i>=0?W[v.i]:null;return `<tr class="${v.nc?'nc':''}"><td><input type="checkbox" data-sel="${esc(k)}" ${sel.has(k)?'checked':''} aria-label="Select ${esc(v.w)}" style="width:20px;height:20px;min-height:0"></td><td class="zh"><span data-hwt>${esc(v.w)}</span>${sayBtn(v.w)}${v.nc?' <span class="ncb" title="Saved, but not counted in your totals">not counted</span>':''}</td><td>${esc(x?x[1]:v.py||'')}</td><td>${lvChip(x?x[2]:-1)}</td><td>${x?esc(x[3]):v.m?esc(v.m):`<button type="button" class="link" data-edit="${esc(k)}" style="padding:0">+ Add pinyin &amp; meaning</button>`}${chl(v.w)}${noteFor('w:'+k)?`<div class="small" style="margin-top:4px;color:var(--acc)">✎ ${esc(noteFor('w:'+k).text.slice(0,140))}</div>`:''}</td><td class="d">${v.d?esc(parseD(v.d).toLocaleDateString(undefined,{month:'short',day:'numeric',year:'numeric'})):'before tracking'}</td><td style="white-space:nowrap"><button class="link" data-edit="${esc(k)}">Edit</button><button class="link" data-tolist="${esc(k)}">List</button>${isIdiomRec(v)?'':`<button class="link" data-nc="${esc(k)}" title="${v.nc?'Count this word again':'Keep the word but don’t count it in totals'}">${v.nc?'Count':'Don’t count'}</button>`}<button class="link" data-ex="${esc(k)}">Examples</button><button class="link" data-del="${esc(k)}" aria-label="Delete ${esc(v.w)}" style="color:#c8402a">Delete</button></td></tr>`}).join('')||`<tr><td colspan="7" class="mute">${learned.size?'No words match.':'No words yet — add your first ones above.'}</td></tr>`;
   $('#more').innerHTML=rows.length>shown?`<button type="button" id="moreBtn">Show more (${(rows.length-shown).toLocaleString()} left)</button>`:'';
   const mb=$('#moreBtn');if(mb)mb.onclick=()=>{shown+=200;renderList()};selUI();
 }
@@ -12247,6 +12254,9 @@ $('#tb').addEventListener('change',e=>{const c=e.target.closest('[data-sel]');if
 $('#selAll').addEventListener('change',e=>{for(const [k] of lastRows.slice(0,shown)){if(e.target.checked)sel.add(k);else sel.delete(k)}renderList()});
 $('#selNone').addEventListener('click',()=>{sel.clear();renderList()});
 $('#selList').addEventListener('click',()=>{if(sel.size)openToList([...sel])});
+$('#selNc').addEventListener('click',()=>{if(!sel.size)return;const n=setCounted([...sel],false);toast(`${n} word${n===1?'':'s'} no longer counted`)});
+$('#selCount').addEventListener('click',()=>{if(!sel.size)return;const n=setCounted([...sel],true);toast(`${n} word${n===1?'':'s'} counted again`)});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-nc]');if(!b)return;const k=b.dataset.nc;const v=learned.get(k);if(!v)return;const on=!!v.nc;setCounted([k],on);toast(on?`${v.w} counts again`:`${v.w} is kept but not counted`)});
 $('#selDel').addEventListener('click',e=>{const b=e.currentTarget;if(!sel.size)return;if(!b.dataset.sure){b.dataset.sure='1';b.textContent=`Tap again to remove ${sel.size}`;setTimeout(()=>{delete b.dataset.sure;b.textContent='Remove'},4000);return}delete b.dataset.sure;b.textContent='Remove';
   const keys=[...sel];sel.clear();deleteWords(keys);renderList()});
 $('#tb').addEventListener('click',e=>{if(e.target.closest('[data-edit]'))return;const tl=e.target.closest('[data-tolist]');if(tl){openToList([tl.dataset.tolist]);return}const dl=e.target.closest('[data-del]');if(dl){deleteWords([dl.dataset.del]);return}const ex=e.target.closest('[data-ex]');if(ex){openExamples(ex.dataset.ex);return}const b=e.target.closest('[data-del]');if(!b)return;const k=b.dataset.del;const v=learned.get(k);if(!v)return;const copy={...v};removeKeys([k]);
@@ -12288,7 +12298,7 @@ function renderCal(){const el=$('#calCard');if(!el)return;const days=byDay();if(
     <div class="streak"><span><b>${S.cur}</b> day streak</span><span class="mute">Best: ${S.best} · Study days: ${S.total}</span>${S.cur&&!days.get(t)?'<span class="small" style="color:var(--acc)">Add a word today to keep your streak!</span>':''}</div>
     <div class="cal">${['Mon','Tue','Wed','Thu','Fri','Sat','Sun'].map(w=>`<span class="wd">${w}</span>`).join('')}${cells}</div><div id="calDay" class="mute"></div>`;
   if(calSel)showCalDay(calSel)}
-function showCalDay(ds){const ws=[...learned.values()].filter(v=>v.d===ds&&!isIdiomRec(v)).sort((a,b)=>a.t-b.t);const box=$('#calDay');if(!box)return;
+function showCalDay(ds){const ws=[...learned.values()].filter(v=>v.d===ds&&!uncounted(v)).sort((a,b)=>a.t-b.t);const box=$('#calDay');if(!box)return;
   box.innerHTML=ws.length?`<b style="color:var(--ink)">${parseD(ds).toLocaleDateString(undefined,{weekday:'short',month:'short',day:'numeric'})}:</b> ${ws.map(v=>`<span class="zh" data-hwt style="font-size:18px;color:var(--ink);margin-right:8px">${esc(v.w)}</span>`).join('')}`:'No new words that day.'}
 document.addEventListener('click',e=>{const nv=e.target.closest('[data-calnav]');if(nv){calM=new Date(calM.getFullYear(),calM.getMonth()+ +nv.dataset.calnav,1);renderCal();return}
   const c=e.target.closest('[data-cal]');if(c){calSel=calSel===c.dataset.cal?null:c.dataset.cal;renderCal()}});
@@ -13714,7 +13724,9 @@ const LCOL=['#e9ab2e','#3b7d9a','#e2602c','#b02d27','#243f7e','#6a3f7a','#2f6e58
 let lOpen=null,lNewColor=LCOL[0];
 function fillAddList(){const s=$('#addList');if(!s)return;const v=s.value;s.innerHTML='<option value="">— no list —</option>'+lists.map(l=>`<option value="${esc(l.id)}">${esc(l.name)}</option>`).join('');s.value=lists.some(l=>l.id===v)?v:'';$('#addListRow').style.display=lists.length?'flex':'none'}
 function resolveWords(text){const out=[];const own=[];const sug=[];for(const raw of text.split(SPLIT).filter(Boolean)){const r=lookup(raw);if(!r)continue;if(r.hits.length)out.push(keyH(r.hits[0]));else{const k=keyX(r.w);if(!learned.has(k)){lastAdded=[];addX(r.w,{},today());commit();own.push(r.w)}out.push(k);const s=r.sug.find(s=>s.why==='similar')||r.sug[0];if(s)sug.push([r.w,s.i])}}return {keys:[...new Set(out)],own,sug}}
-function renderLists(){fillAddList();const box=$('#lBox');
+var lFocusAdd=null;
+function renderLists(){const _y=scrollY,_was=lOpen;renderLists0();if(lOpen&&_was===lOpen&&Math.abs(scrollY-_y)>2)scrollTo(0,_y)}
+function renderLists0(){fillAddList();const box=$('#lBox');
   if(lOpen&&!lists.some(l=>l.id===lOpen))lOpen=null;
   if(lOpen){renderListDetail();return}
   box.innerHTML=`<div class="card" style="display:grid;gap:10px"><h2 style="margin:0">Word lists</h2><p class="small mute" style="margin:0">Group words your own way — Colors, Food, Transport, words from Lesson 5… Then test one list or a mix of several in the Test tab.</p>
@@ -13767,19 +13779,20 @@ function renderListDetail(){const l=lists.find(x=>x.id===lOpen);const box=$('#lB
   box.innerHTML=`<div class="card" style="display:grid;gap:14px;border-left:6px solid ${esc(l.color)}">
    <div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center"><button type="button" class="link" data-lback="1">← All lists</button><div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="pri" data-ltest="${esc(l.id)}" ${l.words.length?'':'disabled'}>Test this list</button>${l.words.length>ln?`<button type="button" data-llearn="1">Mark all as learned</button>`:''}<button type="button" data-ldel="1">Delete list</button></div></div>
    <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><input id="lRename" value="${esc(l.name)}" aria-label="List name" style="flex:1 1 200px;font-size:20px;font-weight:700"><div class="cpick">${LCOL.map(c=>`<button type="button" style="--c:${c}" data-lcol="${c}" aria-pressed="${c===l.color}" aria-label="Colour"></button>`).join('')}</div></div>
-   <div class="small mute">${l.words.length} word${l.words.length===1?'':'s'} · ${ln} learned${l.words.length>ln?' · dashed = not marked as learned yet':''}</div>
+   <div class="small mute" style="display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center"><span>${l.words.length} word${l.words.length===1?'':'s'} · ${ln} learned${(()=>{const c=l.words.filter(k=>learned.get(k)?.nc).length;return c?` · ${c} not counted`:''})()}${l.words.length>ln?' · dashed = not marked as learned yet':''}</span>${ln?`<button type="button" class="link" data-lncall="0" style="padding:0">Don’t count any of these</button><button type="button" class="link" data-lncall="1" style="padding:0">Count all of these</button>`:''}</div>
    <div style="display:flex;gap:8px;flex-wrap:wrap"><input id="lAdd" placeholder="Add words: 红色 蓝色 绿色…" lang="zh" style="flex:1 1 260px;font-size:18px" aria-label="Words to add"><button type="button" class="pri" id="lAddBtn">Add to list</button></div>
+   <label class="small mute" style="display:inline-flex;gap:6px;align-items:center;cursor:pointer;margin-top:-6px"><input type="checkbox" id="lNc" ${lNcOn?'checked':''} style="width:18px;height:18px;min-height:0"> Don’t count new words I learn from this list (they’re saved, but not added to my totals)</label>
    <p class="small mute" style="margin:-6px 0 0" id="lAddMsg">Separate words with spaces or commas. Words that aren’t on the HSK list are saved as your own words.</p>
    <div class="lvbar"><span class="small mute">View:</span><button type="button" data-lview="chips" class="${lView(l)==='chips'?'on':''}">Words</button><button type="button" data-lview="pics" class="${lView(l)==='pics'?'on':''}">🖼 Picture cards</button><button type="button" data-lview="quiz" class="${lView(l)==='quiz'?'on':''}" ${Object.keys(l.pics||{}).length?'':'disabled title="Add some pictures first"'}>🧠 Guess from picture</button>${lView(l)!=='chips'?`<span class="small mute" style="margin-left:4px">Tap a word to see how to write it${lView(l)==='pics'?' · to add a picture: drag it onto a word, or point at the word and press Ctrl+V · tap the picture area for more options':''}</span>`:''}</div>
    ${lView(l)!=='chips'?`<div class="lpics">${(lView(l)==='quiz'?l.words.slice().sort(()=>Math.random()-.5):l.words).map(k=>lPicCard(l,k)).join('')||'<span class="mute">Empty — add some words above.</span>'}</div>`:''}
-   <div class="lwords" ${lView(l)!=='chips'?'hidden':''}>${l.words.map(k=>{const x=infoAny(k);if(!x)return '';return `<span class="lw ${learned.has(k)?'':'no'}" data-pk="${esc(k)}" title="${esc(x.py+' — '+x.m)}"><span class="dot" style="background:var(--${x.L<7?'l'+x.L:'lx'})"></span><span class="zh" data-hwt="${esc(x.w)}" title="Tap to see how to write it">${esc(x.w)}</span><span class="small mute">${esc(x.py)}</span><button type="button" class="x" data-lrm="${esc(k)}" aria-label="Remove ${esc(x.w)}">×</button></span>`}).join('')||'<span class="mute">Empty — add some words above.</span>'}</div>
-   ${l.words.length&&lView(l)!=='quiz'?`<table class="stack"><thead><tr><th>Word</th><th>Pinyin</th><th>Level</th><th>Meaning</th><th></th></tr></thead><tbody>${l.words.map(k=>{const x=infoAny(k);if(!x)return '';return `<tr><td class="zh" data-hwt="${esc(x.w)}" title="Tap to see how to write it">${esc(x.w)}</td><td>${esc(x.py)}</td><td>${lvChip(x.L<7?x.L:-1)}${learned.has(k)?'':' <span class="small mute">not learned</span>'}</td><td>${x.m?esc(x.m):(learned.has(k)?`<button type="button" class="link" data-edit="${esc(k)}" style="padding:0">+ Add pinyin &amp; meaning</button>`:'')}${chl(x.w)}</td><td style="white-space:nowrap">${learned.has(k)?`<button type="button" class="link" data-edit="${esc(k)}">Edit</button>`:`<button type="button" class="link" data-lmark="${esc(k)}">Mark learned</button>`}<button type="button" class="link" data-ex="${esc(k)}">Examples</button><button type="button" class="link" data-lrm="${esc(k)}">Remove from list</button>${learned.has(k)?`<button type="button" class="link" data-ldelw="${esc(k)}" style="color:#c8402a">Delete word</button>`:''}</td></tr>`}).join('')}</tbody></table>`:''}
+   <div class="lwords" ${lView(l)!=='chips'?'hidden':''}>${l.words.map(k=>{const x=infoAny(k);if(!x)return '';return `<span class="lw ${learned.has(k)?'':'no'} ${learned.get(k)?.nc?'nc':''}" data-pk="${esc(k)}" title="${esc(x.py+' — '+x.m)}"><span class="dot" style="background:var(--${x.L<7?'l'+x.L:'lx'})"></span><span class="zh" data-hwt="${esc(x.w)}" title="Tap to see how to write it">${esc(x.w)}</span><span class="small mute">${esc(x.py)}</span>${learned.get(k)?.nc?'<span class="ncb" title="Not counted">not counted</span>':''}<button type="button" class="x" data-lrm="${esc(k)}" aria-label="Remove ${esc(x.w)}">×</button></span>`}).join('')||'<span class="mute">Empty — add some words above.</span>'}</div>
+   ${l.words.length&&lView(l)!=='quiz'?`<table class="stack"><thead><tr><th>Word</th><th>Pinyin</th><th>Level</th><th>Meaning</th><th></th></tr></thead><tbody>${l.words.map(k=>{const x=infoAny(k);if(!x)return '';return `<tr><td class="zh" data-hwt="${esc(x.w)}" title="Tap to see how to write it">${esc(x.w)}</td><td>${esc(x.py)}</td><td>${lvChip(x.L<7?x.L:-1)}${learned.has(k)?(learned.get(k).nc?' <span class="ncb">not counted</span>':''):' <span class="small mute">not learned</span>'}</td><td>${x.m?esc(x.m):(learned.has(k)?`<button type="button" class="link" data-edit="${esc(k)}" style="padding:0">+ Add pinyin &amp; meaning</button>`:'')}${chl(x.w)}</td><td style="white-space:nowrap">${learned.has(k)?`<button type="button" class="link" data-edit="${esc(k)}">Edit</button>`:`<button type="button" class="link" data-lmark="${esc(k)}">Mark learned</button>`}<button type="button" class="link" data-ex="${esc(k)}">Examples</button>${learned.has(k)&&!isIdiomRec(learned.get(k))?`<button type="button" class="link" data-nc="${esc(k)}">${learned.get(k).nc?'Count':'Don’t count'}</button>`:''}<button type="button" class="link" data-lrm="${esc(k)}">Remove from list</button>${learned.has(k)?`<button type="button" class="link" data-ldelw="${esc(k)}" style="color:#c8402a">Delete word</button>`:''}</td></tr>`}).join('')}</tbody></table>`:''}
   </div>`;
-  $('#lAdd').focus()}
+  if(lFocusAdd===l.id){lFocusAdd=null;$('#lAdd').focus({preventScroll:true})}}
 $('#lBox').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
   if(d.col){lNewColor=d.col;document.querySelectorAll('#lCols button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.col===d.col));return}
   if(b.id==='lCreate'){const name=$('#lName').value.trim();if(!name){$('#lName').focus();return}const l={id:newId(),name:name.slice(0,60),color:lNewColor,words:[],t:Date.now()};lists.push(l);lsSave();lOpen=l.id;lNewColor=LCOL[lists.length%LCOL.length];renderLists();toast('List “'+l.name+'” created');return}
-  if(d.lopen){lOpen=d.lopen;renderLists();return}
+  if(d.lopen){lOpen=d.lopen;lFocusAdd=lOpen;renderLists();scrollTo(0,$('#lBox').getBoundingClientRect().top+scrollY-80);return}
   if(d.lback){lOpen=null;renderLists();return}
   if(d.ltest){tCfg.src='lists';tCfg.lists=[d.ltest];saveCfg();tState=null;location.hash='#test';return}
   if(d.ex){openExamples(d.ex);return}
@@ -13795,14 +13808,16 @@ $('#lBox').addEventListener('click',e=>{const b=e.target.closest('button');if(!b
     else if(a==='web'){const x=infoAny(k);window.open('https://image.baidu.com/search/index?tn=baiduimage&word='+encodeURIComponent(x.w),'_blank');lPicTarget=k;toast('Copy a picture you like (right-click → Copy image), then come back and press Ctrl+V or “Paste”')}
     else if(a==='rm'){const p2=Object.assign({},l.pics||{});delete p2[k];l.pics=p2;lPicMenu=null;lsSave();renderLists()}
     return}
+  if(d.lncall){const on=d.lncall==='1';const n=setCounted(l.words.filter(k=>learned.has(k)),on);toast(on?`${n} word${n===1?'':'s'} counted again`:`${n} word${n===1?'':'s'} kept but not counted`);return}
   if(b.id==='lAddBtn'){addToOpen();return}
-  if(d.lmark){lastAdded=[];addHSK(+d.lmark.slice(1),today());const k2=lastAdded.slice();commit();renderLists();toast('Marked as learned today',k2);return}
+  if(d.lmark){lastAdded=[];addHSK(+d.lmark.slice(1),today());const k2=lastAdded.slice();if(lNcOn)for(const k of k2){const v=learned.get(k);if(v)v.nc=1}commit();renderLists();toast('Marked as learned today',k2);return}
   if(d.lrm){const x=infoAny(d.lrm);l.words=l.words.filter(k=>k!==d.lrm);lsSave();renderLists();toast('Removed '+(x?.w||'')+' from this list. It’s still in My words.');const rk=d.lrm;if(learned.has(rk))toastAct('Delete word completely',()=>deleteWords([rk]));const u=$('#toastUndo');u.style.display='';u.onclick=()=>{if(!l.words.includes(rk))l.words.push(rk);lsSave();renderLists();$('#toast').style.display='none'};return}
   if(d.lswap){const nk=keyH(+d.li);l.words=l.words.map(k=>k===d.lswap?nk:k).filter((k,i,arr)=>arr.indexOf(k)===i);const usedElsewhere=lists.some(x=>x!==l&&x.words.includes(d.lswap));if(!usedElsewhere&&learned.has(d.lswap)&&!learned.get(d.lswap).m)removeKeys([d.lswap]);lsSave();renderLists();toast('Switched to '+W[+d.li][0]);return}
-  if(d.llearn){lastAdded=[];for(const k of l.words)if(!learned.has(k)&&k.startsWith('h'))addHSK(+k.slice(1),today());const n=lastAdded.length;commit();renderLists();toast(`Marked ${n} word${n===1?'':'s'} as learned today`,lastAdded.slice());return}
+  if(d.llearn){lastAdded=[];for(const k of l.words)if(!learned.has(k)&&k.startsWith('h'))addHSK(+k.slice(1),today());const n=lastAdded.length;if(lNcOn)for(const k of lastAdded){const v=learned.get(k);if(v)v.nc=1}commit();renderLists();toast(`Marked ${n} word${n===1?'':'s'} as learned today`,lastAdded.slice());return}
   if(d.ldel){if(b.dataset.sure){const old={...l,words:l.words.slice()};lists=lists.filter(x=>x!==l);lsSave();lOpen=null;renderLists();$('#toastMsg').textContent='List deleted (words stay in My words)';const u=$('#toastUndo');u.style.display='';u.onclick=()=>{lists.push(old);lsSave();renderLists();$('#toast').style.display='none'};$('#toast').style.display='flex';clearTimeout(toastT);toastT=setTimeout(()=>$('#toast').style.display='none',6000)}else{b.dataset.sure='1';b.textContent='Tap again to delete';b.classList.add('pri')}return}
 });
-function addToOpen(){const l=lists.find(x=>x.id===lOpen);const txt=$('#lAdd').value;if(!txt.trim())return;const {keys,own,sug}=resolveWords(txt);let n=0;for(const k of [...keys].reverse())if(!l.words.includes(k)){l.words.unshift(k);n++}lsSave();renderLists();
+var lNcOn=false;
+function addToOpen(){const l=lists.find(x=>x.id===lOpen);const txt=$('#lAdd').value;if(!txt.trim())return;const {keys,own,sug}=resolveWords(txt);if($('#lNc')?.checked&&own.length){setCounted(own.map(w=>keyX(w)),false)}let n=0;for(const k of [...keys].reverse())if(!l.words.includes(k)){l.words.unshift(k);n++}lsSave();renderLists();
   $('#lAddMsg').textContent=`Added ${n} word${n===1?'':'s'}`+(own.length?` · ${own.join('、')} saved as your own word${own.length>1?'s':''} (not in HSK)`:'')+(keys.length>n?` · ${keys.length-n} already in the list`:'');
   if(own.length)$('#lAddMsg').insertAdjacentHTML('beforeend',`<span style="display:flex;flex-wrap:wrap;gap:6px;margin-top:6px;align-items:center">${own.map(w=>`<button type="button" class="chip" data-edit="${esc(keyX(w))}" style="background:var(--acc);color:#fff;border-color:var(--acc)">✎ Add pinyin &amp; meaning: <span class="zh">${esc(w)}</span></button>`).join('')}</span>`);
   if(sug.length)$('#lAddMsg').insertAdjacentHTML('beforeend',`<span style="display:flex;flex-wrap:wrap;gap:6px;margin-top:6px;align-items:center">${sug.map(([w,i])=>`<span>${esc(w)} → HSK word:</span><button type="button" class="chip" data-lswap="${esc(keyX(w))}" data-li="${i}"><span class="dot" style="background:var(--l${W[i][2]})"></span><span class="zh">${esc(W[i][0])}</span> ${esc(W[i][1])} · ${LV[W[i][2]]} — use this instead</button>`).join('')}</span>`)}
@@ -13825,6 +13840,7 @@ document.addEventListener('paste',e=>{if(!lOpen||$('#viewL').hidden)return;if(e.
   const k=lHover||lPicTarget;
   if(it){e.preventDefault();if(!k){toast('Point at a word (or tap its picture area) first, then paste');return}lSetPic(k,it.getAsFile());return}
   const txt=e.clipboardData?.getData('text/plain')||'';if(k&&/^(https?:\/\/\S+\.(png|jpe?g|webp|gif)(\?\S*)?|data:image\/)/i.test(txt.trim())){e.preventDefault();lFromUrl(k,txt.trim())}});
+$('#lBox').addEventListener('change',e=>{if(e.target.id==='lNc')lNcOn=e.target.checked});
 $('#lBox').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='lAdd'){e.preventDefault();addToOpen()}if(e.key==='Enter'&&e.target.id==='lName'){e.preventDefault();$('#lCreate').click()}});
 $('#lBox').addEventListener('change',e=>{if(e.target.id==='lRename'){const l=lists.find(x=>x.id===lOpen);const v=e.target.value.trim();if(l&&v&&v!==l.name){l.name=v.slice(0,60);lsSave();fillAddList()}}});
 function openToList(keys){const d=$('#lsDlg');const x=infoAny(keys[0]);
