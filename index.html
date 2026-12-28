@@ -78,6 +78,14 @@ button{transition:transform .12s,box-shadow .12s}button:not(:disabled):hover{tra
   :root[data-theme=dark] .side .art,:root[data-theme=dark] .side .mist{filter:invert(1) hue-rotate(180deg) brightness(.9);opacity:.62}
 }
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+#radBtn{min-height:34px;padding:2px 9px;margin-left:6px;font-size:14px;border-radius:999px;white-space:nowrap}
+.radgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:6px;margin-top:8px}
+.radgrid button{display:flex;flex-direction:column;align-items:center;gap:0;padding:6px 4px;min-height:0;line-height:1.2}
+.radgrid button b{font-size:24px;font-weight:500;font-family:"Noto Serif SC","Songti SC",serif}
+.radgrid button span{font-size:11px;color:var(--mute)}
+.radgrid button.on{background:var(--acc);color:#fff;border-color:var(--acc)}.radgrid button.on span{color:#fff}
+.hlc{background:color-mix(in srgb,var(--acc) 22%,transparent);border-radius:4px}
+.fgh{margin:14px 0 4px;font-size:15px;color:var(--mute);font-weight:700;border-bottom:1px solid var(--line);padding-bottom:3px}
 </style>
 </head>
 <body>
@@ -128,7 +136,7 @@ claude-header{flex:1 1 100%}
 .tabs a[aria-current=page]{color:var(--ink);border-color:var(--acc)}
 .view[hidden]{display:none}
 </style>
-<nav class="tabs"><a href="#words" id="tabW" aria-current="page">Words</a><a href="#grammar" id="tabG">Grammar</a><a href="#idioms" id="tabI">Idioms 成语</a><a href="#stories" id="tabS">Stories 故事</a><a href="#lists" id="tabL">Lists</a><a href="#test" id="tabT">Test</a><a href="#notes" id="tabN">Notes</a><a href="#ask" id="tabA">Ask AI</a><span class="findwrap"><input id="find" type="search" placeholder="Find in my words: 学, xue, study…" aria-label="Find in my words" autocomplete="off" lang="zh"></span></nav>
+<nav class="tabs"><a href="#words" id="tabW" aria-current="page">Words</a><a href="#grammar" id="tabG">Grammar</a><a href="#idioms" id="tabI">Idioms 成语</a><a href="#stories" id="tabS">Stories 故事</a><a href="#lists" id="tabL">Lists</a><a href="#test" id="tabT">Test</a><a href="#notes" id="tabN">Notes</a><a href="#ask" id="tabA">Ask AI</a><span class="findwrap"><input id="find" type="search" placeholder="Find in my words: 学, xue, study…" aria-label="Find in my words" autocomplete="off" lang="zh"><button type="button" id="radBtn" title="Find your words by radical or part of a character" aria-label="Find by radical">部首</button></span></nav>
 <style>
 .findwrap{margin-left:auto;display:flex;align-items:center;padding:4px 0}
 #find{width:250px;min-height:40px;font-size:16px;border-radius:99px;padding:6px 16px}
@@ -11931,7 +11939,7 @@ var HanziWriter=function(){"use strict";var t,e,r;const i="undefined"==typeof wi
 </script>
 <script>
 {
-const APP_BUILD='58';
+const APP_BUILD='59';
 const LV=['HSK 1','HSK 2','HSK 3','HSK 4','HSK 5','HSK 6','HSK 7–9'];
 const SIZE=[300,200,500,1000,1600,1800,5600];
 const LVC=[['藤黄','gamboge yellow'],['石青','azurite blue'],['橘红','tangerine'],['朱砂','cinnabar red'],['靛青','indigo'],['绛紫','plum purple'],['翡翠','jade green']];const NUMZ=['一','二','三','四','五','六','高'];
@@ -14234,7 +14242,29 @@ document.addEventListener('keydown',e=>{if(!tState||tState.done||$('#viewT').hid
 // ---------- find ----------
 const stripT=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/ü/g,'v').toLowerCase().replace(/[\s'’·-]/g,'');
 function hlw(w,q){if(!q)return esc(w);let out='';for(const ch of w)out+=q.includes(ch)?`<span class="hl">${esc(ch)}</span>`:esc(ch);return out}
-function runFind(){const raw=$('#find').value.trim();const box=$('#findBox');if(!raw){box.hidden=true;box.innerHTML='';return}
+// --- radicals / components (Make Me a Hanzi data, loaded when first needed) ---
+var COMP=null,COMPP=null;
+function compLoad(){if(COMP)return Promise.resolve(COMP);if(COMPP)return COMPP;COMPP=fetch('comp.json').then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{COMP=d.c;return COMP}).catch(e=>{COMPP=null;throw e});return COMPP}
+const RADS=[['氵','water'],['冫','ice'],['扌','hand'],['亻','person'],['彳','step'],['口','mouth'],['讠','speech'],['忄','heart'],['心','heart'],['艹','grass'],['木','tree'],['⺮','bamboo'],['火','fire'],['灬','fire'],['土','earth'],['钅','metal'],['石','stone'],['日','sun'],['月','moon / body'],['目','eye'],['女','woman'],['子','child'],['宀','roof'],['广','shelter'],['门','door'],['辶','walk'],['走','walk'],['足','foot'],['纟','silk'],['衤','clothes'],['礻','spirit'],['王','jade'],['贝','shell / money'],['饣','food'],['米','rice'],['禾','grain'],['田','field'],['力','power'],['刂','knife'],['刀','knife'],['又','hand'],['寸','inch'],['犭','animal'],['鸟','bird'],['鱼','fish'],['虫','insect'],['马','horse'],['车','vehicle'],['雨','rain'],['山','mountain'],['阝','hill / city'],['页','head'],['疒','illness'],['尸','body'],['戈','spear'],['攵','strike'],['欠','yawn'],['巾','cloth'],['弓','bow'],['皿','dish'],['耳','ear'],['立','stand'],['穴','cave'],['羊','sheep'],['牛','cow'],['方','square'],['见','see'],['舌','tongue'],['夕','evening'],['大','big'],['小','small'],['白','white'],['八','eight'],['十','ten'],['厂','cliff'],['冖','cover'],['几','table'],['工','work'],['示','show']];
+const RVAR={'水':'氵','氵':'水','手':'扌','扌':'手','人':'亻','亻':'人','心':'忄','忄':'心','言':'讠','讠':'言','金':'钅','钅':'金','食':'饣','饣':'食','糸':'纟','纟':'糸','火':'灬','灬':'火','刀':'刂','刂':'刀','示':'礻','礻':'示','衣':'衤','衤':'衣','犬':'犭','犭':'犬','玉':'王','艸':'艹','艹':'艸','辵':'辶','辶':'辵','竹':'⺮','⺮':'竹','网':'罒','罒':'网'};
+const RNAME=Object.fromEntries(RADS.map(([r,n])=>[r,n]));
+let radOpen=false,radPick=false;const RONLY='氵扌亻讠忄钅饣纟刂礻衤犭辶艹灬冫阝疒宀攵⺮罒冖彳广尸穴';
+function charHas(c,t){if(c===t)return true;const s=COMP&&COMP[c];return !!s&&s.includes(t)}
+function compSearch(t){const ts=[t];if(RVAR[t])ts.push(RVAR[t]);const hits=[];
+  for(const k of learned.keys()){const x=infoK(k);if(!x)continue;const cs=[...x.w].filter(c=>ts.some(tt=>charHas(c,tt)));if(cs.length)hits.push({x,cs})}
+  hits.sort((a,b)=>learned.get(b.x.k).t-learned.get(a.x.k).t);return {ts,hits}}
+function hlc(w,cs){return [...w].map(c=>cs.includes(c)?`<span class="hlc">${esc(c)}</span>`:esc(c)).join('')}
+function radPanel(){return `<div class="card"><div style="display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap"><h2 style="margin:0">Find by radical <span class="mute" style="font-size:15px">部首</span></h2><button type="button" class="link" id="findClose">Close ✕</button></div>
+  <p class="small mute" style="margin:6px 0 0">Remember only part of a character? Tap that part to see every word you learned that uses it. You can also type any character in the search box to find words whose characters contain it (for example 青 finds 请, 清, 晴, 情).</p>
+  <div class="radgrid">${RADS.map(([r,n])=>`<button type="button" data-rad="${r}" class="${$('#find').value.trim()===r?'on':''}"><b>${r}</b><span>${esc(n)}</span></button>`).join('')}</div></div>`}
+function engScore(m,q){const ml=String(m||'').toLowerCase();if(!ml||!q)return 0;
+  const senses=ml.replace(/\([^)]*\)/g,'').split(/[;,]/).map(s=>s.trim().replace(/^(to|a|an|the|be)\s+/,''));const qq=q.replace(/^(to|a|an|the)\s+/,'');
+  if(senses.includes(qq))return 3;const re=new RegExp('(^|[^a-z])'+qq.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'($|[^a-z])');if(re.test(ml))return 2;
+  if(new RegExp('(^|[^a-z])'+qq.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).test(ml))return 1;return 0}
+function runFind(){const raw=$('#find').value.trim();const box=$('#findBox');if(!raw){if(radOpen){box.innerHTML=radPanel();box.hidden=false}else{box.hidden=true;box.innerHTML=''}return}
+  const zh0=[...raw].filter(ch=>/[\u3400-\u9fff\u2e80-\u2fdf]/.test(ch)).join('');
+  if(raw.length===1&&(radPick||RONLY.includes(raw)))return runComp(raw);
+  if(!zh0)return runEng(raw);
   const zh=[...raw].filter(ch=>/[\u3400-\u9fff]/.test(ch)).join('');const qp=stripT(raw),qe=raw.toLowerCase();
   const match=x=>zh?[...zh].every(ch=>x.w.includes(ch)):(stripT(x.py).includes(qp)||String(x.m||'').toLowerCase().includes(qe));
   const mine=[...learned.keys()].map(infoK).filter(Boolean).filter(match).sort((a,b)=>(learned.get(b.k).t)-(learned.get(a.k).t));
@@ -14245,11 +14275,37 @@ function runFind(){const raw=$('#find').value.trim();const box=$('#findBox');if(
   box.innerHTML=`<div class="card"><div style="display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap"><h2 style="margin:0">${zh?`Your words with <span class="hl zh">${esc(zh)}</span>`:`Your words matching “${esc(raw)}”`} <span class="mute" style="font-size:15px">(${mine.length})</span></h2><button type="button" class="link" id="findClose">Close ✕</button></div>
     ${mine.length?mine.slice(0,60).map(x=>`<div class="frow"><span class="zh">${hlw(x.w,zh)}</span><span><b>${esc(x.py)}</b> ${lvChip(x.L<7?x.L:-1)} <span class="small mute">learned ${esc(date(x.k))}</span><br><span class="small">${esc(x.m||'')}</span></span><span style="white-space:nowrap"><button type="button" class="link" data-ex="${esc(x.k)}">Examples</button><button type="button" class="link" data-edit="${esc(x.k)}">Edit</button></span></div>`).join('')+(mine.length>60?`<p class="small mute">Showing 60 of ${mine.length}.</p>`:''):`<p class="mute">${zh?'None of your words contain this character yet.':'No matches in your words.'}</p>`}
     ${gram.length||gown.length?`<h3 style="margin:16px 0 6px">Grammar you learned with ${esc(zh)}</h3>${gram.map(g=>`<div class="small" style="padding:4px 0">${lvChip(g[1])} <span class="zh" style="font-size:18px">${hlw(g[5],zh)}</span></div>`).join('')}${gown.map(o=>`<div class="small" style="padding:4px 0"><span class="lv" style="background:var(--lx)">My grammar</span> <span class="zh" style="font-size:18px">${hlw(o.pat,zh)}</span></div>`).join('')}`:''}
+    ${zh.length===1?`<div id="findComp"></div>`:''}
     ${other.length?`<details style="margin-top:12px"><summary>HSK words with ${esc(zh)} you haven’t added yet (${other.length})</summary><div class="fchips">${other.slice(0,80).map(i=>`<button type="button" class="chip" data-fadd="${i}" title="${esc(W[i][1]+' — '+W[i][3])}"><span class="dot" style="background:var(--l${W[i][2]})"></span><span class="zh">${hlw(W[i][0],zh)}</span> <span class="small mute">${esc(W[i][1])}</span> +</button>`).join('')}</div><p class="small mute">Tap a word to add it as learned today.</p></details>`:''}
-  </div>`;box.hidden=false}
-$('#find').addEventListener('input',runFind);
+  </div>`;box.hidden=false;if(zh.length===1)compLoad().then(()=>{const el=$('#findComp');if(!el||$('#find').value.trim()!==raw)return;const {hits}=compSearch(zh);const more=hits.filter(h=>!h.x.w.includes(zh));
+    el.innerHTML=more.length?`<div class="fgh">Words whose characters contain ${esc(zh)} as a part (${more.length})</div>${more.slice(0,60).map(h=>fRow(h.x,hlc(h.x.w,h.cs))).join('')}`:''}).catch(()=>{})}
+function fDate(k){const d=learned.get(k)?.d;return d?parseD(d).toLocaleDateString(undefined,{month:'short',day:'numeric',year:'numeric'}):'before tracking'}
+function fRow(x,wHTML){return `<div class="frow"><span class="zh">${wHTML}</span><span><b>${esc(x.py)}</b> ${lvChip(x.L<7?x.L:-1)}${learned.get(x.k)?.nc?' <span class="ncb">not counted</span>':''} <span class="small mute">learned ${esc(fDate(x.k))}</span><br><span class="small">${esc(x.m||'')}</span></span><span style="white-space:nowrap"><button type="button" class="link" data-ex="${esc(x.k)}">Examples</button><button type="button" class="link" data-edit="${esc(x.k)}">Edit</button></span></div>`}
+function findHead(title,n){return `<div style="display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap"><h2 style="margin:0">${title} <span class="mute" style="font-size:15px">(${n})</span></h2><span><button type="button" class="link" id="radToggle">部首 Radicals</button> <button type="button" class="link" id="findClose">Close ✕</button></span></div>`}
+function runComp(t){const box=$('#findBox');box.innerHTML=`<div class="card">${findHead(`Your words with the part <span class="hl zh">${esc(t)}</span>${RNAME[t]?` <span class="mute" style="font-size:15px">(${esc(RNAME[t])})</span>`:''}`,'…')}<p class="mute">Looking…</p></div>`;box.hidden=false;
+  compLoad().then(()=>{if($('#find').value.trim()!==t)return;const {ts,hits}=compSearch(t);
+    const chars=new Map();for(const h of hits)for(const c of h.cs)chars.set(c,(chars.get(c)||0)+1);
+    box.innerHTML=`<div class="card">${findHead(`Your words with the part <span class="hl zh">${esc(t)}</span>${RNAME[t]?` <span class="mute" style="font-size:15px">(${esc(RNAME[t])})</span>`:''}`,hits.length)}
+      ${chars.size?`<div class="fgh">Characters (${chars.size}) — tap one to see its words</div><div class="fchips">${[...chars.entries()].sort((a,b)=>b[1]-a[1]).map(([c,n])=>`<button type="button" class="chip" data-fch="${esc(c)}"><span class="zh" style="font-size:22px">${esc(c)}</span> <span class="small mute">${n}</span></button>`).join('')}</div>`:''}
+      ${hits.length?`<div class="fgh">Words</div>${hits.slice(0,80).map(h=>fRow(h.x,hlc(h.x.w,h.cs))).join('')}${hits.length>80?`<p class="small mute">Showing 80 of ${hits.length}.</p>`:''}`:`<p class="mute">None of your words use ${esc(ts.join(' / '))} yet.</p>`}
+      <p class="small mute" style="margin-top:10px">Character parts from Make Me a Hanzi (LGPL), based on Unihan and CJKlib.</p></div>`}).catch(()=>{box.innerHTML=`<div class="card">${findHead('Find by radical',0)}<p>Couldn’t load the radical data. Check your internet once; after that it works offline.</p></div>`})}
+function runEng(raw){const box=$('#findBox');const q=raw.toLowerCase().trim();const qp=stripT(raw);
+  const all=[...learned.keys()].map(infoK).filter(Boolean).map(x=>({x,s:engScore(x.m,q),p:qp.length>=2&&stripT(x.py).includes(qp)})).filter(o=>o.s>0||o.p||(q.length>=3&&String(o.x.m||'').toLowerCase().includes(q)));
+  for(const o of all)if(!o.s&&!o.p)o.s=.5;
+  all.sort((a,b)=>(b.s-a.s)||(learned.get(b.x.k).t-learned.get(a.x.k).t));
+  const G3=all.filter(o=>o.s===3),G2=all.filter(o=>o.s===2),G1=all.filter(o=>o.s<2&&o.s>0),GP=all.filter(o=>!o.s&&o.p);
+  const hsk=[];if(q.length>=2){const seen=new Set();for(let i=0;i<W.length;i++){const b=baseOf(W[i][0]);if(seen.has(b)||learned.has(keyH(i)))continue;if(engScore(W[i][3],q)===3){seen.add(b);hsk.push(i)}}}
+  const sec=(t,arr)=>arr.length?`<div class="fgh">${t} (${arr.length})</div>${arr.slice(0,50).map(o=>fRow(o.x,esc(o.x.w))).join('')}`:'';
+  box.innerHTML=`<div class="card">${findHead(`Your words matching “${esc(raw)}”`,all.length)}
+    ${all.length?sec(`Same meaning: words that mean “${esc(raw)}”`,G3)+sec(`Meaning includes “${esc(raw)}”`,G2)+sec('Partial matches',G1)+sec('Pinyin matches',GP):'<p class="mute">No matches in your words.</p>'}
+    ${hsk.length?`<details style="margin-top:12px"><summary>HSK words that also mean “${esc(raw)}” you haven’t added yet (${hsk.length})</summary><div class="fchips">${hsk.slice(0,60).map(i=>`<button type="button" class="chip" data-fadd="${i}" data-tip="${i}"><span class="dot" style="background:var(--l${W[i][2]})"></span><span class="zh">${esc(W[i][0])}</span> <span class="small mute">${esc(W[i][1])}</span> +</button>`).join('')}</div></details>`:''}</div>`;box.hidden=false}
+$('#find').addEventListener('input',()=>{radPick=false;runFind()});
+$('#radBtn').addEventListener('click',()=>{radOpen=!radOpen||!!$('#find').value.trim();if(radOpen){$('#find').value='';runFind();$('#findBox').scrollIntoView({behavior:'smooth',block:'start'})}else runFind()});
 $('#find').addEventListener('keydown',e=>{if(e.key==='Escape'){$('#find').value='';runFind()}});
-$('#findBox').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.id==='findClose'){$('#find').value='';runFind();return}if(b.dataset.ex)openExamples(b.dataset.ex);if(b.dataset.fadd){lastAdded=[];addHSK(+b.dataset.fadd,today());const k=lastAdded.slice();commit();toast('Added '+W[+b.dataset.fadd][0],k);runFind()}});
+$('#findBox').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.id==='findClose'){$('#find').value='';radOpen=false;runFind();return}
+  if(b.id==='radToggle'){$('#find').value='';radOpen=true;runFind();return}
+  if(b.dataset.rad){$('#find').value=b.dataset.rad;radPick=true;runFind();return}
+  if(b.dataset.fch){$('#find').value=b.dataset.fch;radPick=false;runFind();return}if(b.dataset.ex)openExamples(b.dataset.ex);if(b.dataset.fadd){lastAdded=[];addHSK(+b.dataset.fadd,today());const k=lastAdded.slice();commit();toast('Added '+W[+b.dataset.fadd][0],k);runFind()}});
 
 // ---------- backup files ----------
 const BKT='hsk-tracker-lastbackup';
