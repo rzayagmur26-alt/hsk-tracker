@@ -11939,7 +11939,7 @@ var HanziWriter=function(){"use strict";var t,e,r;const i="undefined"==typeof wi
 </script>
 <script>
 {
-const APP_BUILD='59';
+const APP_BUILD='60';
 const LV=['HSK 1','HSK 2','HSK 3','HSK 4','HSK 5','HSK 6','HSK 7–9'];
 const SIZE=[300,200,500,1000,1600,1800,5600];
 const LVC=[['藤黄','gamboge yellow'],['石青','azurite blue'],['橘红','tangerine'],['朱砂','cinnabar red'],['靛青','indigo'],['绛紫','plum purple'],['翡翠','jade green']];const NUMZ=['一','二','三','四','五','六','高'];
@@ -12248,7 +12248,14 @@ function selUI(){for(const k of [...sel])if(!learned.has(k))sel.delete(k);$('#se
 function renderList(){
   const q=$('#q').value.trim().toLowerCase();const f=$('#fl').value;
   let rows=[...learned.entries()].sort((a,b)=>b[1].t-a[1].t);
-  rows=rows.filter(([k,v])=>{const L=v.i>=0?W[v.i][2]:-1;if(f!==''&&+f!==L)return false;if(!q)return true;const x=v.i>=0?W[v.i]:null;return (v.w+' '+(x?x[1]+' '+x[3]:(v.py||'')+' '+(v.m||''))).toLowerCase().includes(q)});
+  const qzh=/[\u3400-\u9fff]/.test(q),qp=stripT(q),sc=new Map();
+  rows=rows.filter(([k,v])=>{const L=v.i>=0?W[v.i][2]:-1;if(f!==''&&+f!==L)return false;if(!q)return true;const x=v.i>=0?W[v.i]:null;
+    const py=x?x[1]:(v.py||''),m=x?x[3]:(v.m||'');
+    if(qzh)return (v.w+' '+m).includes(q);
+    // English: whole words (or the start of a word), not letters inside other words
+    let s=engScore(m,q);const ps=stripT(py);if(qp&&(ps===qp||ps.startsWith(qp)))s=Math.max(s,2.5);else if(qp.length>=3&&ps.includes(qp))s=Math.max(s,1.5);
+    if(s>0)sc.set(k,s);return s>0});
+  if(q&&!qzh)rows.sort((a,b)=>(sc.get(b[0])-sc.get(a[0]))||(b[1].t-a[1].t));
   $('#listCount').textContent=`(${learned.size.toLocaleString()})`;
   lastRows=rows;
   $('#tb').innerHTML=rows.slice(0,shown).map(([k,v])=>{const x=v.i>=0?W[v.i]:null;return `<tr class="${v.nc?'nc':''}"><td><input type="checkbox" data-sel="${esc(k)}" ${sel.has(k)?'checked':''} aria-label="Select ${esc(v.w)}" style="width:20px;height:20px;min-height:0"></td><td class="zh"><span data-hwt>${esc(v.w)}</span>${sayBtn(v.w)}${v.nc?' <span class="ncb" title="Saved, but not counted in your totals">not counted</span>':''}</td><td>${esc(x?x[1]:v.py||'')}</td><td>${lvChip(x?x[2]:-1)}</td><td>${x?esc(x[3]):v.m?esc(v.m):`<button type="button" class="link" data-edit="${esc(k)}" style="padding:0">+ Add pinyin &amp; meaning</button>`}${chl(v.w)}${noteFor('w:'+k)?`<div class="small" style="margin-top:4px;color:var(--acc)">✎ ${esc(noteFor('w:'+k).text.slice(0,140))}</div>`:''}</td><td class="d">${v.d?esc(parseD(v.d).toLocaleDateString(undefined,{month:'short',day:'numeric',year:'numeric'})):'before tracking'}</td><td style="white-space:nowrap"><button class="link" data-edit="${esc(k)}">Edit</button><button class="link" data-tolist="${esc(k)}">List</button>${isIdiomRec(v)?'':`<button class="link" data-nc="${esc(k)}" title="${v.nc?'Count this word again':'Keep the word but don’t count it in totals'}">${v.nc?'Count':'Don’t count'}</button>`}<button class="link" data-ex="${esc(k)}">Examples</button><button class="link" data-del="${esc(k)}" aria-label="Delete ${esc(v.w)}" style="color:#c8402a">Delete</button></td></tr>`}).join('')||`<tr><td colspan="7" class="mute">${learned.size?'No words match.':'No words yet — add your first ones above.'}</td></tr>`;
