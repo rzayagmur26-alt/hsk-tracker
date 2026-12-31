@@ -78,7 +78,8 @@ button{transition:transform .12s,box-shadow .12s}button:not(:disabled):hover{tra
   :root[data-theme=dark] .side .art,:root[data-theme=dark] .side .mist{filter:invert(1) hue-rotate(180deg) brightness(.9);opacity:.62}
 }
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-#radBtn{min-height:34px;padding:2px 9px;margin-left:6px;font-size:14px;border-radius:999px;white-space:nowrap}
+#radBtn{min-height:34px;padding:2px 10px;margin-left:6px;font-size:14px;font-weight:700;border-radius:999px;white-space:nowrap;flex-shrink:0;color:var(--acc);border:1.5px solid var(--acc);background:transparent}#radBtn:hover{background:var(--acc);color:#fff}
+.tabs .findwrap{max-width:340px!important}
 .radgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:6px;margin-top:8px}
 .radgrid button{display:flex;flex-direction:column;align-items:center;gap:0;padding:6px 4px;min-height:0;line-height:1.2}
 .radgrid button b{font-size:24px;font-weight:500;font-family:"Noto Serif SC","Songti SC",serif}
@@ -86,6 +87,7 @@ button{transition:transform .12s,box-shadow .12s}button:not(:disabled):hover{tra
 .radgrid button.on{background:var(--acc);color:#fff;border-color:var(--acc)}.radgrid button.on span{color:#fff}
 .hlc{background:color-mix(in srgb,var(--acc) 22%,transparent);border-radius:4px}
 .fgh{margin:14px 0 4px;font-size:15px;color:var(--mute);font-weight:700;border-bottom:1px solid var(--line);padding-bottom:3px}
+.tstar{white-space:nowrap}.tstar.on{color:#c9971c!important;font-weight:700}
 </style>
 </head>
 <body>
@@ -11939,7 +11941,7 @@ var HanziWriter=function(){"use strict";var t,e,r;const i="undefined"==typeof wi
 </script>
 <script>
 {
-const APP_BUILD='60';
+const APP_BUILD='62';
 const LV=['HSK 1','HSK 2','HSK 3','HSK 4','HSK 5','HSK 6','HSK 7–9'];
 const SIZE=[300,200,500,1000,1600,1800,5600];
 const LVC=[['藤黄','gamboge yellow'],['石青','azurite blue'],['橘红','tangerine'],['朱砂','cinnabar red'],['靛青','indigo'],['绛紫','plum purple'],['翡翠','jade green']];const NUMZ=['一','二','三','四','五','六','高'];
@@ -14108,7 +14110,10 @@ function poolFor(cfg){
     if(cfg.when==='known'){if(x.d)continue}else if(cfg.when!=='any'){if(!x.d||x.d<lo||x.d>hi)continue}
     out.push(x)}
   return out}
-function weakScore(k){const s=qs.get(k);if(!s)return 0.5;const tot=s.c+s.w;return (s.w+1)/(tot+2)+(s.lw&&Date.now()-s.lw<7*864e5?.2:0)}
+function weakScore(k){const s=qs.get(k);if(!s)return 0.5;const tot=s.c+s.w;return (s.w+1)/(tot+2)+(s.lw&&Date.now()-s.lw<7*864e5?.2:0)+(s.f?.6:0)}
+function isStar(k){return !!qs.get(k)?.f}
+function toggleStar(k){const s={...(qs.get(k)||{c:0,w:0})};if(s.f)delete s.f;else s.f=Date.now();qs.set(k,s);lsSave();return !!s.f}
+function starBtn(k){const on=isStar(k);return `<button type="button" class="link tstar ${on?'on':''}" data-tstar="${esc(k)}" title="${on?'Marked: this word comes up more often in tests. Tap to unmark.':'Show this word more often in future tests'}">${on?'★ More often':'☆ More often'}</button>`}
 const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 function renderTestSetup(){
   tState=null;const box=$('#tBox');
@@ -14123,7 +14128,7 @@ function renderTestSetup(){
     <div class="trow" ${tCfg.src!=='lv'?'hidden':''}><h3>Levels <button type="button" class="link" data-lvall="1">all</button><button type="button" class="link" data-lvnone="1">none</button></h3><div class="tchips">${LVX.map((n,L)=>chip('lv',L,tCfg.lv.includes(L),`<span class="dot" style="background:var(--${L<7?'l'+L:'lx'})"></span>${n}`,` <span class="n">${cnt[L]}</span>`,!cnt[L])).join('')}</div></div>
     <div class="trow" ${tCfg.src!=='lv'?'hidden':''}><h3>Learned</h3><div class="tchips">${[['any','Any time'],['today','Today'],['7','Last 7 days'],['30','Last 30 days'],['90','Last 3 months'],['known','Before tracking'],['range','Choose dates']].map(([v,l])=>chip('when',v,tCfg.when===v,l)).join('')}</div>
       <div id="tRange" style="display:${tCfg.when==='range'?'flex':'none'};gap:8px;flex-wrap:wrap;margin-top:8px;align-items:center"><input type="date" id="tFrom" value="${esc(tCfg.from)}" max="${today()}"> <span class="mute">to</span> <input type="date" id="tTo" value="${esc(tCfg.to)}" max="${today()}"></div></div>
-    <div class="trow"><h3>Which words first</h3><div class="tchips">${[['random','Random mix'],['weak','Weakest first'],['old','Not tested for longest'],['new','Newest first']].map(([v,l])=>chip('focus',v,tCfg.focus===v,l)).join('')}</div></div>
+    <div class="trow"><h3>Which words first</h3><div class="tchips">${[['random','Random mix'],['weak','Weakest first'],['old','Not tested for longest'],['new','Newest first'],['starred',`★ Marked words (${pool.filter(x=>isStar(x.k)).length})`]].map(([v,l])=>chip('focus',v,tCfg.focus===v,l)).join('')}</div></div>
     <div class="trow"><h3>Test type <span class="small mute" style="font-weight:400">— one kind, or mix them</span></h3>
       <div class="tchips">${[['mix','Mix everything'],['read','Only reading'],['listen','Only listening'],['write','Only writing']].map(([k,l])=>chip('preset',k,PRESETS[k].length===tCfg.types.length&&PRESETS[k].every(t=>tCfg.types.includes(t)),l)).join('')}</div>
       ${TGROUPS.map(([g,ts])=>`<div class="tgroup"><b>${g}</b>${ts.map(v=>chip('type',v,tCfg.types.includes(v),TTYPES[v])).join('')}</div>`).join('')}
@@ -14156,7 +14161,9 @@ function startTest(words){
   if(!words){if(tCfg.focus==='weak')pool.sort((a,b)=>weakScore(b.k)-weakScore(a.k)+(Math.random()-.5)*.05);
     else if(tCfg.focus==='old')pool.sort((a,b)=>(qs.get(a.k)?.t||0)-(qs.get(b.k)?.t||0)+(Math.random()-.5));
     else if(tCfg.focus==='new')pool.sort((a,b)=>(learned.get(b.k).t)-(learned.get(a.k).t));
+    else if(tCfg.focus==='starred'){pool=shuffle(pool.filter(x=>isStar(x.k)));if(!pool.length){toast('No marked words in this selection yet — tap ☆ More often during a test');return}}
     else shuffle(pool);
+    if(tCfg.focus!=='weak'&&tCfg.focus!=='starred'){const a=[],b=[];for(const x of pool)(isStar(x.k)&&Math.random()<.7?a:b).push(x);pool=a.concat(b)}
     pool=pool.slice(0,tCfg.n||pool.length);if(tCfg.focus!=='random')shuffle(pool)}
   const canWrite=x=>/^[\u3400-\u9fff]{1,4}$/.test(x.w);
   const qsList=pool.map(x=>{const ok=tCfg.types.filter(t=>(t==='zm'||t==='mz'||t==='lm')?!!x.m:(t==='zp'||t==='pz')?!!x.py:t==='wr'?canWrite(x):true);const type=ok.length?ok[Math.floor(Math.random()*ok.length)]:'self';return {x,type}});
@@ -14184,7 +14191,7 @@ function promptHTML(q){const x=q.x;
   return `<div class="en" style="font-size:30px">${esc(x.py)}</div><div class="hint">Which word is this?</div>`}
 function fbHTML(x,ok){const s=qs.get(x.k);return `<div class="qfb"><div><span class="zh" data-hwt>${esc(x.w)}</span>${sayBtn(x.w)} <b>${esc(x.py)}</b> ${lvChip(x.L<7?x.L:-1)}</div><div style="margin-top:4px">${esc(x.m||'')}</div>${noteFor('w:'+x.k)?`<div class="small" style="margin-top:6px;color:var(--acc)">✎ ${esc(noteFor('w:'+x.k).text)}</div>`:''}<div class="small mute" style="margin-top:6px">${ok?'Correct':'Not this time'}${s?` · before this test: ${s.c} right, ${s.w} wrong`:''}</div></div>`}
 function renderQ(){WR=null;BD=null;const st=tState;const q=st.qs[st.i];const n=st.qs.length;st.answered=false;
-  const head=`<div class="qhead"><span class="mute">Question <b style="color:var(--ink)">${st.i+1}</b> of ${n}</span><span><b>${st.c}</b> right · <button type="button" class="link" data-tquit="1">End test</button></span></div><div class="qprog"><i style="width:${st.i/n*100}%"></i></div>`;
+  const head=`<div class="qhead"><span class="mute">Question <b style="color:var(--ink)">${st.i+1}</b> of ${n}</span><span>${starBtn(q.x.k)} · <b>${st.c}</b> right · <button type="button" class="link" data-tquit="1">End test</button></span></div><div class="qprog"><i style="width:${st.i/n*100}%"></i></div>`;
   let body='';
   if(q.type==='wr'){if(tCfg.wrm==='board')renderBoard(q,head);else renderWrite(q,head);return}
   if(st.mode==='mc'&&q.type!=='self'){q.opts=buildOptions(q);const zh=q.type==='mz'||q.type==='pz'||q.type==='lz';
@@ -14218,6 +14225,7 @@ function answer(ok){const st=tState;const q=st.qs[st.i];st.answered=true;if(ok)s
   $('#qAfter').innerHTML=fbHTML(q.x,ok)+`<div class="qbtns"><button type="button" class="pri" data-next="1" style="min-width:200px">${st.i+1<st.qs.length?'Next':'See results'} <span class="small" style="opacity:.7">(Enter)</span></button><button type="button" data-ex="${esc(q.x.k)}">Example sentences</button></div>`;
   record(q.x,ok);$('[data-next]').focus()}
 function testClick(b){const st=tState;const d=b.dataset;
+  if(d.tstar){const on=toggleStar(d.tstar);document.querySelectorAll(`[data-tstar="${CSS.escape(d.tstar)}"]`).forEach(x=>x.outerHTML=starBtn(d.tstar));toast(on?'Marked — this word will come up more often':'Unmarked');return}
   if(d.play){speak(st.qs[st.i].x.w);return}
   if(d.wshow){wrShow();return}if(d.wskip){wrSkip();return}
   if(d.bcheck){bdCheck();return}if(d.bundo){bdUndo();return}if(d.bclear){bdClear();return}if(d.bskip){bdSkip();return}if(d.bself){$('#qAfter').innerHTML='';bdFinish(d.bself==='1');return}if(d.bfix){fixAnswer(d.bfix==='1');return}
@@ -14239,9 +14247,11 @@ function finishTest(early){const st=tState;const res=st.results||[];if(!res.leng
   tState={...st,done:true,wrong};
   $('#tBox').innerHTML=`<div class="card qcard"><div class="rbig">${pct}%</div><p style="margin:6px 0 0"><b>${c} of ${n}</b> right${early?' (ended early)':''} · ${mins} min · ${esc(lvs)}</p><p class="mute">${msg}</p>
     <div class="qbtns" style="justify-content:flex-start">${wrong.length?`<button type="button" class="pri" data-again="1">Test the ${wrong.length} missed word${wrong.length>1?'s':''} again</button>`:''}<button type="button" data-newt="1">New test</button></div>
-    ${wrong.length?`<h3 style="margin:18px 0 8px">Missed words</h3><table class="stack"><thead><tr><th>Word</th><th>Pinyin</th><th>Meaning</th><th></th></tr></thead><tbody>${wrong.map(x=>`<tr><td class="zh">${esc(x.w)}</td><td>${esc(x.py)}</td><td>${esc(x.m||'')}</td><td><button type="button" class="link" data-ex="${esc(x.k)}">Examples</button></td></tr>`).join('')}</tbody></table>`:''}</div>`}
+    ${wrong.length?`<h3 style="margin:18px 0 8px">Missed words</h3><table class="stack"><thead><tr><th>Word</th><th>Pinyin</th><th>Meaning</th><th></th></tr></thead><tbody>${wrong.map(x=>`<tr><td class="zh">${esc(x.w)}</td><td>${esc(x.py)}</td><td>${esc(x.m||'')}</td><td style="white-space:nowrap">${starBtn(x.k)} <button type="button" class="link" data-ex="${esc(x.k)}">Examples</button></td></tr>`).join('')}</tbody></table>`:''}
+    <details style="margin-top:16px" ${wrong.length?'':'open'}><summary>All ${n} words in this test — tap ☆ to see a word more often</summary><table class="stack" style="margin-top:8px"><tbody>${res.map(r=>`<tr><td class="zh">${esc(r.x.w)}</td><td>${esc(r.x.py)}</td><td>${r.ok?'<span style="color:#2f8a57">✓</span>':'<span style="color:#b53b2a">✗</span>'} ${esc(r.x.m||'')}</td><td>${starBtn(r.x.k)}</td></tr>`).join('')}</tbody></table></details></div>`}
 document.addEventListener('keydown',e=>{if(!tState||tState.done||$('#viewT').hidden)return;if(['INPUT','TEXTAREA','SELECT'].includes(document.activeElement?.tagName))return;if($('#exDlg').style.display==='block')return;
   if($('#hwDlg').open)return;const st=tState;if(BD&&!BD.done){if(e.key==='Enter'){e.preventDefault();bdCheck();return}if((e.ctrlKey||e.metaKey)&&e.key==='z'){e.preventDefault();bdUndo();return}}if((e.key==='r'||e.key==='R')&&['lz','lm','wr'].includes(st.qs[st.i]?.type)){e.preventDefault();speak(st.qs[st.i].x.w);return}
+  if((e.key==='s'||e.key==='S')&&!e.ctrlKey&&!e.metaKey&&st.qs[st.i]&&!(BD&&!BD.done)&&!WR){const b=document.querySelector('#tBox .qhead [data-tstar]');if(b){e.preventDefault();b.click()}return}
   if(!st.answered){if(/^[1-4]$/.test(e.key)){const b=document.querySelector(`[data-opt="${+e.key-1}"]`)||document.querySelector(`[data-self="${e.key==='1'?1:e.key==='2'?0:'x'}"]`);if(b){e.preventDefault();b.click()}}
     else if(e.key===' '){const b=$('[data-show]');if(b){e.preventDefault();b.click()}}}
   else if(e.key==='Enter'){const b=$('[data-next]');if(b&&document.activeElement!==b){e.preventDefault();b.click()}}});
